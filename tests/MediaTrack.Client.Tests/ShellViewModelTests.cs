@@ -25,6 +25,7 @@ public sealed class ShellViewModelTests
             $"[{StubApi.Movie("949", "Heat")}]"
         );
         var vm = new ShellViewModel(await stub.LoggedInClientAsync());
+        vm.SelectedSection = vm.Sections.Single(s => s.Name == "Movies");
         var library = Assert.IsType<LibraryViewModel>(vm.CurrentPage);
         await library.LoadCommand.ExecuteAsync(null);
 
@@ -34,6 +35,26 @@ public sealed class ShellViewModelTests
 
         detail.BackCommand.Execute(null);
         Assert.Same(library, vm.CurrentPage);
+    }
+
+    [Fact]
+    public async Task AppStartsOnHomeAndBackFromDetailReturnsThere()
+    {
+        var stub = new StubApi().On(
+            "GET",
+            "/api/home",
+            $$"""{"inProgress":[{{StubApi.Movie("949", "Heat", "InProgress")}}],"recentLogs":[]}"""
+        );
+        var vm = new ShellViewModel(await stub.LoggedInClientAsync());
+        var home = Assert.IsType<HomeViewModel>(vm.CurrentPage);
+        await home.LoadCommand.ExecuteAsync(null);
+
+        home.OpenCommand.Execute(home.InProgress[0].Entry);
+        var detail = Assert.IsType<ItemDetailViewModel>(vm.CurrentPage);
+        Assert.Equal("Heat", detail.Entry.Item.Title);
+
+        detail.BackCommand.Execute(null);
+        Assert.Same(home, vm.CurrentPage);
     }
 
     [Fact]

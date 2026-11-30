@@ -2,10 +2,9 @@
 
 ## Roadmap
 
-1. Home page: in progress across types and recent log entries
-2. Android and iOS polish (bottom tab navigation on phones)
-3. TMDB logo and Google "powered by Google" logo in the app (required by their terms)
-4. Refresh cached TMDB metadata older than 6 months (TMDB terms)
+1. Android and iOS polish (bottom tab navigation on phones)
+2. TMDB logo and Google "powered by Google" logo in the app (required by their terms)
+3. Refresh cached TMDB metadata older than 6 months (TMDB terms)
 
 ## Later
 

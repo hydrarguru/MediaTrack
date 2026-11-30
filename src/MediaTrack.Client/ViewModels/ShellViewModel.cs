@@ -15,14 +15,14 @@ public partial class ShellViewModel : ViewModelBase
         _api = api;
         Sections =
         [
-            new("Home", () => ComingSoon("Your in-progress items and recent log entries")),
+            new("Home", Home),
             new("Movies", () => Library(MediaType.Movie)),
             new("TV", () => Library(MediaType.TvShow)),
             new("Books", () => Library(MediaType.Book)),
             new("Games", () => Library(MediaType.Game)),
             new("Search", () => new SearchViewModel(api)),
         ];
-        SelectedSection = Sections[1];
+        SelectedSection = Sections[0];
     }
 
     public IReadOnlyList<Section> Sections { get; }
@@ -36,10 +36,14 @@ public partial class ShellViewModel : ViewModelBase
     partial void OnSelectedSectionChanged(Section? value)
     {
         CurrentPage = value?.CreatePage();
-        if (CurrentPage is LibraryViewModel library)
-        {
-            library.LoadCommand.Execute(null);
-        }
+        Reload(CurrentPage);
+    }
+
+    private HomeViewModel Home()
+    {
+        HomeViewModel? home = null;
+        home = new HomeViewModel(_api, entry => ShowDetail(entry, home!));
+        return home;
     }
 
     private LibraryViewModel Library(MediaType type)
@@ -49,22 +53,27 @@ public partial class ShellViewModel : ViewModelBase
         return library;
     }
 
-    private void ShowDetail(LibraryEntryResponse entry, LibraryViewModel library)
+    private void ShowDetail(LibraryEntryResponse entry, ViewModelBase returnTo)
     {
         var detail = new ItemDetailViewModel(_api, entry, () =>
         {
-            CurrentPage = library;
-            library.LoadCommand.Execute(null);
+            CurrentPage = returnTo;
+            Reload(returnTo);
         });
         CurrentPage = detail;
         detail.LoadCommand.Execute(null);
     }
 
-    private static PlaceholderViewModel ComingSoon(string feature) =>
-        new($"{feature}: coming soon.");
-}
-
-public sealed class PlaceholderViewModel(string message) : ViewModelBase
-{
-    public string Message { get; } = message;
+    private static void Reload(ViewModelBase? page)
+    {
+        switch (page)
+        {
+            case HomeViewModel home:
+                home.LoadCommand.Execute(null);
+                break;
+            case LibraryViewModel library:
+                library.LoadCommand.Execute(null);
+                break;
+        }
+    }
 }

@@ -31,5 +31,6 @@ app.MapCatalogEndpoints();
 app.MapLibraryEndpoints();
 app.MapLogEndpoints();
 app.MapEpisodeEndpoints();
+app.MapHomeEndpoints();
 
 await app.RunAsync();
