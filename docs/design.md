@@ -69,3 +69,6 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
 - Client services are composed by hand in `App` instead of a DI container; add one when the object graph grows.
 - Adding an item sends only its catalog source and id; the API fetches the details from TMDB itself, so clients can't plant wrong metadata in the shared catalog cache.
 - Cover images load straight from TMDB's image CDN (`w500` size).
+- Criteria presets (five per type) live in `MediaTrack.Contracts/Criteria.cs` so the API validates and the client renders the same list.
+- Log entries are saved with `PUT /api/library/{entryId}/logs/{logId}` (client-generated id, create or update); scores are stored in their own `LogScores` table.
+- Reviews render with Markdown.Avalonia.Tight (MIT).

@@ -50,10 +50,11 @@ public sealed class StubApi : HttpMessageHandler
             ? null
             : await request.Content.ReadAsStringAsync(cancellationToken);
         Requests.Add((request.Method, request.RequestUri!.PathAndQuery, body));
-        return _routes.TryGetValue(
-            $"{request.Method} {request.RequestUri.PathAndQuery}",
-            out var route
-        )
+        return
+            _routes.TryGetValue(
+                $"{request.Method} {request.RequestUri.PathAndQuery}",
+                out var route
+            ) || _routes.TryGetValue($"{request.Method} *", out route)
             ? new HttpResponseMessage(route.Status)
             {
                 Content = new StringContent(route.Json, Encoding.UTF8, "application/json"),

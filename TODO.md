@@ -2,14 +2,13 @@
 
 ## Roadmap
 
-1. Log entries: dated sessions with criteria scores and Markdown reviews (spoiler flag)
-2. TV: seasons and episodes, per-episode watched marks with optional note
-3. Books via Google Books
-4. Games via IGDB
-5. Home page: in progress across types and recent log entries
-6. Android and iOS polish (bottom tab navigation on phones)
-7. TMDB logo in the app (required by TMDB terms)
-8. Refresh cached TMDB metadata older than 6 months (TMDB terms)
+1. TV: seasons and episodes, per-episode watched marks with optional note
+2. Books via Google Books
+3. Games via IGDB
+4. Home page: in progress across types and recent log entries
+5. Android and iOS polish (bottom tab navigation on phones)
+6. TMDB logo in the app (required by TMDB terms)
+7. Refresh cached TMDB metadata older than 6 months (TMDB terms)
 
 ## Later
 

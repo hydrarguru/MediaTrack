@@ -13,7 +13,11 @@ public enum LibrarySort
     Title,
 }
 
-public partial class LibraryViewModel(ApiClient api, MediaType type) : ViewModelBase
+public partial class LibraryViewModel(
+    ApiClient api,
+    MediaType type,
+    Action<LibraryEntryResponse>? open = null
+) : ViewModelBase
 {
     private IReadOnlyList<LibraryItemViewModel> _all = [];
 
@@ -57,6 +61,9 @@ public partial class LibraryViewModel(ApiClient api, MediaType type) : ViewModel
         }
         Refresh();
     }
+
+    [RelayCommand]
+    private void Open(LibraryItemViewModel item) => open?.Invoke(item.Entry);
 
     partial void OnStatusFilterChanged(LibraryStatus? value) => Refresh();
 

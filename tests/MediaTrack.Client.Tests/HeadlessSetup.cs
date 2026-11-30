@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Headless;
+using Avalonia.Themes.Fluent;
 
 [assembly: AvaloniaTestApplication(typeof(MediaTrack.Client.Tests.HeadlessSetup))]
 
@@ -8,5 +9,15 @@ namespace MediaTrack.Client.Tests;
 public static class HeadlessSetup
 {
     public static AppBuilder BuildAvaloniaApp() =>
-        AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+        AppBuilder.Configure<TestApp>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+}
+
+// Mirrors App.axaml without attaching developer tools, which can only happen once per process.
+public sealed class TestApp : Application
+{
+    public override void Initialize()
+    {
+        Styles.Add(new FluentTheme());
+        DataTemplates.Add(new ViewLocator());
+    }
 }
