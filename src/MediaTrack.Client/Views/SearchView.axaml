@@ -33,6 +33,15 @@
         TextWrapping="Wrap"
       />
     </StackPanel>
+    <TextBlock
+      DockPanel.Dock="Bottom"
+      Text="Powered by Google"
+      IsVisible="{Binding ShowsGoogleAttribution}"
+      HorizontalAlignment="Right"
+      FontSize="12"
+      Opacity="0.7"
+      Margin="0,8,0,0"
+    />
     <ScrollViewer>
       <ItemsControl ItemsSource="{Binding Results}">
         <ItemsControl.ItemTemplate>
@@ -45,10 +54,21 @@
                   <Run Text="{Binding Item.Year, StringFormat=' ({0})'}" />
                 </TextBlock>
                 <TextBlock
+                  Text="{Binding Byline}"
+                  IsVisible="{Binding Byline, Converter={x:Static ObjectConverters.IsNotNull}}"
+                  Opacity="0.8"
+                />
+                <TextBlock
                   Text="{Binding Item.Overview}"
                   TextWrapping="Wrap"
                   MaxLines="3"
                   Opacity="0.8"
+                />
+                <HyperlinkButton
+                  Content="View on Google Books"
+                  NavigateUri="{Binding InfoUrl}"
+                  IsVisible="{Binding InfoUrl, Converter={x:Static ObjectConverters.IsNotNull}}"
+                  Padding="0"
                 />
               </StackPanel>
               <Button

@@ -12,9 +12,13 @@ public partial class SearchViewModel(ApiClient api) : ViewModelBase
     public static IReadOnlyList<LibraryStatus> Statuses { get; } = Enum.GetValues<LibraryStatus>();
 
     public static IReadOnlyList<SearchTypeOption> SearchTypes { get; } =
-    [new(MediaType.Movie, "Movies"), new(MediaType.TvShow, "TV")];
+    [new(MediaType.Movie, "Movies"), new(MediaType.TvShow, "TV"), new(MediaType.Book, "Books")];
 
     public ObservableCollection<SearchResultViewModel> Results { get; } = [];
+
+    // Google Books branding rules require attribution next to its results.
+    [ObservableProperty]
+    public partial bool ShowsGoogleAttribution { get; set; }
 
     [ObservableProperty]
     public partial SearchTypeOption SearchType { get; set; } = SearchTypes[0];
@@ -38,6 +42,7 @@ public partial class SearchViewModel(ApiClient api) : ViewModelBase
 
         Error = null;
         Results.Clear();
+        ShowsGoogleAttribution = false;
         try
         {
             foreach (var item in await api.SearchAsync(SearchType.Type, Query.Trim()))
@@ -46,6 +51,7 @@ public partial class SearchViewModel(ApiClient api) : ViewModelBase
                 Results.Add(result);
                 result.LoadCoverCommand.Execute(null);
             }
+            ShowsGoogleAttribution = Results.Any(r => r.InfoUrl is not null);
         }
         catch (ApiException e)
         {
@@ -83,6 +89,13 @@ public sealed record SearchTypeOption(MediaType Type, string Label);
 public partial class SearchResultViewModel(CatalogItem item) : ViewModelBase
 {
     public CatalogItem Item { get; } = item;
+
+    public Uri? InfoUrl =>
+        Item.Source == CatalogSource.GoogleBooks
+            ? new Uri($"https://books.google.com/books?id={Uri.EscapeDataString(Item.ExternalId)}")
+            : null;
+
+    public string? Byline => Item.Creator is null ? null : $"by {Item.Creator}";
 
     [ObservableProperty]
     public partial bool IsAdded { get; set; }

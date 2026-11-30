@@ -92,6 +92,39 @@ public sealed class SearchViewModelTests
     }
 
     [Fact]
+    public async Task BookSearchLinksEachResultToGoogleBooksWithAttribution()
+    {
+        _stub.On(
+            "GET",
+            "/api/catalog/books?query=dune",
+            """[{"source":"GoogleBooks","externalId":"dune1","type":"Book","title":"Dune","year":1965,"coverUrl":null,"overview":null,"creator":"Frank Herbert"}]"""
+        );
+        var vm = new SearchViewModel(await _stub.LoggedInClientAsync())
+        {
+            Query = "dune",
+            SearchType = SearchViewModel.SearchTypes.Single(t => t.Type == MediaType.Book),
+        };
+
+        await vm.SearchCommand.ExecuteAsync(null);
+
+        var result = Assert.Single(vm.Results);
+        Assert.Equal(new Uri("https://books.google.com/books?id=dune1"), result.InfoUrl);
+        Assert.Equal("by Frank Herbert", result.Byline);
+        Assert.True(vm.ShowsGoogleAttribution);
+    }
+
+    [Fact]
+    public async Task MovieResultsHaveNoGoogleBooksLink()
+    {
+        var vm = new SearchViewModel(await _stub.LoggedInClientAsync()) { Query = "heat" };
+
+        await vm.SearchCommand.ExecuteAsync(null);
+
+        Assert.Null(Assert.Single(vm.Results).InfoUrl);
+        Assert.False(vm.ShowsGoogleAttribution);
+    }
+
+    [Fact]
     public async Task BlankQueryDoesNotCallTheApi()
     {
         var vm = new SearchViewModel(await _stub.LoggedInClientAsync()) { Query = "  " };

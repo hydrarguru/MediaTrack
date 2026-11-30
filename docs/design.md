@@ -73,3 +73,6 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
 - Log entries are saved with `PUT /api/library/{entryId}/logs/{logId}` (client-generated id, create or update); scores are stored in their own `LogScores` table.
 - Reviews render with Markdown.Avalonia.Tight (MIT).
 - TV seasons and episodes come live from TMDB through the API; only watch marks are stored (`EpisodeWatches`: entry, season, episode, date, note). Specials (season 0) are listed last.
+- Google Books needs an API key (`GoogleBooks:ApiKey`). Search asks for `printType=books`, 20 results. Titles include the subtitle, the year comes from the first four digits of `publishedDate`, cover thumbnails are switched to https, and HTML is stripped from descriptions.
+- Catalog items carry an optional `Creator` (book authors; game developers later).
+- Google Books branding: a "Powered by Google" notice next to book results and a link from each result to its Google Books page. The official logo is a TODO.

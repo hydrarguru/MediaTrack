@@ -2,12 +2,11 @@
 
 ## Roadmap
 
-1. Books via Google Books
-2. Games via IGDB
-3. Home page: in progress across types and recent log entries
-4. Android and iOS polish (bottom tab navigation on phones)
-5. TMDB logo in the app (required by TMDB terms)
-6. Refresh cached TMDB metadata older than 6 months (TMDB terms)
+1. Games via IGDB
+2. Home page: in progress across types and recent log entries
+3. Android and iOS polish (bottom tab navigation on phones)
+4. TMDB logo and Google "powered by Google" logo in the app (required by their terms)
+5. Refresh cached TMDB metadata older than 6 months (TMDB terms)
 
 ## Later
 

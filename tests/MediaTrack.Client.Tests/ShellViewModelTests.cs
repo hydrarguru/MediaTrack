@@ -47,6 +47,16 @@ public sealed class ShellViewModelTests
     }
 
     [Fact]
+    public async Task SelectingBooksShowsTheBookLibrary()
+    {
+        var vm = new ShellViewModel(await new StubApi().LoggedInClientAsync());
+
+        vm.SelectedSection = vm.Sections.Single(s => s.Name == "Books");
+
+        Assert.Equal(MediaType.Book, Assert.IsType<LibraryViewModel>(vm.CurrentPage).Type);
+    }
+
+    [Fact]
     public async Task SidebarListsEverySection()
     {
         var vm = new ShellViewModel(await new StubApi().LoggedInClientAsync());
