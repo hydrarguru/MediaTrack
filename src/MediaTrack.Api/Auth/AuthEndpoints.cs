@@ -1,0 +1,44 @@
+using System.Security.Claims;
+using MediaTrack.Api.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace MediaTrack.Api.Auth;
+
+public static class AuthEndpoints
+{
+    public static void MapAuthEndpoints(this IEndpointRouteBuilder app)
+    {
+        var auth = app.MapGroup("/api/auth");
+        auth.AddEndpointFilter(CloseRegistrationOnceAnAccountExistsAsync);
+        auth.MapIdentityApi<User>();
+    }
+
+    public static Guid GetUserId(this ClaimsPrincipal user) =>
+        Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+    // v1 is single-user: the first account is the owner, so nobody else on the network can sign up.
+    private static async ValueTask<object?> CloseRegistrationOnceAnAccountExistsAsync(
+        EndpointFilterInvocationContext context,
+        EndpointFilterDelegate next
+    )
+    {
+        var http = context.HttpContext;
+        if (
+            !http.Request.Path.StartsWithSegments(
+                "/api/auth/register",
+                StringComparison.OrdinalIgnoreCase
+            )
+        )
+        {
+            return await next(context);
+        }
+
+        var db = http.RequestServices.GetRequiredService<AppDbContext>();
+        return await db.Users.AnyAsync(http.RequestAborted)
+            ? Results.Problem(
+                statusCode: StatusCodes.Status403Forbidden,
+                title: "Registration is closed."
+            )
+            : await next(context);
+    }
+}

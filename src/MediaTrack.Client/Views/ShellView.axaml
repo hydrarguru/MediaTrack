@@ -1,0 +1,32 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:MediaTrack.Client.ViewModels"
+  x:Class="MediaTrack.Client.Views.ShellView"
+  x:DataType="vm:ShellViewModel"
+>
+  <Grid ColumnDefinitions="200,*">
+    <DockPanel Grid.Column="0" Background="{DynamicResource LayerFillColorDefaultBrush}">
+      <TextBlock
+        DockPanel.Dock="Bottom"
+        Margin="12"
+        FontSize="11"
+        Opacity="0.7"
+        TextWrapping="Wrap"
+        Text="This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB."
+      />
+      <ListBox
+        ItemsSource="{Binding Sections}"
+        SelectedItem="{Binding SelectedSection}"
+        Margin="0,12"
+      >
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:Section">
+            <TextBlock Text="{Binding Name}" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+    <ContentControl Grid.Column="1" Margin="16" Content="{Binding CurrentPage}" />
+  </Grid>
+</UserControl>

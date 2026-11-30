@@ -6,7 +6,7 @@ using Avalonia.Android;
 namespace MediaTrack.Client.Android;
 
 [Activity(
-    Label = "MediaTrack.Client.Android",
+    Label = "MediaTrack",
     Theme = "@style/MyTheme.NoActionBar",
     Icon = "@drawable/icon",
     MainLauncher = true,

@@ -10,7 +10,9 @@
   d:DesignHeight="450"
   x:Class="MediaTrack.Client.Views.MainWindow"
   Icon="/Assets/avalonia-logo.ico"
-  Title="MediaTrack.Client"
+  Title="MediaTrack"
+  Width="1100"
+  Height="720"
 >
   <views:MainView />
 </Window>

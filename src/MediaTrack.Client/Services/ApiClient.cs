@@ -1,0 +1,151 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using MediaTrack.Contracts;
+
+namespace MediaTrack.Client.Services;
+
+public sealed class ApiClient(HttpClient http)
+{
+    private Uri? _baseUrl;
+    private string? _accessToken;
+
+    public async Task RegisterAsync(
+        Uri baseUrl,
+        string email,
+        string password,
+        CancellationToken cancellationToken = default
+    )
+    {
+        using var _ = await SendAsync(
+            HttpMethod.Post,
+            "api/auth/register",
+            new { email, password },
+            baseUrl,
+            cancellationToken
+        );
+    }
+
+    public async Task LoginAsync(
+        Uri baseUrl,
+        string email,
+        string password,
+        CancellationToken cancellationToken = default
+    )
+    {
+        using var response = await SendAsync(
+            HttpMethod.Post,
+            "api/auth/login",
+            new { email, password },
+            baseUrl,
+            cancellationToken
+        );
+        var token = await response.Content.ReadFromJsonAsync<TokenResponse>(cancellationToken);
+        _baseUrl = baseUrl;
+        _accessToken = token!.AccessToken;
+    }
+
+    public Task<CatalogItem[]> SearchMoviesAsync(
+        string query,
+        CancellationToken cancellationToken = default
+    ) =>
+        GetAsync<CatalogItem[]>(
+            $"api/catalog/movies?query={Uri.EscapeDataString(query)}",
+            cancellationToken
+        );
+
+    public Task<LibraryEntryResponse[]> GetLibraryAsync(
+        MediaType type,
+        CancellationToken cancellationToken = default
+    ) => GetAsync<LibraryEntryResponse[]>($"api/library?type={type}", cancellationToken);
+
+    public async Task<LibraryEntryResponse> AddAsync(
+        AddToLibraryRequest request,
+        CancellationToken cancellationToken = default
+    )
+    {
+        using var response = await SendAsync(
+            HttpMethod.Post,
+            "api/library",
+            request,
+            null,
+            cancellationToken
+        );
+        return (await response.Content.ReadFromJsonAsync<LibraryEntryResponse>(cancellationToken))!;
+    }
+
+    private async Task<T> GetAsync<T>(string path, CancellationToken cancellationToken)
+    {
+        using var response = await SendAsync(HttpMethod.Get, path, null, null, cancellationToken);
+        return (await response.Content.ReadFromJsonAsync<T>(cancellationToken))!;
+    }
+
+    private async Task<HttpResponseMessage> SendAsync(
+        HttpMethod method,
+        string path,
+        object? body,
+        Uri? baseUrl,
+        CancellationToken cancellationToken
+    )
+    {
+        var root = baseUrl ?? _baseUrl ?? throw new InvalidOperationException("Log in first.");
+        using var request = new HttpRequestMessage(method, new Uri(root, path))
+        {
+            Content = body is null ? null : JsonContent.Create(body),
+        };
+        if (_accessToken is not null)
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _accessToken);
+        }
+
+        HttpResponseMessage response;
+        try
+        {
+            response = await http.SendAsync(request, cancellationToken);
+        }
+        catch (HttpRequestException)
+        {
+            throw new ApiException($"Can't reach the API at {root}.");
+        }
+
+        if (response.IsSuccessStatusCode)
+        {
+            return response;
+        }
+
+        using (response)
+        {
+            throw new ApiException(await ErrorMessageAsync(response, cancellationToken));
+        }
+    }
+
+    private static async Task<string> ErrorMessageAsync(
+        HttpResponseMessage response,
+        CancellationToken cancellationToken
+    )
+    {
+        if (response.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            return "Wrong email or password, or your session has expired.";
+        }
+
+        try
+        {
+            var problem = await response.Content.ReadFromJsonAsync<Problem>(cancellationToken);
+            var message = problem?.Errors?.Values.SelectMany(e => e).FirstOrDefault()
+                ?? problem?.Title;
+            if (message is not null)
+            {
+                return message;
+            }
+        }
+        catch (JsonException) { }
+
+        return $"The API returned {(int)response.StatusCode} {response.ReasonPhrase}.";
+    }
+
+    private sealed record TokenResponse(string AccessToken);
+
+    private sealed record Problem(string? Title, Dictionary<string, string[]>? Errors);
+}

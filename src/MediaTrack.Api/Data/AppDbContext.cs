@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using MediaTrack.Api.Library;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,9 @@ namespace MediaTrack.Api.Data;
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     : IdentityDbContext<User, IdentityRole<Guid>, Guid>(options)
 {
+    public DbSet<MediaItem> MediaItems => Set<MediaItem>();
+    public DbSet<LibraryEntry> LibraryEntries => Set<LibraryEntry>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using MediaTrack.Client.Services;
 using MediaTrack.Client.ViewModels;
 using MediaTrack.Client.Views;
 
@@ -18,20 +19,24 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        var api = new ApiClient(new HttpClient());
+        var settings = SettingsStore.ForCurrentUser();
+        MainViewModel CreateMainViewModel() => new(api, settings);
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow { DataContext = new MainViewModel() };
+            desktop.MainWindow = new MainWindow { DataContext = CreateMainViewModel() };
         }
         else if (
             ApplicationLifetime is IActivityApplicationLifetime singleViewFactoryApplicationLifetime
         )
         {
             singleViewFactoryApplicationLifetime.MainViewFactory = () =>
-                new MainView { DataContext = new MainViewModel() };
+                new MainView { DataContext = CreateMainViewModel() };
         }
         else if (ApplicationLifetime is ISingleViewApplicationLifetime singleViewPlatform)
         {
-            singleViewPlatform.MainView = new MainView { DataContext = new MainViewModel() };
+            singleViewPlatform.MainView = new MainView { DataContext = CreateMainViewModel() };
         }
 
         base.OnFrameworkInitializationCompleted();
