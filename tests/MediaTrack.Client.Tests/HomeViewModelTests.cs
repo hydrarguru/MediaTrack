@@ -1,0 +1,78 @@
+using MediaTrack.Client.ViewModels;
+using MediaTrack.Contracts;
+
+namespace MediaTrack.Client.Tests;
+
+public sealed class HomeViewModelTests
+{
+    private static string Log(string id, string? review, bool spoilers) =>
+        $$"""{"id":"{{id}}","libraryEntryId":"{{Guid.CreateVersion7()}}","startedOn":null,"finishedOn":"2026-11-20","scores":{"story":8},"overallStars":4.0,"review":{{(review is null ? "null" : $"\"{review}\"")}},"containsSpoilers":{{(spoilers ? "true" : "false")}},"updatedAt":"2026-11-30T10:00:00+00:00"}""";
+
+    private static readonly string HomeJson = $$"""
+        {"inProgress":[{{StubApi.Movie("1", "Heat", "InProgress")}},{{StubApi.Movie(
+            "2",
+            "Alien",
+            "InProgress"
+        )}}],
+         "recentLogs":[{"entry":{{StubApi.Movie("3", "Ran", "Completed")}},"log":{{Log(
+            "0197a000-0000-7000-8000-000000000001",
+            "Epic.",
+            false
+        )}}},
+                       {"entry":{{StubApi.Movie("4", "Fargo", "Completed")}},"log":{{Log(
+            "0197a000-0000-7000-8000-000000000002",
+            "The ending!",
+            true
+        )}}}]}
+        """;
+
+    [Fact]
+    public async Task LoadShowsInProgressItemsAndRecentLogs()
+    {
+        var stub = new StubApi().On("GET", "/api/home", HomeJson);
+        var vm = new HomeViewModel(await stub.LoggedInClientAsync());
+
+        await vm.LoadCommand.ExecuteAsync(null);
+
+        Assert.Equal(["Heat", "Alien"], vm.InProgress.Select(i => i.Entry.Item.Title));
+        Assert.Equal(["Ran", "Fargo"], vm.RecentLogs.Select(r => r.Entry.Item.Title));
+        Assert.Equal(4.0, vm.RecentLogs[0].Log.OverallStars);
+    }
+
+    [Fact]
+    public async Task ReviewPreviewHidesSpoilers()
+    {
+        var stub = new StubApi().On("GET", "/api/home", HomeJson);
+        var vm = new HomeViewModel(await stub.LoggedInClientAsync());
+
+        await vm.LoadCommand.ExecuteAsync(null);
+
+        Assert.Equal("Epic.", vm.RecentLogs[0].ReviewPreview);
+        Assert.Equal("Review hidden: contains spoilers", vm.RecentLogs[1].ReviewPreview);
+    }
+
+    [Fact]
+    public async Task OpeningAnItemPassesItsEntryOn()
+    {
+        var stub = new StubApi().On("GET", "/api/home", HomeJson);
+        LibraryEntryResponse? opened = null;
+        var vm = new HomeViewModel(await stub.LoggedInClientAsync(), e => opened = e);
+        await vm.LoadCommand.ExecuteAsync(null);
+
+        vm.OpenCommand.Execute(vm.RecentLogs[1].Entry);
+
+        Assert.Equal("Fargo", opened?.Item.Title);
+    }
+
+    [Fact]
+    public async Task UnreachableApiShowsAnError()
+    {
+        var stub = new StubApi();
+        var vm = new HomeViewModel(await stub.LoggedInClientAsync());
+        stub.IsUnreachable = true;
+
+        await vm.LoadCommand.ExecuteAsync(null);
+
+        Assert.StartsWith("Can't reach the API", vm.Error, StringComparison.Ordinal);
+    }
+}

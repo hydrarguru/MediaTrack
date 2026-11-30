@@ -2,9 +2,8 @@
 
 ## Roadmap
 
-1. Home page: in progress across types and recent log entries
-2. Android and iOS polish (bottom tab navigation on phones)
-3. Refresh cached TMDB metadata older than 6 months (TMDB terms)
+1. Android and iOS polish (bottom tab navigation on phones)
+2. Refresh cached TMDB metadata older than 6 months (TMDB terms)
 
 ## Later
 

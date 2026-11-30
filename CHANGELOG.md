@@ -16,3 +16,4 @@ All notable changes to this project are documented here. The format follows [Kee
 - Books: search Google Books, Books library page, authors shown on results and detail pages, link to each book's Google Books page.
 - Games: search IGDB (main games, expansions, remakes, remasters and ports; no editions, bundles, mods or small DLC), Games library page, developers shown on results and detail pages.
 - Official TMDB logo in the sidebar and the "powered by Google" image next to book search results.
+- Home page (the app's start page): in-progress items across all types and the 10 most recently saved log entries, with spoiler reviews hidden.

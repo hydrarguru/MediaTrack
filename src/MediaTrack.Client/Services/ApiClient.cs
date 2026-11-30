@@ -124,6 +124,9 @@ public sealed class ApiClient(HttpClient http)
         return (await response.Content.ReadFromJsonAsync<LibraryEntryResponse>(cancellationToken))!;
     }
 
+    public Task<HomeResponse> GetHomeAsync(CancellationToken cancellationToken = default) =>
+        GetAsync<HomeResponse>("api/home", cancellationToken);
+
     public Task<LogEntryResponse[]> GetLogsAsync(
         Guid libraryEntryId,
         CancellationToken cancellationToken = default
