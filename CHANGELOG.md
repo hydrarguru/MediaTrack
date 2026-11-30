@@ -14,4 +14,4 @@ All notable changes to this project are documented here. The format follows [Kee
 - Item detail page: change status, add, edit and delete log entries.
 - TV: search TMDB shows, TV library page, seasons with watched progress, per-episode watched marks with an optional note, "mark season watched".
 - Books: search Google Books, Books library page, authors shown on results and detail pages, link to each book's Google Books page.
-- Games: search IGDB (main games, not editions), Games library page, developers shown on results and detail pages.
+- Games: search IGDB (main games, expansions, remakes, remasters and ports; no editions, bundles, mods or small DLC), Games library page, developers shown on results and detail pages.
