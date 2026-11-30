@@ -7,5 +7,6 @@ public sealed record CatalogItem(
     string Title,
     int? Year,
     Uri? CoverUrl,
-    string? Overview
+    string? Overview,
+    string? Creator = null
 );

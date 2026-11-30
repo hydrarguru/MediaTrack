@@ -14,6 +14,7 @@ public sealed class MediaItem : Entity
     public int? Year { get; set; }
     public Uri? CoverUrl { get; set; }
     public string? Overview { get; set; }
+    public string? Creator { get; set; }
 
     public static MediaItem From(CatalogItem item) =>
         new()
@@ -26,10 +27,11 @@ public sealed class MediaItem : Entity
             Year = item.Year,
             CoverUrl = item.CoverUrl,
             Overview = item.Overview,
+            Creator = item.Creator,
         };
 
     public CatalogItem ToCatalogItem() =>
-        new(Source, ExternalId, Type, Title, Year, CoverUrl, Overview);
+        new(Source, ExternalId, Type, Title, Year, CoverUrl, Overview, Creator);
 }
 
 public sealed class MediaItemConfiguration : IEntityTypeConfiguration<MediaItem>
@@ -40,6 +42,7 @@ public sealed class MediaItemConfiguration : IEntityTypeConfiguration<MediaItem>
         builder.Property(i => i.Type).HasConversion<string>().HasMaxLength(32);
         builder.Property(i => i.ExternalId).HasMaxLength(64);
         builder.Property(i => i.Title).HasMaxLength(512);
+        builder.Property(i => i.Creator).HasMaxLength(512);
         builder.HasIndex(i => new { i.Source, i.ExternalId }).IsUnique();
     }
 }
