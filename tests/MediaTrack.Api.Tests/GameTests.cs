@@ -53,6 +53,20 @@ public sealed class GameTests(ApiFactory api)
     }
 
     [Fact]
+    public async Task SearchSkipsBundlesModsAndDlc()
+    {
+        using var client = await api.CreateOwnerClientAsync();
+
+        await client.GetAsync("/api/catalog/games?query=zelda", _ct);
+
+        Assert.Contains(
+            "where version_parent = null & game_type = (0,2,4,8,9,10,11);",
+            api.Igdb.GameRequests[^1].Body,
+            StringComparison.Ordinal
+        );
+    }
+
+    [Fact]
     public async Task AccessTokenIsReused()
     {
         using var client = await api.CreateOwnerClientAsync();

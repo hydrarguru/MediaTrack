@@ -16,6 +16,10 @@ public sealed class IgdbClient(
         "fields name,first_release_date,cover.image_id,summary,"
         + "involved_companies.developer,involved_companies.company.name;";
 
+    // Main game, expansion, standalone expansion, remake, remaster, expanded game, port.
+    // Without this, bundles, fan mods and small DLC outrank the base game.
+    private const string TrackableGameTypes = "game_type = (0,2,4,8,9,10,11)";
+
     private static readonly Uri GamesUrl = new("https://api.igdb.com/v4/games");
 
     public async Task<IReadOnlyList<CatalogItem>> SearchAsync(
@@ -26,7 +30,7 @@ public sealed class IgdbClient(
             await QueryAsync(
                 // The search string is double-quoted; quotes inside it have no documented escape.
                 $"search \"{query.Replace("\"", "", StringComparison.Ordinal)}\"; {Fields} "
-                    + "where version_parent = null; limit 20;",
+                    + $"where version_parent = null & {TrackableGameTypes}; limit 20;",
                 cancellationToken
             )
         )
