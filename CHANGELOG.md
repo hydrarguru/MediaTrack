@@ -15,3 +15,4 @@ All notable changes to this project are documented here. The format follows [Kee
 - TV: search TMDB shows, TV library page, seasons with watched progress, per-episode watched marks with an optional note, "mark season watched".
 - Books: search Google Books, Books library page, authors shown on results and detail pages, link to each book's Google Books page.
 - Games: search IGDB (main games, expansions, remakes, remasters and ports; no editions, bundles, mods or small DLC), Games library page, developers shown on results and detail pages.
+- Official TMDB logo in the sidebar and the "powered by Google" image next to book search results.

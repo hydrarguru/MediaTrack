@@ -33,13 +33,13 @@
         TextWrapping="Wrap"
       />
     </StackPanel>
-    <TextBlock
+    <Image
+      x:Name="PoweredByGoogle"
       DockPanel.Dock="Bottom"
-      Text="Powered by Google"
+      Source="/Assets/powered-by-google.png"
+      Stretch="None"
       IsVisible="{Binding ShowsGoogleAttribution}"
       HorizontalAlignment="Right"
-      FontSize="12"
-      Opacity="0.7"
       Margin="0,8,0,0"
     />
     <ScrollViewer>
