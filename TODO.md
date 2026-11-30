@@ -3,8 +3,7 @@
 ## Roadmap
 
 1. Android and iOS polish (bottom tab navigation on phones)
-2. TMDB logo and Google "powered by Google" logo in the app (required by their terms)
-3. Refresh cached TMDB metadata older than 6 months (TMDB terms)
+2. Refresh cached TMDB metadata older than 6 months (TMDB terms)
 
 ## Later
 
