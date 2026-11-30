@@ -37,6 +37,16 @@ public sealed class ShellViewModelTests
     }
 
     [Fact]
+    public async Task SelectingTvShowsTheShowLibrary()
+    {
+        var vm = new ShellViewModel(await new StubApi().LoggedInClientAsync());
+
+        vm.SelectedSection = vm.Sections.Single(s => s.Name == "TV");
+
+        Assert.Equal(MediaType.TvShow, Assert.IsType<LibraryViewModel>(vm.CurrentPage).Type);
+    }
+
+    [Fact]
     public async Task SidebarListsEverySection()
     {
         var vm = new ShellViewModel(await new StubApi().LoggedInClientAsync());

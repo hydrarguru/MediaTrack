@@ -12,3 +12,4 @@ All notable changes to this project are documented here. The format follows [Kee
 - Removing and re-adding a movie restores its library entry.
 - Log entries per library item: start and finish dates, preset criteria scores (0.5–5 stars), overall score as their average, Markdown reviews with a spoiler flag.
 - Item detail page: change status, add, edit and delete log entries.
+- TV: search TMDB shows, TV library page, seasons with watched progress, per-episode watched marks with an optional note, "mark season watched".

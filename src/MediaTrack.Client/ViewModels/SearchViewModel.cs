@@ -11,7 +11,13 @@ public partial class SearchViewModel(ApiClient api) : ViewModelBase
 {
     public static IReadOnlyList<LibraryStatus> Statuses { get; } = Enum.GetValues<LibraryStatus>();
 
+    public static IReadOnlyList<SearchTypeOption> SearchTypes { get; } =
+    [new(MediaType.Movie, "Movies"), new(MediaType.TvShow, "TV")];
+
     public ObservableCollection<SearchResultViewModel> Results { get; } = [];
+
+    [ObservableProperty]
+    public partial SearchTypeOption SearchType { get; set; } = SearchTypes[0];
 
     [ObservableProperty]
     public partial string Query { get; set; } = "";
@@ -34,7 +40,7 @@ public partial class SearchViewModel(ApiClient api) : ViewModelBase
         Results.Clear();
         try
         {
-            foreach (var item in await api.SearchMoviesAsync(Query.Trim()))
+            foreach (var item in await api.SearchAsync(SearchType.Type, Query.Trim()))
             {
                 var result = new SearchResultViewModel(item);
                 Results.Add(result);
@@ -71,6 +77,8 @@ public partial class SearchViewModel(ApiClient api) : ViewModelBase
         }
     }
 }
+
+public sealed record SearchTypeOption(MediaType Type, string Label);
 
 public partial class SearchResultViewModel(CatalogItem item) : ViewModelBase
 {

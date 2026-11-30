@@ -46,14 +46,63 @@ public sealed class ApiClient(HttpClient http)
         _accessToken = token!.AccessToken;
     }
 
-    public Task<CatalogItem[]> SearchMoviesAsync(
+    public Task<CatalogItem[]> SearchAsync(
+        MediaType type,
         string query,
         CancellationToken cancellationToken = default
     ) =>
         GetAsync<CatalogItem[]>(
-            $"api/catalog/movies?query={Uri.EscapeDataString(query)}",
+            $"api/catalog/{(type == MediaType.TvShow ? "tv" : "movies")}?query={Uri.EscapeDataString(query)}",
             cancellationToken
         );
+
+    public Task<SeasonSummary[]> GetSeasonsAsync(
+        Guid libraryEntryId,
+        CancellationToken cancellationToken = default
+    ) => GetAsync<SeasonSummary[]>($"api/library/{libraryEntryId}/seasons", cancellationToken);
+
+    public Task<EpisodeResponse[]> GetEpisodesAsync(
+        Guid libraryEntryId,
+        int seasonNumber,
+        CancellationToken cancellationToken = default
+    ) =>
+        GetAsync<EpisodeResponse[]>(
+            $"api/library/{libraryEntryId}/seasons/{seasonNumber}",
+            cancellationToken
+        );
+
+    public async Task MarkEpisodeAsync(
+        Guid libraryEntryId,
+        int seasonNumber,
+        int episodeNumber,
+        MarkEpisodeRequest request,
+        CancellationToken cancellationToken = default
+    )
+    {
+        using var _ = await SendAsync(
+            HttpMethod.Put,
+            $"api/library/{libraryEntryId}/episodes/{seasonNumber}/{episodeNumber}",
+            request,
+            null,
+            cancellationToken
+        );
+    }
+
+    public async Task UnmarkEpisodeAsync(
+        Guid libraryEntryId,
+        int seasonNumber,
+        int episodeNumber,
+        CancellationToken cancellationToken = default
+    )
+    {
+        using var _ = await SendAsync(
+            HttpMethod.Delete,
+            $"api/library/{libraryEntryId}/episodes/{seasonNumber}/{episodeNumber}",
+            null,
+            null,
+            cancellationToken
+        );
+    }
 
     public Task<LibraryEntryResponse[]> GetLibraryAsync(
         MediaType type,

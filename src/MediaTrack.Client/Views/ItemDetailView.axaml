@@ -38,6 +38,54 @@
             Padding="16"
             CornerRadius="8"
             Background="{DynamicResource LayerFillColorDefaultBrush}"
+            IsVisible="{Binding IsTvShow}"
+          >
+            <StackPanel Spacing="10">
+              <TextBlock FontWeight="SemiBold" Text="Seasons" />
+              <ListBox ItemsSource="{Binding Seasons}" SelectedItem="{Binding SelectedSeason}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SeasonViewModel">
+                    <TextBlock Text="{Binding Label}" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <Button
+                Content="Mark season watched"
+                Command="{Binding MarkSeasonWatchedCommand}"
+                IsVisible="{Binding SelectedSeason, Converter={x:Static ObjectConverters.IsNotNull}}"
+              />
+              <ItemsControl ItemsSource="{Binding Episodes}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:EpisodeViewModel">
+                    <Grid ColumnDefinitions="Auto,*,200,Auto" ColumnSpacing="8" Margin="0,0,0,6">
+                      <CheckBox
+                        IsChecked="{Binding IsWatched}"
+                        Command="{Binding $parent[UserControl].((vm:ItemDetailViewModel)DataContext).ToggleEpisodeCommand}"
+                        CommandParameter="{Binding}"
+                      />
+                      <TextBlock
+                        Grid.Column="1"
+                        Text="{Binding Title}"
+                        VerticalAlignment="Center"
+                        TextTrimming="CharacterEllipsis"
+                      />
+                      <TextBox Grid.Column="2" Text="{Binding Note}" PlaceholderText="Note" />
+                      <Button
+                        Grid.Column="3"
+                        Content="Save note"
+                        Command="{Binding $parent[UserControl].((vm:ItemDetailViewModel)DataContext).SaveEpisodeNoteCommand}"
+                        CommandParameter="{Binding}"
+                      />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+          <Border
+            Padding="16"
+            CornerRadius="8"
+            Background="{DynamicResource LayerFillColorDefaultBrush}"
           >
             <StackPanel Spacing="10">
               <TextBlock FontWeight="SemiBold" Text="Log entry" />

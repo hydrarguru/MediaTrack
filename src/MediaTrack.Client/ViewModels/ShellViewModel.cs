@@ -17,7 +17,7 @@ public partial class ShellViewModel : ViewModelBase
         [
             new("Home", () => ComingSoon("Your in-progress items and recent log entries")),
             new("Movies", () => Library(MediaType.Movie)),
-            new("TV", () => ComingSoon("TV tracking")),
+            new("TV", () => Library(MediaType.TvShow)),
             new("Books", () => ComingSoon("Book tracking")),
             new("Games", () => ComingSoon("Game tracking")),
             new("Search", () => new SearchViewModel(api)),

@@ -72,3 +72,4 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
 - Criteria presets (five per type) live in `MediaTrack.Contracts/Criteria.cs` so the API validates and the client renders the same list.
 - Log entries are saved with `PUT /api/library/{entryId}/logs/{logId}` (client-generated id, create or update); scores are stored in their own `LogScores` table.
 - Reviews render with Markdown.Avalonia.Tight (MIT).
+- TV seasons and episodes come live from TMDB through the API; only watch marks are stored (`EpisodeWatches`: entry, season, episode, date, note). Specials (season 0) are listed last.
