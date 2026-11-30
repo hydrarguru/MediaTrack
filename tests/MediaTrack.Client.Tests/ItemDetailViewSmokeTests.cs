@@ -41,4 +41,53 @@ public sealed class ItemDetailViewSmokeTests
         );
         Assert.Equal("**Great**", review.Markdown);
     }
+
+    [AvaloniaFact]
+    public async Task ShowDetailRendersEpisodeCheckboxes()
+    {
+        var entryId = Guid.CreateVersion7();
+        using var stub = new StubApi()
+            .On("GET", $"/api/library/{entryId}/logs", "[]")
+            .On(
+                "GET",
+                $"/api/library/{entryId}/seasons",
+                """[{"seasonNumber":1,"name":"Season 1","episodeCount":2,"watchedCount":1,"airDate":null}]"""
+            )
+            .On(
+                "GET",
+                $"/api/library/{entryId}/seasons/1",
+                """
+                [{"seasonNumber":1,"episodeNumber":1,"name":"Pilot","airDate":null,"runtime":null,"watchedOn":"2026-11-01","note":null},
+                 {"seasonNumber":1,"episodeNumber":2,"name":"Two","airDate":null,"runtime":null,"watchedOn":null,"note":null}]
+                """
+            );
+        var entry = new LibraryEntryResponse(
+            entryId,
+            new CatalogItem(
+                CatalogSource.Tmdb,
+                "1399",
+                MediaType.TvShow,
+                "Thrones",
+                2011,
+                null,
+                ""
+            ),
+            LibraryStatus.InProgress,
+            DateTimeOffset.UnixEpoch
+        );
+        var vm = new ItemDetailViewModel(await stub.LoggedInClientAsync(), entry, () => { });
+        await vm.LoadCommand.ExecuteAsync(null);
+        vm.SelectedSeason = vm.Seasons[0];
+        await vm.LoadEpisodesCommand.ExecutionTask!;
+        var window = new Window { Content = new ItemDetailView { DataContext = vm } };
+
+        window.Show();
+
+        var checkboxes = window
+            .GetVisualDescendants()
+            .OfType<CheckBox>()
+            .Where(c => c.Content is null)
+            .ToList();
+        Assert.Equal([true, false], checkboxes.Select(c => c.IsChecked == true));
+    }
 }

@@ -42,9 +42,12 @@ public static class LibraryEndpoints
         CancellationToken cancellationToken
     )
     {
-        if (request.Source != CatalogSource.Tmdb || request.Type != MediaType.Movie)
+        if (
+            request.Source != CatalogSource.Tmdb
+            || request.Type is not (MediaType.Movie or MediaType.TvShow)
+        )
         {
-            return Invalid("source", "Only TMDB movies are supported so far.");
+            return Invalid("source", "Only TMDB movies and TV shows are supported so far.");
         }
         if (request.Id == Guid.Empty || string.IsNullOrWhiteSpace(request.ExternalId))
         {
@@ -144,7 +147,9 @@ public static class LibraryEndpoints
             return cached;
         }
 
-        var item = MediaItem.From(await tmdb.GetMovieAsync(request.ExternalId, cancellationToken));
+        var item = MediaItem.From(
+            await tmdb.GetItemAsync(request.Type, request.ExternalId, cancellationToken)
+        );
         db.MediaItems.Add(item);
         return item;
     }

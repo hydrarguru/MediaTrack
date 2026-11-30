@@ -17,6 +17,107 @@ public partial class ItemDetailViewModel(ApiClient api, LibraryEntryResponse ent
 
     public ObservableCollection<LogEntryViewModel> Logs { get; } = [];
 
+    public bool IsTvShow => Entry.Item.Type == MediaType.TvShow;
+
+    public ObservableCollection<SeasonViewModel> Seasons { get; } = [];
+
+    public ObservableCollection<EpisodeViewModel> Episodes { get; } = [];
+
+    [ObservableProperty]
+    public partial SeasonViewModel? SelectedSeason { get; set; }
+
+    [RelayCommand]
+    private async Task LoadEpisodesAsync()
+    {
+        Episodes.Clear();
+        if (SelectedSeason is not { } season)
+        {
+            return;
+        }
+
+        await RunAsync(async () =>
+        {
+            foreach (
+                var episode in await api.GetEpisodesAsync(Entry.Id, season.Season.SeasonNumber)
+            )
+            {
+                Episodes.Add(new EpisodeViewModel(episode));
+            }
+        });
+    }
+
+    [RelayCommand]
+    private async Task ToggleEpisodeAsync(EpisodeViewModel episode)
+    {
+        var watched = episode.IsWatched;
+        var saved = await RunAsync(() =>
+            watched
+                ? MarkAsync(episode)
+                : api.UnmarkEpisodeAsync(
+                    Entry.Id,
+                    episode.Episode.SeasonNumber,
+                    episode.Episode.EpisodeNumber
+                )
+        );
+        if (saved)
+        {
+            AdjustWatchedCount(episode, watched ? 1 : -1);
+        }
+        else
+        {
+            episode.IsWatched = !watched;
+        }
+    }
+
+    [RelayCommand]
+    private async Task SaveEpisodeNoteAsync(EpisodeViewModel episode)
+    {
+        if (await RunAsync(() => MarkAsync(episode)) && !episode.IsWatched)
+        {
+            episode.IsWatched = true;
+            AdjustWatchedCount(episode, 1);
+        }
+    }
+
+    [RelayCommand]
+    private async Task MarkSeasonWatchedAsync()
+    {
+        foreach (var episode in Episodes.Where(e => !e.IsWatched).ToList())
+        {
+            if (!await RunAsync(() => MarkAsync(episode)))
+            {
+                return;
+            }
+            episode.IsWatched = true;
+            AdjustWatchedCount(episode, 1);
+        }
+    }
+
+    partial void OnSelectedSeasonChanged(SeasonViewModel? value) =>
+        LoadEpisodesCommand.Execute(null);
+
+    private Task MarkAsync(EpisodeViewModel episode) =>
+        api.MarkEpisodeAsync(
+            Entry.Id,
+            episode.Episode.SeasonNumber,
+            episode.Episode.EpisodeNumber,
+            new MarkEpisodeRequest(
+                DateOnly.FromDateTime(DateTime.Today),
+                string.IsNullOrWhiteSpace(episode.Note) ? null : episode.Note
+            )
+        );
+
+    private void AdjustWatchedCount(EpisodeViewModel episode, int change)
+    {
+        if (
+            Seasons.FirstOrDefault(s => s.Season.SeasonNumber == episode.Episode.SeasonNumber) is
+            { } season
+        )
+        {
+            season.WatchedCount += change;
+        }
+    }
+
     public ObservableCollection<ScoreInputViewModel> ScoreInputs { get; } =
         new(Criteria.For(entry.Item.Type).Select(c => new ScoreInputViewModel(c)));
 
@@ -49,11 +150,15 @@ public partial class ItemDetailViewModel(ApiClient api, LibraryEntryResponse ent
     {
         Cover ??= await CoverLoader.LoadAsync(Entry.Item.CoverUrl);
         await RunAsync(ReloadLogsAsync);
+        if (IsTvShow)
+        {
+            await RunAsync(ReloadSeasonsAsync);
+        }
     }
 
     [RelayCommand]
-    private Task SaveStatusAsync() =>
-        RunAsync(() =>
+    private async Task SaveStatusAsync() =>
+        await RunAsync(() =>
             api.AddAsync(
                 new AddToLibraryRequest(
                     Guid.CreateVersion7(),
@@ -66,8 +171,8 @@ public partial class ItemDetailViewModel(ApiClient api, LibraryEntryResponse ent
         );
 
     [RelayCommand]
-    private Task SaveLogAsync() =>
-        RunAsync(async () =>
+    private async Task SaveLogAsync() =>
+        await RunAsync(async () =>
         {
             var request = new SaveLogEntryRequest(
                 ToDate(StartedOn),
@@ -103,8 +208,8 @@ public partial class ItemDetailViewModel(ApiClient api, LibraryEntryResponse ent
     private void CancelEdit() => ResetEditor();
 
     [RelayCommand]
-    private Task DeleteLogAsync(LogEntryViewModel log) =>
-        RunAsync(async () =>
+    private async Task DeleteLogAsync(LogEntryViewModel log) =>
+        await RunAsync(async () =>
         {
             await api.DeleteLogAsync(Entry.Id, log.Log.Id);
             Logs.Remove(log);
@@ -129,6 +234,16 @@ public partial class ItemDetailViewModel(ApiClient api, LibraryEntryResponse ent
         }
     }
 
+    private async Task ReloadSeasonsAsync()
+    {
+        var seasons = await api.GetSeasonsAsync(Entry.Id);
+        Seasons.Clear();
+        foreach (var season in seasons)
+        {
+            Seasons.Add(new SeasonViewModel(season));
+        }
+    }
+
     private void ResetEditor()
     {
         EditingLogId = null;
@@ -142,16 +257,18 @@ public partial class ItemDetailViewModel(ApiClient api, LibraryEntryResponse ent
         }
     }
 
-    private async Task RunAsync(Func<Task> action)
+    private async Task<bool> RunAsync(Func<Task> action)
     {
         Error = null;
         try
         {
             await action();
+            return true;
         }
         catch (ApiException e)
         {
             Error = e.Message;
+            return false;
         }
     }
 
@@ -159,6 +276,30 @@ public partial class ItemDetailViewModel(ApiClient api, LibraryEntryResponse ent
         value is { } date ? DateOnly.FromDateTime(date) : null;
 
     private static DateTime? ToDateTime(DateOnly? value) => value?.ToDateTime(TimeOnly.MinValue);
+}
+
+public partial class SeasonViewModel(SeasonSummary season) : ViewModelBase
+{
+    public SeasonSummary Season { get; } = season;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Label))]
+    public partial int WatchedCount { get; set; } = season.WatchedCount;
+
+    public string Label => $"{Season.Name} · {WatchedCount}/{Season.EpisodeCount} watched";
+}
+
+public partial class EpisodeViewModel(EpisodeResponse episode) : ViewModelBase
+{
+    public EpisodeResponse Episode { get; } = episode;
+
+    public string Title => $"{Episode.EpisodeNumber}. {Episode.Name}";
+
+    [ObservableProperty]
+    public partial bool IsWatched { get; set; } = episode.WatchedOn is not null;
+
+    [ObservableProperty]
+    public partial string Note { get; set; } = episode.Note ?? "";
 }
 
 public partial class ScoreInputViewModel(Criterion criterion) : ViewModelBase

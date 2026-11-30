@@ -30,5 +30,6 @@ app.MapAuthEndpoints();
 app.MapCatalogEndpoints();
 app.MapLibraryEndpoints();
 app.MapLogEndpoints();
+app.MapEpisodeEndpoints();
 
 await app.RunAsync();

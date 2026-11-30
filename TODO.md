@@ -2,15 +2,16 @@
 
 ## Roadmap
 
-1. TV: seasons and episodes, per-episode watched marks with optional note
-2. Books via Google Books
-3. Games via IGDB
-4. Home page: in progress across types and recent log entries
-5. Android and iOS polish (bottom tab navigation on phones)
-6. TMDB logo in the app (required by TMDB terms)
-7. Refresh cached TMDB metadata older than 6 months (TMDB terms)
+1. Books via Google Books
+2. Games via IGDB
+3. Home page: in progress across types and recent log entries
+4. Android and iOS polish (bottom tab navigation on phones)
+5. TMDB logo in the app (required by TMDB terms)
+6. Refresh cached TMDB metadata older than 6 months (TMDB terms)
 
 ## Later
+
+- Show TV progress (next episode, x of y watched) on library cards
 
 - Stats page
 - Tags and custom lists

@@ -67,6 +67,31 @@ public sealed class SearchViewModelTests
     }
 
     [Fact]
+    public async Task TvSearchUsesTheTvCatalogAndAddsAShow()
+    {
+        _stub
+            .On(
+                "GET",
+                "/api/catalog/tv?query=thrones",
+                """[{"source":"Tmdb","externalId":"1399","type":"TvShow","title":"Thrones","year":2011,"coverUrl":null,"overview":""}]"""
+            )
+            .On("POST", "/api/library", StubApi.Movie("1399", "Thrones"), HttpStatusCode.Created);
+        var vm = new SearchViewModel(await _stub.LoggedInClientAsync())
+        {
+            Query = "thrones",
+            SearchType = SearchViewModel.SearchTypes.Single(t => t.Type == MediaType.TvShow),
+        };
+
+        await vm.SearchCommand.ExecuteAsync(null);
+        await vm.AddCommand.ExecuteAsync(Assert.Single(vm.Results));
+
+        var body = _stub
+            .Requests.Single(r => r.Method == HttpMethod.Post && r.PathAndQuery == "/api/library")
+            .Body!;
+        Assert.Contains("\"type\":\"TvShow\"", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task BlankQueryDoesNotCallTheApi()
     {
         var vm = new SearchViewModel(await _stub.LoggedInClientAsync()) { Query = "  " };
