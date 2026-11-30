@@ -15,6 +15,7 @@ public sealed class MediaItem : Entity
     public Uri? CoverUrl { get; set; }
     public string? Overview { get; set; }
     public string? Creator { get; set; }
+    public DateTimeOffset FetchedAt { get; set; }
 
     public static MediaItem From(CatalogItem item) =>
         new()
@@ -28,7 +29,18 @@ public sealed class MediaItem : Entity
             CoverUrl = item.CoverUrl,
             Overview = item.Overview,
             Creator = item.Creator,
+            FetchedAt = DateTimeOffset.UtcNow,
         };
+
+    public void Update(CatalogItem item)
+    {
+        Title = item.Title;
+        Year = item.Year;
+        CoverUrl = item.CoverUrl;
+        Overview = item.Overview;
+        Creator = item.Creator;
+        FetchedAt = DateTimeOffset.UtcNow;
+    }
 
     public CatalogItem ToCatalogItem() =>
         new(Source, ExternalId, Type, Title, Year, CoverUrl, Overview, Creator);
