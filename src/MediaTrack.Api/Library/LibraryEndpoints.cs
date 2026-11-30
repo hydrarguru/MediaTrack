@@ -40,6 +40,7 @@ public static class LibraryEndpoints
         AppDbContext db,
         TmdbClient tmdb,
         GoogleBooksClient books,
+        IgdbClient igdb,
         CancellationToken cancellationToken
     )
     {
@@ -47,7 +48,7 @@ public static class LibraryEndpoints
         {
             return Invalid(
                 "source",
-                "Supported so far: TMDB movies and TV shows, Google Books books."
+                "Supported: TMDB movies and TV shows, Google Books books, IGDB games."
             );
         }
         if (request.Id == Guid.Empty || string.IsNullOrWhiteSpace(request.ExternalId))
@@ -72,7 +73,7 @@ public static class LibraryEndpoints
         MediaItem item;
         try
         {
-            item = await FindOrFetchItemAsync(request, db, tmdb, books, cancellationToken);
+            item = await FindOrFetchItemAsync(request, db, tmdb, books, igdb, cancellationToken);
         }
         catch (HttpRequestException e) when (e.StatusCode == HttpStatusCode.NotFound)
         {
@@ -137,6 +138,7 @@ public static class LibraryEndpoints
         AppDbContext db,
         TmdbClient tmdb,
         GoogleBooksClient books,
+        IgdbClient igdb,
         CancellationToken cancellationToken
     )
     {
@@ -150,9 +152,18 @@ public static class LibraryEndpoints
         }
 
         var item = MediaItem.From(
-            request.Source == CatalogSource.GoogleBooks
-                ? await books.GetItemAsync(request.ExternalId, cancellationToken)
-                : await tmdb.GetItemAsync(request.Type, request.ExternalId, cancellationToken)
+            request.Source switch
+            {
+                CatalogSource.GoogleBooks => await books.GetItemAsync(
+                    request.ExternalId,
+                    cancellationToken
+                ),
+                CatalogSource.Igdb => await igdb.GetItemAsync(
+                    request.ExternalId,
+                    cancellationToken
+                ),
+                _ => await tmdb.GetItemAsync(request.Type, request.ExternalId, cancellationToken),
+            }
         );
         db.MediaItems.Add(item);
         return item;
@@ -163,7 +174,9 @@ public static class LibraryEndpoints
             is
                 (CatalogSource.Tmdb, MediaType.Movie or MediaType.TvShow)
                 or
-                (CatalogSource.GoogleBooks, MediaType.Book);
+                (CatalogSource.GoogleBooks, MediaType.Book)
+                or
+                (CatalogSource.Igdb, MediaType.Game);
 
     private static IResult Invalid(string field, string message) =>
         Results.ValidationProblem(new Dictionary<string, string[]> { [field] = [message] });

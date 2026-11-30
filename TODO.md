@@ -2,11 +2,10 @@
 
 ## Roadmap
 
-1. Games via IGDB
-2. Home page: in progress across types and recent log entries
-3. Android and iOS polish (bottom tab navigation on phones)
-4. TMDB logo and Google "powered by Google" logo in the app (required by their terms)
-5. Refresh cached TMDB metadata older than 6 months (TMDB terms)
+1. Home page: in progress across types and recent log entries
+2. Android and iOS polish (bottom tab navigation on phones)
+3. TMDB logo and Google "powered by Google" logo in the app (required by their terms)
+4. Refresh cached TMDB metadata older than 6 months (TMDB terms)
 
 ## Later
 
@@ -20,3 +19,4 @@
 - Multiple users
 - Offline support and sync
 - Apply migrations outside app startup when running more than one API instance
+- Host the API on Fly.io: `fly.toml` (single machine, health check on `/health`), managed Postgres or Neon, catalog keys via `fly secrets`, HTTPS URL for release mobile builds

@@ -19,7 +19,7 @@ public partial class ShellViewModel : ViewModelBase
             new("Movies", () => Library(MediaType.Movie)),
             new("TV", () => Library(MediaType.TvShow)),
             new("Books", () => Library(MediaType.Book)),
-            new("Games", () => ComingSoon("Game tracking")),
+            new("Games", () => Library(MediaType.Game)),
             new("Search", () => new SearchViewModel(api)),
         ];
         SelectedSection = Sections[1];

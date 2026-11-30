@@ -24,6 +24,8 @@ services:
       ConnectionStrings__Default: Host=db;Database=mediatrack;Username=mediatrack;Password=${POSTGRES_PASSWORD:-mediatrack}
       Tmdb__ReadAccessToken: ${TMDB_READ_ACCESS_TOKEN:-}
       GoogleBooks__ApiKey: ${GOOGLE_BOOKS_API_KEY:-}
+      Igdb__ClientId: ${IGDB_CLIENT_ID:-}
+      Igdb__ClientSecret: ${IGDB_CLIENT_SECRET:-}
     ports:
       - "5180:8080"
 
