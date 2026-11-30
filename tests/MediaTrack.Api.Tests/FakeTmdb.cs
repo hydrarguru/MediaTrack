@@ -9,6 +9,8 @@ public sealed partial class FakeTmdb : HttpMessageHandler
     public bool IsDown { get; set; }
     public List<Uri> Requests { get; } = [];
     public List<string?> AuthorizationHeaders { get; } = [];
+    public Dictionary<string, string> MovieTitles { get; } = [];
+    public HashSet<string> MissingMovies { get; } = [];
 
     protected override Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
@@ -23,7 +25,13 @@ public sealed partial class FakeTmdb : HttpMessageHandler
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
         }
 
-        var json = Respond(request.RequestUri!.AbsolutePath);
+        var path = request.RequestUri!.AbsolutePath;
+        if (MissingMovies.Contains(path[(path.LastIndexOf('/') + 1)..]))
+        {
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+        }
+
+        var json = Respond(path);
         return Task.FromResult(
             new HttpResponseMessage(HttpStatusCode.OK)
             {
@@ -32,7 +40,7 @@ public sealed partial class FakeTmdb : HttpMessageHandler
         );
     }
 
-    private static string Respond(string path)
+    private string Respond(string path)
     {
         if (path.EndsWith("/search/movie", StringComparison.Ordinal))
         {
@@ -82,7 +90,10 @@ public sealed partial class FakeTmdb : HttpMessageHandler
 
         var movieId = path[(path.LastIndexOf('/') + 1)..];
         return $$"""
-            {"id":{{movieId}},"title":"Movie {{movieId}}","release_date":"2001-02-03","poster_path":"/{{movieId}}.jpg","overview":"Details"}
+            {"id":{{movieId}},"title":"{{MovieTitles.GetValueOrDefault(
+                movieId,
+                $"Movie {movieId}"
+            )}}","release_date":"2001-02-03","poster_path":"/{{movieId}}.jpg","overview":"Details"}
             """;
     }
 

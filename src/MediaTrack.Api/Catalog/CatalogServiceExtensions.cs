@@ -23,6 +23,8 @@ public static class CatalogServiceExtensions
         services.AddHttpClient<GoogleBooksClient>(http =>
             http.BaseAddress = GoogleBooksClient.BaseAddress
         );
+        services.AddScoped<TmdbRefresher>();
+        services.AddHostedService<TmdbRefreshService>();
         services.AddSingleton<IgdbClient.TokenCache>();
         services.AddHttpClient<IgdbClient>();
     }

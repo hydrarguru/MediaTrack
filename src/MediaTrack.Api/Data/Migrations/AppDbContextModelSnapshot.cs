@@ -212,6 +212,9 @@ namespace MediaTrack.Api.Data.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
+                    b.Property<DateTimeOffset>("FetchedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Overview")
                         .HasColumnType("text");
 

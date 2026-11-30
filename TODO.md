@@ -3,7 +3,6 @@
 ## Roadmap
 
 1. Android and iOS polish (bottom tab navigation on phones)
-2. Refresh cached TMDB metadata older than 6 months (TMDB terms)
 
 ## Later
 
