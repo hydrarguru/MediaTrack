@@ -34,7 +34,9 @@ public sealed class SearchViewSmokeTests
             .ToList();
         var link = Assert.Single(visible.OfType<HyperlinkButton>());
         Assert.Equal(new Uri("https://books.google.com/books?id=dune1"), link.NavigateUri);
-        Assert.Contains(visible.OfType<TextBlock>(), t => t.Text == "Powered by Google");
+        Assert.NotNull(
+            Assert.Single(visible.OfType<Image>(), i => i.Name == "PoweredByGoogle").Source
+        );
         Assert.Contains(visible.OfType<TextBlock>(), t => t.Text == "by Frank Herbert");
     }
 }
