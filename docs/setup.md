@@ -1,0 +1,55 @@
+# Development setup
+
+## Required
+
+1. .NET SDK 10 (pinned in `global.json`).
+2. [OrbStack](https://orbstack.dev) (or any Docker engine). Check with `docker info`.
+3. Restore local tools (CSharpier, EF Core CLI):
+
+   ```bash
+   dotnet tool restore
+   ```
+
+4. A TMDB API Read Access Token from <https://www.themoviedb.org/settings/api>. Store it as a user secret for the API (never commit it):
+
+   ```bash
+   dotnet user-secrets set "Tmdb:ReadAccessToken" "<token>" --project src/MediaTrack.Api
+   ```
+
+## Run locally
+
+```bash
+docker compose up -d db
+```
+
+```bash
+dotnet run --project src/MediaTrack.Api
+```
+
+```bash
+dotnet run --project src/MediaTrack.Client.Desktop
+```
+
+Daily builds use the desktop-only solution filter, so mobile tooling is optional:
+
+```bash
+dotnet build MediaTrack.Desktop.slnf
+```
+
+## Optional: mobile
+
+### Android
+
+1. Install the workload: `dotnet workload install android`.
+2. Install the Android SDK and a JDK, either through Android Studio or with `dotnet build src/MediaTrack.Client.Android -t:InstallAndroidDependencies -p:AcceptAndroidSDKLicenses=True`.
+3. Build: `dotnet build src/MediaTrack.Client.Android`.
+
+### iOS
+
+1. Install Xcode from the App Store, then run `sudo xcode-select -s /Applications/Xcode.app`.
+2. The `ios` workload is already installed on this machine; otherwise run `dotnet workload install ios`.
+3. Build: `dotnet build src/MediaTrack.Client.iOS`.
+
+### Real phone on Wi-Fi
+
+The API listens on all interfaces in Development. On the phone's login screen, set the API URL to `http://<your-mac-ip>:5180`.

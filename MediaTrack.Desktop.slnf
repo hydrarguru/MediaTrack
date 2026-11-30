@@ -1,0 +1,13 @@
+{
+  "solution": {
+    "path": "MediaTrack.slnx",
+    "projects": [
+      "src/MediaTrack.Api/MediaTrack.Api.csproj",
+      "src/MediaTrack.Client/MediaTrack.Client.csproj",
+      "src/MediaTrack.Client.Desktop/MediaTrack.Client.Desktop.csproj",
+      "src/MediaTrack.Contracts/MediaTrack.Contracts.csproj",
+      "tests/MediaTrack.Api.Tests/MediaTrack.Api.Tests.csproj",
+      "tests/MediaTrack.Client.Tests/MediaTrack.Client.Tests.csproj"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: mediatrack
+      POSTGRES_USER: mediatrack
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mediatrack}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mediatrack -d mediatrack"]
+      interval: 5s
+      retries: 10
+
+  api:
+    image: mediatrack-api:latest
+    profiles: [full]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Default: Host=db;Database=mediatrack;Username=mediatrack;Password=${POSTGRES_PASSWORD:-mediatrack}
+      Tmdb__ReadAccessToken: ${TMDB_READ_ACCESS_TOKEN:?set TMDB_READ_ACCESS_TOKEN}
+    ports:
+      - "5180:8080"
+
+volumes:
+  db-data:

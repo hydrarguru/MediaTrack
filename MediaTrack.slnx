@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MediaTrack.Api/MediaTrack.Api.csproj" />
+    <Project Path="src/MediaTrack.Client.Android/MediaTrack.Client.Android.csproj" />
+    <Project Path="src/MediaTrack.Client.Desktop/MediaTrack.Client.Desktop.csproj" />
+    <Project Path="src/MediaTrack.Client.iOS/MediaTrack.Client.iOS.csproj" />
+    <Project Path="src/MediaTrack.Client/MediaTrack.Client.csproj" />
+    <Project Path="src/MediaTrack.Contracts/MediaTrack.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MediaTrack.Api.Tests/MediaTrack.Api.Tests.csproj" />
+    <Project Path="tests/MediaTrack.Client.Tests/MediaTrack.Client.Tests.csproj" />
+  </Folder>
+</Solution>
