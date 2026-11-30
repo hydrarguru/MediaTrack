@@ -49,7 +49,7 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
 - **Secrets**: `dotnet user-secrets` locally (`Tmdb:ApiKey`), env vars (`Tmdb__ApiKey`) in compose/CI. Repo is public, so no keys in git.
 - **Testing**: xUnit; API integration tests via `WebApplicationFactory` + Testcontainers Postgres; catalog HTTP faked with a stub handler; ViewModel unit tests; Avalonia.Headless smoke test. TDD per the user's global rules.
 - **Style**: CSharpier (local dotnet tool), `.editorconfig`, `Nullable` on, `TreatWarningsAsErrors`, `AnalysisLevel` latest-recommended via `Directory.Build.props`; CPM via `Directory.Packages.props`; `global.json` pins SDK 10.0.403 (`rollForward: latestFeature`).
-- **Repo**: GitHub (private for now, public later), MIT. GitHub Actions on PR/push: CSharpier check, build, test (ubuntu, Docker available), separate Android build job. iOS not in CI (macOS runner cost).
+- **Repo**: public GitHub, MIT. `main` is protected: both CI jobs must pass, auto-merge is on. GitHub Actions on PR/push: CSharpier check, build, test (ubuntu, Docker available), separate Android build job. iOS not in CI (macOS runner cost).
 - **Local mobile tooling deferred**: a desktop-only solution filter (`MediaTrack.Desktop.slnf`) for daily work; Android/iOS heads build once the user installs the tooling from `docs/setup.md`.
 - **Versioning**: SemVer, start `0.1.0` in `Directory.Build.props`, `CHANGELOG.md`. Branches `<type>/<kebab>`.
 

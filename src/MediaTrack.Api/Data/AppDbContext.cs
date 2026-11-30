@@ -12,6 +12,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<MediaItem> MediaItems => Set<MediaItem>();
     public DbSet<LibraryEntry> LibraryEntries => Set<LibraryEntry>();
     public DbSet<LogEntry> LogEntries => Set<LogEntry>();
+    public DbSet<EpisodeWatch> EpisodeWatches => Set<EpisodeWatch>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
