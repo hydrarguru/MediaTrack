@@ -8,10 +8,13 @@ public static class CatalogEndpoints
     {
         var catalog = app.MapGroup("/api/catalog").RequireAuthorization();
         catalog.MapGet("/movies", (string query, TmdbClient tmdb, CancellationToken ct) =>
-            SearchAsync(MediaType.Movie, query, tmdb, ct)
+            SearchAsync(query, q => tmdb.SearchAsync(MediaType.Movie, q, ct))
         );
         catalog.MapGet("/tv", (string query, TmdbClient tmdb, CancellationToken ct) =>
-            SearchAsync(MediaType.TvShow, query, tmdb, ct)
+            SearchAsync(query, q => tmdb.SearchAsync(MediaType.TvShow, q, ct))
+        );
+        catalog.MapGet("/books", (string query, GoogleBooksClient books, CancellationToken ct) =>
+            SearchAsync(query, q => books.SearchAsync(q, ct))
         );
     }
 
@@ -22,10 +25,8 @@ public static class CatalogEndpoints
         );
 
     private static async Task<IResult> SearchAsync(
-        MediaType type,
         string query,
-        TmdbClient tmdb,
-        CancellationToken cancellationToken
+        Func<string, Task<IReadOnlyList<CatalogItem>>> search
     )
     {
         if (string.IsNullOrWhiteSpace(query))
@@ -37,7 +38,7 @@ public static class CatalogEndpoints
 
         try
         {
-            return Results.Ok(await tmdb.SearchAsync(type, query.Trim(), cancellationToken));
+            return Results.Ok(await search(query.Trim()));
         }
         catch (HttpRequestException)
         {

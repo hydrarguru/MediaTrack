@@ -52,7 +52,7 @@ public sealed class ApiClient(HttpClient http)
         CancellationToken cancellationToken = default
     ) =>
         GetAsync<CatalogItem[]>(
-            $"api/catalog/{(type == MediaType.TvShow ? "tv" : "movies")}?query={Uri.EscapeDataString(query)}",
+            $"api/catalog/{CatalogPath(type)}?query={Uri.EscapeDataString(query)}",
             cancellationToken
         );
 
@@ -229,6 +229,15 @@ public sealed class ApiClient(HttpClient http)
 
         return $"The API returned {(int)response.StatusCode} {response.ReasonPhrase}.";
     }
+
+    private static string CatalogPath(MediaType type) =>
+        type switch
+        {
+            MediaType.Movie => "movies",
+            MediaType.TvShow => "tv",
+            MediaType.Book => "books",
+            _ => throw new ArgumentOutOfRangeException(nameof(type), type, "No catalog yet."),
+        };
 
     private sealed record TokenResponse(string AccessToken);
 

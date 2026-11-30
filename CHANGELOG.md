@@ -13,3 +13,4 @@ All notable changes to this project are documented here. The format follows [Kee
 - Log entries per library item: start and finish dates, preset criteria scores (0.5–5 stars), overall score as their average, Markdown reviews with a spoiler flag.
 - Item detail page: change status, add, edit and delete log entries.
 - TV: search TMDB shows, TV library page, seasons with watched progress, per-episode watched marks with an optional note, "mark season watched".
+- Books: search Google Books, Books library page, authors shown on results and detail pages, link to each book's Google Books page.

@@ -2,9 +2,10 @@ using System.Net.Http.Headers;
 
 namespace MediaTrack.Api.Catalog;
 
-public static class TmdbServiceExtensions
+public static class CatalogServiceExtensions
 {
-    public static void AddTmdb(this IServiceCollection services) =>
+    public static void AddCatalogClients(this IServiceCollection services)
+    {
         services.AddHttpClient<TmdbClient>(
             (provider, http) =>
             {
@@ -19,4 +20,8 @@ public static class TmdbServiceExtensions
                 );
             }
         );
+        services.AddHttpClient<GoogleBooksClient>(http =>
+            http.BaseAddress = GoogleBooksClient.BaseAddress
+        );
+    }
 }

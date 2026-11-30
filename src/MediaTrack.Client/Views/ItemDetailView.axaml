@@ -13,6 +13,12 @@
         <Run Text="{Binding Entry.Item.Title}" />
         <Run Text="{Binding Entry.Item.Year, StringFormat=' ({0})'}" />
       </TextBlock>
+      <TextBlock
+        VerticalAlignment="Center"
+        Opacity="0.7"
+        Text="{Binding Entry.Item.Creator, StringFormat='by {0}'}"
+        IsVisible="{Binding Entry.Item.Creator, Converter={x:Static ObjectConverters.IsNotNull}}"
+      />
     </StackPanel>
     <TextBlock
       DockPanel.Dock="Top"

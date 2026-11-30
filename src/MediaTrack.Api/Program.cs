@@ -13,7 +13,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 );
 builder.Services.AddAuthorization();
 builder.Services.AddIdentityApiEndpoints<User>().AddEntityFrameworkStores<AppDbContext>();
-builder.Services.AddTmdb();
+builder.Services.AddCatalogClients();
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 
 var app = builder.Build();

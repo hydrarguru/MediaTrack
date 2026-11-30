@@ -39,15 +39,16 @@ public static class LibraryEndpoints
         ClaimsPrincipal user,
         AppDbContext db,
         TmdbClient tmdb,
+        GoogleBooksClient books,
         CancellationToken cancellationToken
     )
     {
-        if (
-            request.Source != CatalogSource.Tmdb
-            || request.Type is not (MediaType.Movie or MediaType.TvShow)
-        )
+        if (!IsSupported(request.Source, request.Type))
         {
-            return Invalid("source", "Only TMDB movies and TV shows are supported so far.");
+            return Invalid(
+                "source",
+                "Supported so far: TMDB movies and TV shows, Google Books books."
+            );
         }
         if (request.Id == Guid.Empty || string.IsNullOrWhiteSpace(request.ExternalId))
         {
@@ -71,7 +72,7 @@ public static class LibraryEndpoints
         MediaItem item;
         try
         {
-            item = await FindOrFetchItemAsync(request, db, tmdb, cancellationToken);
+            item = await FindOrFetchItemAsync(request, db, tmdb, books, cancellationToken);
         }
         catch (HttpRequestException e) when (e.StatusCode == HttpStatusCode.NotFound)
         {
@@ -135,6 +136,7 @@ public static class LibraryEndpoints
         AddToLibraryRequest request,
         AppDbContext db,
         TmdbClient tmdb,
+        GoogleBooksClient books,
         CancellationToken cancellationToken
     )
     {
@@ -148,11 +150,20 @@ public static class LibraryEndpoints
         }
 
         var item = MediaItem.From(
-            await tmdb.GetItemAsync(request.Type, request.ExternalId, cancellationToken)
+            request.Source == CatalogSource.GoogleBooks
+                ? await books.GetItemAsync(request.ExternalId, cancellationToken)
+                : await tmdb.GetItemAsync(request.Type, request.ExternalId, cancellationToken)
         );
         db.MediaItems.Add(item);
         return item;
     }
+
+    private static bool IsSupported(CatalogSource source, MediaType type) =>
+        (source, type)
+            is
+                (CatalogSource.Tmdb, MediaType.Movie or MediaType.TvShow)
+                or
+                (CatalogSource.GoogleBooks, MediaType.Book);
 
     private static IResult Invalid(string field, string message) =>
         Results.ValidationProblem(new Dictionary<string, string[]> { [field] = [message] });

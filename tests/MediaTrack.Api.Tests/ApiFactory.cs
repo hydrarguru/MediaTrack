@@ -14,10 +14,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public const string Email = "owner@example.com";
     public const string Password = "Owner-password-1";
     public const string TmdbToken = "test-tmdb-token";
+    public const string GoogleBooksKey = "test-books-key";
 
     private readonly PostgreSqlContainer _db = new PostgreSqlBuilder("postgres:18-alpine").Build();
 
     public FakeTmdb Tmdb { get; } = new();
+    public FakeGoogleBooks GoogleBooks { get; } = new();
 
     public async ValueTask InitializeAsync() => await _db.StartAsync();
 
@@ -31,9 +33,14 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         builder.UseSetting("ConnectionStrings:Default", _db.GetConnectionString());
         builder.UseSetting("Tmdb:ReadAccessToken", TmdbToken);
+        builder.UseSetting("GoogleBooks:ApiKey", GoogleBooksKey);
         builder.ConfigureTestServices(services =>
-            services.AddHttpClient<TmdbClient>().ConfigurePrimaryHttpMessageHandler(() => Tmdb)
-        );
+        {
+            services.AddHttpClient<TmdbClient>().ConfigurePrimaryHttpMessageHandler(() => Tmdb);
+            services
+                .AddHttpClient<GoogleBooksClient>()
+                .ConfigurePrimaryHttpMessageHandler(() => GoogleBooks);
+        });
     }
 
     public async Task<HttpClient> CreateOwnerClientAsync()

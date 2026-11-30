@@ -16,6 +16,12 @@
    dotnet user-secrets set "Tmdb:ReadAccessToken" "<token>" --project src/MediaTrack.Api
    ```
 
+5. A Google Books API key: in [Google Cloud Console](https://console.cloud.google.com/apis/library/books.googleapis.com), enable the Books API, then create an API key under **Credentials** (restrict it to the Books API). Store it the same way:
+
+   ```bash
+   dotnet user-secrets set "GoogleBooks:ApiKey" "<key>" --project src/MediaTrack.Api
+   ```
+
 ## Run locally
 
 ```bash
