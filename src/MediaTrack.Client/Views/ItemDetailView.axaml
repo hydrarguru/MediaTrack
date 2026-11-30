@@ -1,0 +1,138 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:MediaTrack.Client.ViewModels"
+  xmlns:md="https://github.com/whistyun/Markdown.Avalonia.Tight"
+  x:Class="MediaTrack.Client.Views.ItemDetailView"
+  x:DataType="vm:ItemDetailViewModel"
+>
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="0,0,0,16">
+      <Button Content="← Back" Command="{Binding BackCommand}" />
+      <TextBlock VerticalAlignment="Center" FontSize="22" FontWeight="SemiBold">
+        <Run Text="{Binding Entry.Item.Title}" />
+        <Run Text="{Binding Entry.Item.Year, StringFormat=' ({0})'}" />
+      </TextBlock>
+    </StackPanel>
+    <TextBlock
+      DockPanel.Dock="Top"
+      Text="{Binding Error}"
+      IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
+      Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+      TextWrapping="Wrap"
+      Margin="0,0,0,12"
+    />
+    <Grid ColumnDefinitions="200,*" ColumnSpacing="24">
+      <StackPanel Spacing="8">
+        <Image Source="{Binding Cover}" Height="300" Stretch="UniformToFill" />
+        <TextBlock Text="Status" Opacity="0.7" />
+        <ComboBox
+          ItemsSource="{Binding Statuses}"
+          SelectedItem="{Binding Status}"
+          HorizontalAlignment="Stretch"
+        />
+      </StackPanel>
+      <ScrollViewer Grid.Column="1">
+        <StackPanel Spacing="16">
+          <Border
+            Padding="16"
+            CornerRadius="8"
+            Background="{DynamicResource LayerFillColorDefaultBrush}"
+          >
+            <StackPanel Spacing="10">
+              <TextBlock FontWeight="SemiBold" Text="Log entry" />
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <CalendarDatePicker SelectedDate="{Binding StartedOn}" PlaceholderText="Started" />
+                <CalendarDatePicker
+                  SelectedDate="{Binding FinishedOn}"
+                  PlaceholderText="Finished"
+                />
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding ScoreInputs}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ScoreInputViewModel">
+                    <Grid ColumnDefinitions="140,*" Margin="0,0,0,6">
+                      <TextBlock Text="{Binding Criterion.Label}" VerticalAlignment="Center" />
+                      <ComboBox
+                        Grid.Column="1"
+                        ItemsSource="{Binding Options}"
+                        SelectedItem="{Binding Stars}"
+                        MinWidth="110"
+                      >
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate>
+                            <TextBlock Text="{ReflectionBinding StringFormat='★ {0}', TargetNullValue='Not rated'}" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBox
+                Text="{Binding Review}"
+                PlaceholderText="Review (Markdown)"
+                AcceptsReturn="True"
+                TextWrapping="Wrap"
+                MinHeight="100"
+              />
+              <CheckBox Content="Contains spoilers" IsChecked="{Binding ContainsSpoilers}" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Save log" Command="{Binding SaveLogCommand}" Classes="accent" />
+                <Button
+                  Content="Cancel edit"
+                  Command="{Binding CancelEditCommand}"
+                  IsVisible="{Binding EditingLogId, Converter={x:Static ObjectConverters.IsNotNull}}"
+                />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+          <ItemsControl ItemsSource="{Binding Logs}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:LogEntryViewModel">
+                <Border
+                  Padding="16"
+                  Margin="0,0,0,12"
+                  CornerRadius="8"
+                  BorderThickness="1"
+                  BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                >
+                  <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBlock Text="{Binding Dates}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding OverallText}" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                        <Button
+                          Content="Edit"
+                          Command="{Binding $parent[UserControl].((vm:ItemDetailViewModel)DataContext).EditLogCommand}"
+                          CommandParameter="{Binding}"
+                        />
+                        <Button
+                          Content="Delete"
+                          Command="{Binding $parent[UserControl].((vm:ItemDetailViewModel)DataContext).DeleteLogCommand}"
+                          CommandParameter="{Binding}"
+                        />
+                      </StackPanel>
+                    </Grid>
+                    <TextBlock Text="{Binding ScoresText}" Opacity="0.7" TextWrapping="Wrap" />
+                    <Button
+                      Content="Show review (contains spoilers)"
+                      IsVisible="{Binding IsSpoilerHidden}"
+                      Command="{Binding RevealSpoilerCommand}"
+                    />
+                    <md:MarkdownScrollViewer
+                      Markdown="{Binding Log.Review}"
+                      IsVisible="{Binding IsReviewVisible}"
+                    />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</UserControl>

@@ -75,6 +75,42 @@ public sealed class ApiClient(HttpClient http)
         return (await response.Content.ReadFromJsonAsync<LibraryEntryResponse>(cancellationToken))!;
     }
 
+    public Task<LogEntryResponse[]> GetLogsAsync(
+        Guid libraryEntryId,
+        CancellationToken cancellationToken = default
+    ) => GetAsync<LogEntryResponse[]>($"api/library/{libraryEntryId}/logs", cancellationToken);
+
+    public async Task SaveLogAsync(
+        Guid libraryEntryId,
+        Guid logId,
+        SaveLogEntryRequest request,
+        CancellationToken cancellationToken = default
+    )
+    {
+        using var _ = await SendAsync(
+            HttpMethod.Put,
+            $"api/library/{libraryEntryId}/logs/{logId}",
+            request,
+            null,
+            cancellationToken
+        );
+    }
+
+    public async Task DeleteLogAsync(
+        Guid libraryEntryId,
+        Guid logId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        using var _ = await SendAsync(
+            HttpMethod.Delete,
+            $"api/library/{libraryEntryId}/logs/{logId}",
+            null,
+            null,
+            cancellationToken
+        );
+    }
+
     private async Task<T> GetAsync<T>(string path, CancellationToken cancellationToken)
     {
         using var response = await SendAsync(HttpMethod.Get, path, null, null, cancellationToken);

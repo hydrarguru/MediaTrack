@@ -8,12 +8,15 @@ public sealed record Section(string Name, Func<ViewModelBase> CreatePage);
 
 public partial class ShellViewModel : ViewModelBase
 {
+    private readonly ApiClient _api;
+
     public ShellViewModel(ApiClient api)
     {
+        _api = api;
         Sections =
         [
             new("Home", () => ComingSoon("Your in-progress items and recent log entries")),
-            new("Movies", () => new LibraryViewModel(api, MediaType.Movie)),
+            new("Movies", () => Library(MediaType.Movie)),
             new("TV", () => ComingSoon("TV tracking")),
             new("Books", () => ComingSoon("Book tracking")),
             new("Games", () => ComingSoon("Game tracking")),
@@ -37,6 +40,24 @@ public partial class ShellViewModel : ViewModelBase
         {
             library.LoadCommand.Execute(null);
         }
+    }
+
+    private LibraryViewModel Library(MediaType type)
+    {
+        LibraryViewModel? library = null;
+        library = new LibraryViewModel(_api, type, entry => ShowDetail(entry, library!));
+        return library;
+    }
+
+    private void ShowDetail(LibraryEntryResponse entry, LibraryViewModel library)
+    {
+        var detail = new ItemDetailViewModel(_api, entry, () =>
+        {
+            CurrentPage = library;
+            library.LoadCommand.Execute(null);
+        });
+        CurrentPage = detail;
+        detail.LoadCommand.Execute(null);
     }
 
     private static PlaceholderViewModel ComingSoon(string feature) =>

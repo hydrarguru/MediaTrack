@@ -17,6 +17,26 @@ public sealed class ShellViewModelTests
     }
 
     [Fact]
+    public async Task OpeningALibraryItemShowsItsDetailAndBackReturns()
+    {
+        var stub = new StubApi().On(
+            "GET",
+            "/api/library?type=Movie",
+            $"[{StubApi.Movie("949", "Heat")}]"
+        );
+        var vm = new ShellViewModel(await stub.LoggedInClientAsync());
+        var library = Assert.IsType<LibraryViewModel>(vm.CurrentPage);
+        await library.LoadCommand.ExecuteAsync(null);
+
+        library.OpenCommand.Execute(library.Visible[0]);
+        var detail = Assert.IsType<ItemDetailViewModel>(vm.CurrentPage);
+        Assert.Equal("Heat", detail.Entry.Item.Title);
+
+        detail.BackCommand.Execute(null);
+        Assert.Same(library, vm.CurrentPage);
+    }
+
+    [Fact]
     public async Task SidebarListsEverySection()
     {
         var vm = new ShellViewModel(await new StubApi().LoggedInClientAsync());

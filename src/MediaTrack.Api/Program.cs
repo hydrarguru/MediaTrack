@@ -29,5 +29,6 @@ app.MapHealthChecks("/health");
 app.MapAuthEndpoints();
 app.MapCatalogEndpoints();
 app.MapLibraryEndpoints();
+app.MapLogEndpoints();
 
 await app.RunAsync();

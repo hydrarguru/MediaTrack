@@ -120,6 +120,41 @@ namespace MediaTrack.Api.Data.Migrations
                     b.ToTable("LibraryEntries");
                 });
 
+            modelBuilder.Entity("MediaTrack.Api.Library.LogEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("ContainsSpoilers")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly?>("FinishedOn")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("LibraryEntryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Review")
+                        .HasMaxLength(20000)
+                        .HasColumnType("character varying(20000)");
+
+                    b.Property<DateOnly?>("StartedOn")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LibraryEntryId");
+
+                    b.ToTable("LogEntries");
+                });
+
             modelBuilder.Entity("MediaTrack.Api.Library.MediaItem", b =>
                 {
                     b.Property<Guid>("Id")
@@ -314,6 +349,44 @@ namespace MediaTrack.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("MediaItem");
+                });
+
+            modelBuilder.Entity("MediaTrack.Api.Library.LogEntry", b =>
+                {
+                    b.HasOne("MediaTrack.Api.Library.LibraryEntry", null)
+                        .WithMany()
+                        .HasForeignKey("LibraryEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("MediaTrack.Api.Library.LogScore", "Scores", b1 =>
+                        {
+                            b1.Property<Guid>("LogEntryId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<string>("Criterion")
+                                .IsRequired()
+                                .HasMaxLength(32)
+                                .HasColumnType("character varying(32)");
+
+                            b1.Property<int>("Value")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("LogEntryId", "Id");
+
+                            b1.ToTable("LogScores", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("LogEntryId");
+                        });
+
+                    b.Navigation("Scores");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
