@@ -16,6 +16,9 @@ public static class CatalogEndpoints
         catalog.MapGet("/books", (string query, GoogleBooksClient books, CancellationToken ct) =>
             SearchAsync(query, q => books.SearchAsync(q, ct))
         );
+        catalog.MapGet("/games", (string query, IgdbClient igdb, CancellationToken ct) =>
+            SearchAsync(query, q => igdb.SearchAsync(q, ct))
+        );
     }
 
     public static IResult CatalogUnavailable() =>

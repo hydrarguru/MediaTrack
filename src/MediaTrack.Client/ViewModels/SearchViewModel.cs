@@ -12,7 +12,12 @@ public partial class SearchViewModel(ApiClient api) : ViewModelBase
     public static IReadOnlyList<LibraryStatus> Statuses { get; } = Enum.GetValues<LibraryStatus>();
 
     public static IReadOnlyList<SearchTypeOption> SearchTypes { get; } =
-    [new(MediaType.Movie, "Movies"), new(MediaType.TvShow, "TV"), new(MediaType.Book, "Books")];
+    [
+        new(MediaType.Movie, "Movies"),
+        new(MediaType.TvShow, "TV"),
+        new(MediaType.Book, "Books"),
+        new(MediaType.Game, "Games"),
+    ];
 
     public ObservableCollection<SearchResultViewModel> Results { get; } = [];
 

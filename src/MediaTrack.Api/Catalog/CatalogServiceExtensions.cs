@@ -23,5 +23,7 @@ public static class CatalogServiceExtensions
         services.AddHttpClient<GoogleBooksClient>(http =>
             http.BaseAddress = GoogleBooksClient.BaseAddress
         );
+        services.AddSingleton<IgdbClient.TokenCache>();
+        services.AddHttpClient<IgdbClient>();
     }
 }

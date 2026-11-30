@@ -22,6 +22,16 @@
    dotnet user-secrets set "GoogleBooks:ApiKey" "<key>" --project src/MediaTrack.Api
    ```
 
+6. An IGDB (Twitch) app for games: turn on two-factor authentication for your Twitch account, then register an application in the [Twitch Developer Console](https://dev.twitch.tv/console/apps) with OAuth Redirect URL `http://localhost` and Client Type **Confidential**, and generate a client secret. The API exchanges these for an access token itself ([IGDB docs](https://api-docs.igdb.com/#account-creation)):
+
+   ```bash
+   dotnet user-secrets set "Igdb:ClientId" "<client id>" --project src/MediaTrack.Api
+   ```
+
+   ```bash
+   dotnet user-secrets set "Igdb:ClientSecret" "<client secret>" --project src/MediaTrack.Api
+   ```
+
 ## Run locally
 
 ```bash

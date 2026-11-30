@@ -236,6 +236,7 @@ public sealed class ApiClient(HttpClient http)
             MediaType.Movie => "movies",
             MediaType.TvShow => "tv",
             MediaType.Book => "books",
+            MediaType.Game => "games",
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, "No catalog yet."),
         };
 

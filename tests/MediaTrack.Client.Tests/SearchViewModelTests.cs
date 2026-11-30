@@ -114,6 +114,27 @@ public sealed class SearchViewModelTests
     }
 
     [Fact]
+    public async Task GameSearchUsesTheGamesCatalog()
+    {
+        _stub.On(
+            "GET",
+            "/api/catalog/games?query=zelda",
+            """[{"source":"Igdb","externalId":"1025","type":"Game","title":"Zelda","year":2018,"coverUrl":null,"overview":null,"creator":"Nintendo EAD"}]"""
+        );
+        var vm = new SearchViewModel(await _stub.LoggedInClientAsync())
+        {
+            Query = "zelda",
+            SearchType = SearchViewModel.SearchTypes.Single(t => t.Type == MediaType.Game),
+        };
+
+        await vm.SearchCommand.ExecuteAsync(null);
+
+        var result = Assert.Single(vm.Results);
+        Assert.Equal("by Nintendo EAD", result.Byline);
+        Assert.Null(result.InfoUrl);
+    }
+
+    [Fact]
     public async Task MovieResultsHaveNoGoogleBooksLink()
     {
         var vm = new SearchViewModel(await _stub.LoggedInClientAsync()) { Query = "heat" };

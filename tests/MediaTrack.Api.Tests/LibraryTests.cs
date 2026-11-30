@@ -93,23 +93,6 @@ public sealed class LibraryTests(ApiFactory api)
     }
 
     [Fact]
-    public async Task UnsupportedCatalogSourceIsRejected()
-    {
-        using var client = await api.CreateOwnerClientAsync();
-        var request = new AddToLibraryRequest(
-            Guid.CreateVersion7(),
-            CatalogSource.Igdb,
-            "1",
-            MediaType.Game,
-            LibraryStatus.Planned
-        );
-
-        var response = await client.PostAsJsonAsync("/api/library", request, _ct);
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-    }
-
-    [Fact]
     public async Task RemovingUnknownEntryReturnsNotFound()
     {
         using var client = await api.CreateOwnerClientAsync();
