@@ -7,3 +7,6 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 
 - Solution scaffold: API, contracts, Avalonia client (Desktop, Android, iOS), tests, CI.
+- Owner account via ASP.NET Core Identity; registration closes after the first account.
+- Movie search through TMDB, add to library with a status, and a Movies grid with status filter and sort.
+- Removing and re-adding a movie restores its library entry.

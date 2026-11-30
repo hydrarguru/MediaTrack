@@ -1,0 +1,87 @@
+using System.Collections.ObjectModel;
+using Avalonia.Media.Imaging;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using MediaTrack.Client.Services;
+using MediaTrack.Contracts;
+
+namespace MediaTrack.Client.ViewModels;
+
+public partial class SearchViewModel(ApiClient api) : ViewModelBase
+{
+    public static IReadOnlyList<LibraryStatus> Statuses { get; } = Enum.GetValues<LibraryStatus>();
+
+    public ObservableCollection<SearchResultViewModel> Results { get; } = [];
+
+    [ObservableProperty]
+    public partial string Query { get; set; } = "";
+
+    [ObservableProperty]
+    public partial LibraryStatus AddAs { get; set; } = LibraryStatus.Planned;
+
+    [ObservableProperty]
+    public partial string? Error { get; set; }
+
+    [RelayCommand]
+    private async Task SearchAsync()
+    {
+        if (string.IsNullOrWhiteSpace(Query))
+        {
+            return;
+        }
+
+        Error = null;
+        Results.Clear();
+        try
+        {
+            foreach (var item in await api.SearchMoviesAsync(Query.Trim()))
+            {
+                var result = new SearchResultViewModel(item);
+                Results.Add(result);
+                result.LoadCoverCommand.Execute(null);
+            }
+        }
+        catch (ApiException e)
+        {
+            Error = e.Message;
+        }
+    }
+
+    [RelayCommand]
+    private async Task AddAsync(SearchResultViewModel result)
+    {
+        Error = null;
+        var item = result.Item;
+        try
+        {
+            await api.AddAsync(
+                new AddToLibraryRequest(
+                    Guid.CreateVersion7(),
+                    item.Source,
+                    item.ExternalId,
+                    item.Type,
+                    AddAs
+                )
+            );
+            result.IsAdded = true;
+        }
+        catch (ApiException e)
+        {
+            Error = e.Message;
+        }
+    }
+}
+
+public partial class SearchResultViewModel(CatalogItem item) : ViewModelBase
+{
+    public CatalogItem Item { get; } = item;
+
+    [ObservableProperty]
+    public partial bool IsAdded { get; set; }
+
+    [ObservableProperty]
+    public partial Bitmap? Cover { get; set; }
+
+    [RelayCommand]
+    private async Task LoadCoverAsync() => Cover = await CoverLoader.LoadAsync(Item.CoverUrl);
+}

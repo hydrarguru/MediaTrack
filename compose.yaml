@@ -22,7 +22,7 @@ services:
         condition: service_healthy
     environment:
       ConnectionStrings__Default: Host=db;Database=mediatrack;Username=mediatrack;Password=${POSTGRES_PASSWORD:-mediatrack}
-      Tmdb__ReadAccessToken: ${TMDB_READ_ACCESS_TOKEN:?set TMDB_READ_ACCESS_TOKEN}
+      Tmdb__ReadAccessToken: ${TMDB_READ_ACCESS_TOKEN:-}
     ports:
       - "5180:8080"
 

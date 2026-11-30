@@ -1,0 +1,64 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:MediaTrack.Client.ViewModels"
+  x:Class="MediaTrack.Client.Views.SearchView"
+  x:DataType="vm:SearchViewModel"
+>
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,12">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBox Text="{Binding Query}" PlaceholderText="Search movies">
+          <TextBox.KeyBindings>
+            <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}" />
+          </TextBox.KeyBindings>
+        </TextBox>
+        <Button Grid.Column="1" Content="Search" Command="{Binding SearchCommand}" />
+        <ComboBox
+          Grid.Column="2"
+          ItemsSource="{Binding Statuses}"
+          SelectedItem="{Binding AddAs}"
+          ToolTip.Tip="Status for added movies"
+        />
+      </Grid>
+      <TextBlock
+        Text="{Binding Error}"
+        IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
+        Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+        TextWrapping="Wrap"
+      />
+    </StackPanel>
+    <ScrollViewer>
+      <ItemsControl ItemsSource="{Binding Results}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:SearchResultViewModel">
+            <Grid ColumnDefinitions="80,*,Auto" ColumnSpacing="12" Margin="0,0,0,12">
+              <Image Source="{Binding Cover}" Width="80" Height="120" Stretch="UniformToFill" />
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock FontWeight="SemiBold">
+                  <Run Text="{Binding Item.Title}" />
+                  <Run Text="{Binding Item.Year, StringFormat=' ({0})'}" />
+                </TextBlock>
+                <TextBlock
+                  Text="{Binding Item.Overview}"
+                  TextWrapping="Wrap"
+                  MaxLines="3"
+                  Opacity="0.8"
+                />
+              </StackPanel>
+              <Button
+                Grid.Column="2"
+                VerticalAlignment="Top"
+                Content="Add"
+                IsVisible="{Binding !IsAdded}"
+                Command="{Binding $parent[UserControl].((vm:SearchViewModel)DataContext).AddCommand}"
+                CommandParameter="{Binding}"
+              />
+              <TextBlock Grid.Column="2" Text="Added" IsVisible="{Binding IsAdded}" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

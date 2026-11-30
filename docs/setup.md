@@ -30,6 +30,8 @@ dotnet run --project src/MediaTrack.Api
 dotnet run --project src/MediaTrack.Client.Desktop
 ```
 
+On first launch, enter your email and a password and choose **Create account**. The API accepts only this first account; after that, use **Log in**.
+
 Daily builds use the desktop-only solution filter, so mobile tooling is optional:
 
 ```bash

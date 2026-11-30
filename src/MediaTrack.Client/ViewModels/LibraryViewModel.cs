@@ -1,0 +1,90 @@
+using System.Collections.ObjectModel;
+using Avalonia.Media.Imaging;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using MediaTrack.Client.Services;
+using MediaTrack.Contracts;
+
+namespace MediaTrack.Client.ViewModels;
+
+public enum LibrarySort
+{
+    RecentlyUpdated,
+    Title,
+}
+
+public partial class LibraryViewModel(ApiClient api, MediaType type) : ViewModelBase
+{
+    private IReadOnlyList<LibraryItemViewModel> _all = [];
+
+    public MediaType Type { get; } = type;
+
+    public static IReadOnlyList<LibraryStatus?> StatusFilters { get; } =
+    [null, .. Enum.GetValues<LibraryStatus>().Cast<LibraryStatus?>()];
+
+    public static IReadOnlyList<LibrarySort> Sorts { get; } = Enum.GetValues<LibrarySort>();
+
+    public ObservableCollection<LibraryItemViewModel> Visible { get; } = [];
+
+    [ObservableProperty]
+    public partial LibraryStatus? StatusFilter { get; set; }
+
+    [ObservableProperty]
+    public partial LibrarySort Sort { get; set; }
+
+    [ObservableProperty]
+    public partial string? Error { get; set; }
+
+    [RelayCommand]
+    private async Task LoadAsync()
+    {
+        Error = null;
+        try
+        {
+            _all = (await api.GetLibraryAsync(Type))
+                .Select(e => new LibraryItemViewModel(e))
+                .ToList();
+        }
+        catch (ApiException e)
+        {
+            Error = e.Message;
+            return;
+        }
+
+        foreach (var item in _all)
+        {
+            item.LoadCoverCommand.Execute(null);
+        }
+        Refresh();
+    }
+
+    partial void OnStatusFilterChanged(LibraryStatus? value) => Refresh();
+
+    partial void OnSortChanged(LibrarySort value) => Refresh();
+
+    private void Refresh()
+    {
+        var matching = _all.Where(i => StatusFilter is null || i.Entry.Status == StatusFilter);
+        var sorted =
+            Sort == LibrarySort.Title
+                ? matching.OrderBy(i => i.Entry.Item.Title, StringComparer.CurrentCultureIgnoreCase)
+                : matching.OrderByDescending(i => i.Entry.UpdatedAt);
+
+        Visible.Clear();
+        foreach (var item in sorted)
+        {
+            Visible.Add(item);
+        }
+    }
+}
+
+public partial class LibraryItemViewModel(LibraryEntryResponse entry) : ViewModelBase
+{
+    public LibraryEntryResponse Entry { get; } = entry;
+
+    [ObservableProperty]
+    public partial Bitmap? Cover { get; set; }
+
+    [RelayCommand]
+    private async Task LoadCoverAsync() => Cover = await CoverLoader.LoadAsync(Entry.Item.CoverUrl);
+}
