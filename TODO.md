@@ -19,3 +19,4 @@
 - Multiple users
 - Offline support and sync
 - Apply migrations outside app startup when running more than one API instance
+- Host the API on Fly.io: `fly.toml` (single machine, health check on `/health`), managed Postgres or Neon, catalog keys via `fly secrets`, HTTPS URL for release mobile builds
