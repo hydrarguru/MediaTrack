@@ -114,10 +114,12 @@ public partial class ShellViewModel : ViewModelBase
     {
         get
         {
+            var bleeds = CurrentPage.ExtendsUnderStatusBar;
             var side = IsCompact ? CompactMargin : WideMargin;
-            var top = CurrentPage.ExtendsUnderStatusBar ? 0 : side + SafeArea.Top;
+            var inset = bleeds ? 0 : side;
+            var top = bleeds ? 0 : side + SafeArea.Top;
             var bottom = IsCompact ? TabBarClearance + SafeArea.Bottom : WideMargin;
-            return new Thickness(side + SafeArea.Left, top, side + SafeArea.Right, bottom);
+            return new Thickness(inset + SafeArea.Left, top, inset + SafeArea.Right, bottom);
         }
     }
 

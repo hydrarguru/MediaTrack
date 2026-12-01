@@ -45,6 +45,8 @@ public sealed class ShellViewModelTests
         await OpenHeatInLibraryAsync(vm);
 
         Assert.Equal(0, vm.PageMargin.Top);
+        Assert.Equal(0, vm.PageMargin.Left);
+        Assert.Equal(0, vm.PageMargin.Right);
     }
 
     [Fact]
@@ -195,7 +197,7 @@ public sealed class ShellViewModelTests
         var home = Assert.IsType<HomeViewModel>(vm.CurrentPage);
         await home.LoadCommand.ExecuteAsync(null);
 
-        home.OpenCommand.Execute(home.InProgress[0].Entry);
+        home.OpenCommand.Execute(home.Hero!.Entry);
         var detail = Assert.IsType<ItemDetailViewModel>(vm.CurrentPage);
         Assert.Equal("Heat", detail.Entry.Item.Title);
 

@@ -238,6 +238,54 @@
     <Setter Property="TextAlignment" Value="Center" />
     <Setter Property="Foreground" Value="{DynamicResource SecondaryLabelBrush}" />
   </Style>
+  <!-- Hero: blurred cover fading into the page; content sits on the opaque part below it. -->
+  <Style Selector="controls|Hero">
+    <Setter Property="Background" Value="{DynamicResource FillBrush}" />
+    <Setter Property="MinHeight" Value="250" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid RowDefinitions="160,Auto">
+          <Border Background="{TemplateBinding Background}" ClipToBounds="True">
+            <Panel>
+              <Image
+                Source="{TemplateBinding Source}"
+                Stretch="UniformToFill"
+                AutomationProperties.AccessibilityView="Raw"
+              >
+                <Image.Effect>
+                  <BlurEffect Radius="30" />
+                </Image.Effect>
+              </Image>
+              <Border>
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Offset="0.2" Color="Transparent" />
+                    <GradientStop Offset="1" Color="{DynamicResource BackgroundColor}" />
+                  </LinearGradientBrush>
+                </Border.Background>
+              </Border>
+              <Border Height="100" VerticalAlignment="Top">
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Offset="0" Color="#66000000" />
+                    <GradientStop Offset="1" Color="#00000000" />
+                  </LinearGradientBrush>
+                </Border.Background>
+              </Border>
+            </Panel>
+          </Border>
+          <ContentPresenter
+            Grid.Row="1"
+            Name="PART_ContentPresenter"
+            Background="{DynamicResource BackgroundBrush}"
+            Content="{TemplateBinding Content}"
+            Padding="{TemplateBinding Padding}"
+          />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
   <!-- Floating pill tab bar -->
   <Style Selector="Border.tabBar">
     <Setter Property="HorizontalAlignment" Value="Center" />

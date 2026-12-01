@@ -34,10 +34,69 @@ public sealed class HomeViewModelTests
 
         await vm.LoadCommand.ExecuteAsync(null);
 
-        Assert.Equal(["Heat", "Alien"], vm.InProgress.Select(i => i.Entry.Item.Title));
+        Assert.Equal("Heat", vm.Hero?.Entry.Item.Title);
+        Assert.Equal(["Alien"], vm.InProgress.Select(i => i.Entry.Item.Title));
+        Assert.True(vm.ExtendsUnderStatusBar);
         Assert.Equal(["Ran", "Fargo"], vm.RecentLogs.Select(r => r.Entry.Item.Title));
         Assert.Equal(4.0, vm.RecentLogs[0].Log.OverallStars);
     }
+
+    [Fact]
+    public async Task NoHeroWhenNothingInProgress()
+    {
+        var stub = new StubApi().On("GET", "/api/home", """{"inProgress":[],"recentLogs":[]}""");
+        var vm = new HomeViewModel(await stub.LoggedInClientAsync());
+
+        await vm.LoadCommand.ExecuteAsync(null);
+
+        Assert.Null(vm.Hero);
+        Assert.False(vm.ExtendsUnderStatusBar);
+    }
+
+    [Theory]
+    [InlineData(MediaType.Movie, "CONTINUE WATCHING")]
+    [InlineData(MediaType.TvShow, "CONTINUE WATCHING")]
+    [InlineData(MediaType.Book, "CONTINUE READING")]
+    [InlineData(MediaType.Game, "CONTINUE PLAYING")]
+    public void HeroEyebrowFollowsMediaType(MediaType type, string expected)
+    {
+        var item = new LibraryItemViewModel(Entry(type, "Dune"));
+
+        Assert.Equal(expected, item.HeroEyebrow);
+        Assert.Equal("Open Dune", item.OpenName);
+    }
+
+    [Theory]
+    [InlineData(4.5, "Movie · ★ 4.5 · Nov 28")]
+    [InlineData(null, "Movie · Nov 28")]
+    public void RecentLogMetaJoinsTypeStarsAndDate(double? stars, string expected)
+    {
+        var log = new LogEntryResponse(
+            Guid.CreateVersion7(),
+            Guid.CreateVersion7(),
+            null,
+            new DateOnly(2026, 11, 28),
+            new Dictionary<string, int>(),
+            stars,
+            null,
+            false,
+            DateTimeOffset.UnixEpoch
+        );
+
+        var recent = new RecentLogViewModel(
+            new RecentLogResponse(Entry(MediaType.Movie, "Heat"), log)
+        );
+
+        Assert.Equal(expected, recent.Meta);
+    }
+
+    private static LibraryEntryResponse Entry(MediaType type, string title) =>
+        new(
+            Guid.CreateVersion7(),
+            new CatalogItem(CatalogSource.Tmdb, "1", type, title, 2021, null, null),
+            LibraryStatus.InProgress,
+            DateTimeOffset.UnixEpoch
+        );
 
     [Fact]
     public async Task ReviewPreviewHidesSpoilers()
