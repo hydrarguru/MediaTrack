@@ -34,6 +34,14 @@
 
 ## Run locally
 
+Start Postgres and the API (built from the `Dockerfile`, reading the user secrets above) on `http://localhost:5180`:
+
+```bash
+docker compose up -d --build
+```
+
+To run the API from your IDE or with `dotnet run` instead, start only the database:
+
 ```bash
 docker compose up -d db
 ```

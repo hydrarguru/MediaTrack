@@ -15,19 +15,21 @@ services:
       retries: 10
 
   api:
-    image: mediatrack-api:latest
-    profiles: [full]
+    build: .
     depends_on:
       db:
         condition: service_healthy
     environment:
+      ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Default: Host=db;Database=mediatrack;Username=mediatrack;Password=${POSTGRES_PASSWORD:-mediatrack}
-      Tmdb__ReadAccessToken: ${TMDB_READ_ACCESS_TOKEN:-}
-      GoogleBooks__ApiKey: ${GOOGLE_BOOKS_API_KEY:-}
-      Igdb__ClientId: ${IGDB_CLIENT_ID:-}
-      Igdb__ClientSecret: ${IGDB_CLIENT_SECRET:-}
     ports:
       - "5180:8080"
+    volumes:
+      # Development loads the same user secrets that `dotnet run` uses.
+      - ${HOME}/.microsoft/usersecrets:/home/app/.microsoft/usersecrets:ro
+      # Keeps login tokens valid when the container is rebuilt.
+      - api-keys:/home/app/.aspnet
 
 volumes:
   db-data:
+  api-keys:

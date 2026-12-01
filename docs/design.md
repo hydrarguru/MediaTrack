@@ -45,7 +45,7 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
 - **Re-adding a removed item** restores the soft-deleted `LibraryEntry` with its history (one entry per user + item, ever). `POST` for an item already active in the library updates its status.
 - **Phones on Wi-Fi in v1**: in Development the API listens on all interfaces (plain HTTP); the client's API base URL is editable on the login screen and remembered; Android allows cleartext traffic for debug builds only; iOS gets a local-networking ATS exception for debug builds. Exact platform settings: verify against current Android/Apple docs when building.
 - **DB**: Postgres in OrbStack via `compose.yaml`. EF Core migrations; applied at API startup (single instance only; noted as a shortcut).
-- **Container**: API image via SDK container publish (`dotnet publish /t:PublishContainer`), no Dockerfile unless needed.
+- **Container**: API image from a `Dockerfile`, so `docker compose up` builds and runs the API next to Postgres.
 - **Secrets**: `dotnet user-secrets` locally (`Tmdb:ApiKey`), env vars (`Tmdb__ApiKey`) in compose/CI. Repo is public, so no keys in git.
 - **Testing**: xUnit; API integration tests via `WebApplicationFactory` + Testcontainers Postgres; catalog HTTP faked with a stub handler; ViewModel unit tests; Avalonia.Headless smoke test. TDD per the user's global rules.
 - **Style**: CSharpier (local dotnet tool), `.editorconfig`, `Nullable` on, `TreatWarningsAsErrors`, `AnalysisLevel` latest-recommended via `Directory.Build.props`; CPM via `Directory.Packages.props`; `global.json` pins SDK 10.0.403 (`rollForward: latestFeature`).
@@ -65,7 +65,7 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
 - Overall score skips empty criteria and is computed on read; shown with one decimal.
 - Single `TmdbClient` typed `HttpClient`, no catalog abstraction until a second source exists.
 - v1 tokens in memory only; migrations applied at API startup.
-- SDK container publish instead of a Dockerfile; desktop-only `.slnf` for daily builds.
+- Desktop-only `.slnf` for daily builds.
 - Client services are composed by hand in `App` instead of a DI container; add one when the object graph grows.
 - Adding an item sends only its catalog source and id; the API fetches the details from TMDB itself, so clients can't plant wrong metadata in the shared catalog cache.
 - Cover images load straight from TMDB's image CDN (`w500` size).
