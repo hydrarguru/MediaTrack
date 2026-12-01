@@ -45,7 +45,11 @@
     x:Name="Root"
     Classes.compact="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).IsCompact, FallbackValue=False}"
   >
-    <ScrollViewer x:Name="Page" IsHitTestVisible="{Binding !IsAnySheetOpen}">
+    <ScrollViewer
+      x:Name="Page"
+      IsHitTestVisible="{Binding !IsAnySheetOpen}"
+      Padding="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).ScrollPadding, FallbackValue=0}"
+    >
       <StackPanel>
         <controls:Hero Source="{Binding Cover}">
           <StackPanel Spacing="16">

@@ -99,7 +99,7 @@ public partial class ShellViewModel : ViewModelBase
     private const double TabBarOffset = 16;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PageMargin))]
+    [NotifyPropertyChangedFor(nameof(PageMargin), nameof(ScrollPadding))]
     public partial bool IsCompact { get; set; }
 
     [ObservableProperty]
@@ -118,10 +118,14 @@ public partial class ShellViewModel : ViewModelBase
             var side = IsCompact ? CompactMargin : WideMargin;
             var inset = bleeds ? 0 : side;
             var top = bleeds ? 0 : side + SafeArea.Top;
-            var bottom = IsCompact ? TabBarClearance + SafeArea.Bottom : WideMargin;
+            var bottom = IsCompact ? 0 : WideMargin;
             return new Thickness(inset + SafeArea.Left, top, inset + SafeArea.Right, bottom);
         }
     }
+
+    // Content scrolls under the pill, so the clearance is padding inside each page's scroller.
+    public Thickness ScrollPadding =>
+        IsCompact ? new Thickness(0, 0, 0, TabBarClearance + SafeArea.Bottom) : default;
 
     public Thickness TabBarMargin => new(0, 0, 0, TabBarOffset + SafeArea.Bottom);
 

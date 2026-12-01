@@ -31,7 +31,8 @@ public sealed class ShellViewModelTests
         vm.SafeArea = new Thickness(0, 47, 0, 34);
 
         Assert.Equal(16 + 47, vm.PageMargin.Top);
-        Assert.Equal(86 + 34, vm.PageMargin.Bottom);
+        Assert.Equal(0, vm.PageMargin.Bottom);
+        Assert.Equal(86 + 34, vm.ScrollPadding.Bottom);
         Assert.Equal(16, vm.PageMargin.Left);
     }
 
@@ -57,6 +58,7 @@ public sealed class ShellViewModelTests
 
         Assert.Equal(20, vm.PageMargin.Bottom);
         Assert.Equal(20, vm.PageMargin.Top);
+        Assert.Equal(default, vm.ScrollPadding);
     }
 
     [Fact]

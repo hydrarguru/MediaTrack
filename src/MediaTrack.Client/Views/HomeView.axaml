@@ -27,7 +27,7 @@
     Classes.bleed="{Binding ExtendsUnderStatusBar}"
     Classes.compact="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).IsCompact, FallbackValue=True}"
   >
-    <ScrollViewer>
+    <ScrollViewer Padding="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).ScrollPadding, FallbackValue=0}">
       <StackPanel>
         <controls:Hero
           Source="{Binding Hero.Cover, FallbackValue={x:Null}}"
