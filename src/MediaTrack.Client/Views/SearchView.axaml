@@ -83,7 +83,7 @@
       Stretch="None"
       IsVisible="{Binding ShowsGoogleAttribution}"
       HorizontalAlignment="Right"
-      Margin="0,8,0,0"
+      Margin="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).AttributionMargin, FallbackValue='0,8,0,0'}"
       AutomationProperties.Name="Powered by Google"
     />
     <ScrollViewer Padding="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).ScrollPadding, FallbackValue=0}">

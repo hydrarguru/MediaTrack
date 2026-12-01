@@ -99,12 +99,21 @@ public partial class ShellViewModel : ViewModelBase
     private const double TabBarOffset = 16;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PageMargin), nameof(ScrollPadding))]
+    [NotifyPropertyChangedFor(
+        nameof(PageMargin),
+        nameof(ScrollPadding),
+        nameof(AttributionMargin),
+        nameof(ShowsTabBar)
+    )]
     public partial bool IsCompact { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(
         nameof(PageMargin),
+        nameof(ScrollPadding),
+        nameof(AttributionMargin),
+        nameof(SheetInset),
+        nameof(SidebarMargin),
         nameof(TabBarMargin),
         nameof(NavigationBarMargin)
     )]
@@ -118,14 +127,29 @@ public partial class ShellViewModel : ViewModelBase
             var side = IsCompact ? CompactMargin : WideMargin;
             var inset = bleeds ? 0 : side;
             var top = bleeds ? 0 : side + SafeArea.Top;
-            var bottom = IsCompact ? 0 : WideMargin;
-            return new Thickness(inset + SafeArea.Left, top, inset + SafeArea.Right, bottom);
+            // On wide windows the sidebar already sits in the left inset.
+            var left = IsCompact ? inset + SafeArea.Left : inset;
+            var bottom = IsCompact ? 0 : WideMargin + SafeArea.Bottom;
+            return new Thickness(left, top, inset + SafeArea.Right, bottom);
         }
     }
 
     // Content scrolls under the pill, so the clearance is padding inside each page's scroller.
     public Thickness ScrollPadding =>
         IsCompact ? new Thickness(0, 0, 0, TabBarClearance + SafeArea.Bottom) : default;
+
+    public Thickness AttributionMargin => new(0, 8, 0, ScrollPadding.Bottom);
+
+    public Thickness SheetInset => new(0, SafeArea.Top, 0, SafeArea.Bottom);
+
+    public Thickness SidebarMargin => new(SafeArea.Left, SafeArea.Top, 0, SafeArea.Bottom);
+
+    // Hidden while a sheet is open so neither can take taps meant for the sheet.
+    public bool ShowsTabBar => IsCompact && !IsSheetOpen;
+
+    public bool ShowsNavigationBar => CanGoBack && !IsSheetOpen;
+
+    private bool IsSheetOpen => CurrentPage is ItemDetailViewModel { IsAnySheetOpen: true };
 
     public Thickness TabBarMargin => new(0, 0, 0, TabBarOffset + SafeArea.Bottom);
 
@@ -185,6 +209,8 @@ public partial class ShellViewModel : ViewModelBase
         OnPropertyChanged(nameof(CurrentPage));
         OnPropertyChanged(nameof(PageMargin));
         OnPropertyChanged(nameof(CanGoBack));
+        OnPropertyChanged(nameof(ShowsTabBar));
+        OnPropertyChanged(nameof(ShowsNavigationBar));
         BackCommand.NotifyCanExecuteChanged();
     }
 
@@ -206,6 +232,8 @@ public partial class ShellViewModel : ViewModelBase
             if (e.PropertyName == nameof(ItemDetailViewModel.IsAnySheetOpen))
             {
                 BackCommand.NotifyCanExecuteChanged();
+                OnPropertyChanged(nameof(ShowsTabBar));
+                OnPropertyChanged(nameof(ShowsNavigationBar));
             }
         };
         Watch(detail);

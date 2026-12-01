@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
@@ -11,6 +12,40 @@ namespace MediaTrack.Client.Tests;
 
 public sealed class ItemDetailViewSmokeTests
 {
+    [AvaloniaFact]
+    public async Task LongTitleKeepsHeaderTextOnOpaqueBackground()
+    {
+        var entryId = Guid.CreateVersion7();
+        using var stub = new StubApi().On("GET", $"/api/library/{entryId}/logs", "[]");
+        var title = "Dune: Part Two – Extended Edition Director's Cut Remastered";
+        var entry = new LibraryEntryResponse(
+            entryId,
+            new CatalogItem(CatalogSource.Tmdb, "949", MediaType.Movie, title, 2024, null, ""),
+            LibraryStatus.Completed,
+            DateTimeOffset.UnixEpoch
+        );
+        var vm = new ItemDetailViewModel(await stub.LoggedInClientAsync(), entry, () => { });
+        var window = new Window
+        {
+            Width = 320,
+            Content = new ItemDetailView { DataContext = vm },
+        };
+
+        window.Show();
+
+        var hero = window.GetVisualDescendants().OfType<MediaTrack.Client.Controls.Hero>().Single();
+        var opaqueTop = hero.GetVisualDescendants()
+            .OfType<Avalonia.Controls.Presenters.ContentPresenter>()
+            .First(p => p.Name == "PART_ContentPresenter")
+            .TranslatePoint(new Avalonia.Point(0, 0), hero)!
+            .Value.Y;
+        var eyebrow = hero.GetVisualDescendants()
+            .OfType<TextBlock>()
+            .Single(t => t.Text == "MOVIE · 2024");
+        var eyebrowTop = eyebrow.TranslatePoint(new Avalonia.Point(0, 0), hero)!.Value.Y;
+        Assert.True(eyebrowTop >= opaqueTop, $"Eyebrow at {eyebrowTop}, opaque from {opaqueTop}");
+    }
+
     [AvaloniaFact]
     public async Task HeaderShowsCoverTitleAndPills()
     {

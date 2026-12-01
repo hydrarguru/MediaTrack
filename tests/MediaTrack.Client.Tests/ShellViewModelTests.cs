@@ -62,6 +62,67 @@ public sealed class ShellViewModelTests
     }
 
     [Fact]
+    public async Task SafeAreaChangeRefreshesInsetDependentMargins()
+    {
+        var vm = await ShellAsync();
+        vm.IsCompact = true;
+        var changed = new List<string?>();
+        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        vm.SafeArea = new Thickness(0, 47, 0, 34);
+
+        Assert.Contains(nameof(ShellViewModel.ScrollPadding), changed);
+        Assert.Contains(nameof(ShellViewModel.SheetInset), changed);
+        Assert.Contains(nameof(ShellViewModel.SidebarMargin), changed);
+        Assert.Equal(new Thickness(0, 47, 0, 34), vm.SheetInset);
+    }
+
+    [Fact]
+    public async Task OpenSheetHidesTabBarAndBackButton()
+    {
+        var vm = await ShellAsync(WithHeat());
+        vm.IsCompact = true;
+        var detail = await OpenHeatInLibraryAsync(vm);
+        Assert.True(vm.ShowsTabBar);
+        Assert.True(vm.ShowsNavigationBar);
+        var changed = new List<string?>();
+        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        detail.AddLogCommand.Execute(null);
+
+        Assert.False(vm.ShowsTabBar);
+        Assert.False(vm.ShowsNavigationBar);
+        Assert.Contains(nameof(ShellViewModel.ShowsTabBar), changed);
+        Assert.Contains(nameof(ShellViewModel.ShowsNavigationBar), changed);
+    }
+
+    [Fact]
+    public async Task WideLayoutRespectsSafeArea()
+    {
+        var vm = await ShellAsync();
+        vm.IsCompact = false;
+
+        vm.SafeArea = new Thickness(47, 20, 47, 21);
+
+        Assert.Equal(new Thickness(47, 20, 0, 21), vm.SidebarMargin);
+        Assert.Equal(new Thickness(20, 40, 20 + 47, 20 + 21), vm.PageMargin);
+        Assert.False(vm.ShowsTabBar);
+    }
+
+    [Fact]
+    public async Task GoogleAttributionClearsThePill()
+    {
+        var vm = await ShellAsync();
+        vm.SafeArea = new Thickness(0, 47, 0, 34);
+
+        vm.IsCompact = true;
+        Assert.Equal(new Thickness(0, 8, 0, 86 + 34), vm.AttributionMargin);
+
+        vm.IsCompact = false;
+        Assert.Equal(new Thickness(0, 8, 0, 0), vm.AttributionMargin);
+    }
+
+    [Fact]
     public async Task TabBarSitsAboveTheBottomInset()
     {
         var vm = await ShellAsync();

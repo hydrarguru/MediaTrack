@@ -24,6 +24,7 @@
       x:Name="Sidebar"
       Width="240"
       IsVisible="{Binding !IsCompact}"
+      Margin="{Binding SidebarMargin}"
       Background="{DynamicResource SecondaryGroupedBackgroundBrush}"
     >
       <views:TmdbAttribution DockPanel.Dock="Bottom" Margin="16" />
@@ -85,7 +86,7 @@
       Classes="tabBar"
       Grid.Column="1"
       Margin="{Binding TabBarMargin}"
-      IsVisible="{Binding IsCompact}"
+      IsVisible="{Binding ShowsTabBar}"
     >
       <StackPanel Orientation="Horizontal" Spacing="2">
         <RadioButton

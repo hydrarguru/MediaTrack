@@ -36,7 +36,7 @@
     <Style Selector="Panel.compact controls|Hero">
       <Setter Property="Padding" Value="{DynamicResource ScreenMarginCompact}" />
     </Style>
-    <Style Selector="Panel.scrim">
+    <Style Selector="Border.scrim">
       <Setter Property="Background" Value="#66000000" />
     </Style>
   </UserControl.Styles>
@@ -53,8 +53,14 @@
       <StackPanel>
         <controls:Hero Source="{Binding Cover}">
           <StackPanel Spacing="16">
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Margin="0,-40,0,0">
-              <Border Classes="cover" Width="80" Height="120" VerticalAlignment="Bottom">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+              <Border
+                Classes="cover"
+                Width="80"
+                Height="120"
+                VerticalAlignment="Top"
+                Margin="0,-40,0,0"
+              >
                 <Border>
                   <Image
                     Source="{Binding Cover}"
@@ -63,7 +69,7 @@
                   />
                 </Border>
               </Border>
-              <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Bottom">
+              <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Top">
                 <TextBlock Classes="eyebrow" Text="{Binding Eyebrow}" />
                 <TextBlock Classes="title2" Text="{Binding Entry.Item.Title}" />
                 <TextBlock
@@ -259,7 +265,11 @@
     </ScrollViewer>
 
     <!-- Log editor sheet -->
-    <Panel Classes="scrim" IsVisible="{Binding IsLogSheetOpen}">
+    <Border
+      Classes="scrim"
+      IsVisible="{Binding IsLogSheetOpen}"
+      Padding="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).SheetInset, FallbackValue=0}"
+    >
       <Border Classes="sheet" x:Name="LogSheet">
         <ScrollViewer>
           <StackPanel Spacing="14">
@@ -376,11 +386,12 @@
           </StackPanel>
         </ScrollViewer>
       </Border>
-    </Panel>
+    </Border>
 
     <!-- Episode sheet -->
-    <Panel
+    <Border
       Classes="scrim"
+      Padding="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).SheetInset, FallbackValue=0}"
       IsVisible="{Binding EditingEpisode, Converter={x:Static ObjectConverters.IsNotNull}}"
     >
       <Border Classes="sheet" x:Name="EpisodeSheet">
@@ -418,11 +429,12 @@
           </StackPanel>
         </StackPanel>
       </Border>
-    </Panel>
+    </Border>
 
     <!-- Delete confirmation -->
-    <Panel
+    <Border
       Classes="scrim"
+      Padding="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).SheetInset, FallbackValue=0}"
       IsVisible="{Binding PendingDelete, Converter={x:Static ObjectConverters.IsNotNull}}"
     >
       <Border Classes="sheet" x:Name="DeleteSheet" VerticalAlignment="Center">
@@ -451,6 +463,6 @@
           </StackPanel>
         </StackPanel>
       </Border>
-    </Panel>
+    </Border>
   </Panel>
 </UserControl>
