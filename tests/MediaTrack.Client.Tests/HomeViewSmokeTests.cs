@@ -1,3 +1,4 @@
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
@@ -31,8 +32,11 @@ public sealed class HomeViewSmokeTests
         Assert.Contains("Heat", texts);
         Assert.Contains("No log entries yet. Open an item to log it.", texts);
         Assert.DoesNotContain(
-            "Nothing in progress. Set an item's status to InProgress to see it here.",
+            "Nothing in progress. Set an item's status to In progress to see it here.",
             texts
+        );
+        Assert.Contains(window.GetVisualDescendants().OfType<Button>(), b =>
+            AutomationProperties.GetName(b) == "Heat, 2000, In progress"
         );
     }
 }

@@ -1,0 +1,25 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:MediaTrack.Client.ViewModels"
+  x:Class="MediaTrack.Client.Views.CoverCard"
+  x:DataType="vm:LibraryItemViewModel"
+>
+  <StackPanel Spacing="6">
+    <Border
+      x:Name="CoverFrame"
+      CornerRadius="{DynamicResource RadiusCover}"
+      ClipToBounds="True"
+      Background="{DynamicResource FillBrush}"
+    >
+      <Image Source="{Binding Cover}" Stretch="UniformToFill" />
+    </Border>
+    <TextBlock
+      Classes="headline"
+      Text="{Binding Entry.Item.Title}"
+      MaxLines="2"
+      TextTrimming="CharacterEllipsis"
+    />
+    <TextBlock Classes="footnote secondary" Text="{Binding Meta}" />
+  </StackPanel>
+</UserControl>

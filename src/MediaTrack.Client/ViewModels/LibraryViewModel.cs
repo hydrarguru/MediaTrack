@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MediaTrack.Client.Converters;
 using MediaTrack.Client.Services;
 using MediaTrack.Contracts;
 
@@ -22,7 +23,10 @@ public partial class LibraryViewModel(
     private IReadOnlyList<LibraryItemViewModel> _all = [];
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Title))]
     public partial MediaType Type { get; set; } = type;
+
+    public string Title => ShellViewModel.SidebarItems.First(i => i.LibraryType == Type).Name;
 
     public static IReadOnlyList<LibraryStatus?> StatusFilters { get; } =
     [null, .. Enum.GetValues<LibraryStatus>().Cast<LibraryStatus?>()];
@@ -91,6 +95,13 @@ public partial class LibraryViewModel(
 public partial class LibraryItemViewModel(LibraryEntryResponse entry) : ViewModelBase
 {
     public LibraryEntryResponse Entry { get; } = entry;
+
+    public string Meta => Entry.Item.Year is { } year ? $"{year} · {Status}" : Status;
+
+    public string AccessibleName =>
+        $"{Entry.Item.Title}, {Meta.Replace(" · ", ", ", StringComparison.Ordinal)}";
+
+    private string Status => Labels.For(Entry.Status);
 
     [ObservableProperty]
     public partial Bitmap? Cover { get; set; }

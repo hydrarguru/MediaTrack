@@ -53,6 +53,9 @@ public partial class ShellViewModel : ViewModelBase
         new("Search", Destination.Search, null),
     ];
 
+    public static IReadOnlyList<SidebarItem> LibraryTypes { get; } =
+    [.. SidebarItems.Where(i => i.LibraryType is not null)];
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedSidebarItem))]
     public partial Destination SelectedDestination { get; private set; }
