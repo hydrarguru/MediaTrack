@@ -1,6 +1,7 @@
 <Styles
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:MediaTrack.Client.Controls"
 >
   <Styles.Resources>
     <FontFamily x:Key="ContentControlThemeFontFamily">fonts:Inter#Inter, $Default</FontFamily>
@@ -60,14 +61,9 @@
   </Style>
 
   <!-- Icons -->
-  <Style Selector="Path.icon">
+  <Style Selector="controls|Icon">
     <Setter Property="Width" Value="22" />
     <Setter Property="Height" Value="22" />
-    <Setter Property="Stretch" Value="Uniform" />
-    <Setter Property="Stroke" Value="{Binding $parent[TemplatedControl].Foreground}" />
-    <Setter Property="StrokeThickness" Value="2" />
-    <Setter Property="StrokeLineCap" Value="Round" />
-    <Setter Property="StrokeJoin" Value="Round" />
   </Style>
 
   <!-- Buttons -->
@@ -128,6 +124,15 @@
     <Setter Property="Padding" Value="10" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
   </Style>
+  <Style Selector="Button.card">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource LabelBrush}" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="Button.card:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.card:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource LabelBrush}" />
+  </Style>
   <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Opacity" Value="0.7" />
   </Style>
@@ -184,8 +189,8 @@
   <Style Selector="Border.banner.error TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource DestructiveTextBrush}" />
   </Style>
-  <Style Selector="Border.banner.error Path.icon">
-    <Setter Property="Stroke" Value="{DynamicResource DestructiveTextBrush}" />
+  <Style Selector="Border.banner.error controls|Icon">
+    <Setter Property="Foreground" Value="{DynamicResource DestructiveTextBrush}" />
   </Style>
   <Style Selector="StackPanel.emptyState">
     <Setter Property="Spacing" Value="8" />

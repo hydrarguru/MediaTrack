@@ -2,6 +2,7 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:MediaTrack.Client.ViewModels"
+  xmlns:controls="using:MediaTrack.Client.Controls"
   xmlns:conv="using:MediaTrack.Client.Converters"
   x:Class="MediaTrack.Client.Views.SearchView"
   x:DataType="vm:SearchViewModel"
@@ -31,12 +32,11 @@
           VerticalContentAlignment="Center"
         >
           <TextBox.InnerLeftContent>
-            <Path
-              Classes="icon"
+            <controls:Icon
               Width="18"
               Height="18"
               Margin="10,0,0,0"
-              Stroke="{DynamicResource SecondaryLabelBrush}"
+              Foreground="{DynamicResource SecondaryLabelBrush}"
               Data="{StaticResource IconSearch}"
             />
           </TextBox.InnerLeftContent>
@@ -70,7 +70,7 @@
         IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
       >
         <StackPanel Orientation="Horizontal" Spacing="8">
-          <Path Classes="icon" Data="{StaticResource IconAlert}" />
+          <controls:Icon Data="{StaticResource IconAlert}" />
           <TextBlock Text="{Binding Error}" VerticalAlignment="Center" />
         </StackPanel>
       </Border>
@@ -143,11 +143,10 @@
                     Margin="0,12,0,0"
                     IsVisible="{Binding IsAdded}"
                   >
-                    <Path
-                      Classes="icon"
+                    <controls:Icon
                       Width="16"
                       Height="16"
-                      Stroke="{DynamicResource SecondaryLabelBrush}"
+                      Foreground="{DynamicResource SecondaryLabelBrush}"
                       Data="{StaticResource IconCheck}"
                     />
                     <TextBlock Classes="subheadline secondary" Text="Added" />

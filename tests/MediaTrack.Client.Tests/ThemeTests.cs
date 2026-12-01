@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
+using MediaTrack.Client.Controls;
 
 namespace MediaTrack.Client.Tests;
 
@@ -41,6 +43,34 @@ public sealed class ThemeTests
 
         Assert.True(Application.Current!.TryGetResource("AccentBrush", null, out var accent));
         Assert.Same(accent, button.Background);
+    }
+
+    [AvaloniaFact]
+    public void CardButtonsKeepLabelColoredText()
+    {
+        var title = new TextBlock { Text = "Heat" };
+        var card = new Button { Content = title };
+        card.Classes.Add("card");
+        new Window { Content = card }.Show();
+
+        Assert.True(Application.Current!.TryGetResource("LabelBrush", null, out var label));
+        Assert.Same(label, title.Foreground);
+    }
+
+    [AvaloniaFact]
+    public void IconTakesItsColorFromTheParentAndKeepsItsSize()
+    {
+        var icon = new Icon
+        {
+            Data = Geometry.Parse("M5 12 L5.01 12"),
+            Width = 22,
+            Height = 22,
+        };
+        var button = new Button { Content = icon, Foreground = Brushes.Red };
+        new Window { Content = button }.Show();
+
+        Assert.Same(Brushes.Red, icon.Foreground);
+        Assert.Equal(new Size(22, 22), icon.Bounds.Size);
     }
 
     private static Button Button(string cls, string? content)
