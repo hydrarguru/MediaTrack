@@ -41,7 +41,7 @@ struct HomeView: View {
         .ignoresSafeArea(edges: model.hero == nil ? [] : .top)
         .background(Palette.groupedBackground)
         .navigationTitle(model.hero == nil ? "Home" : "")
-        .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbarBackground(model.hero == nil ? .automatic : .hidden, for: .navigationBar)
         .refreshable {
             await model.load(api: api)
         }

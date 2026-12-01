@@ -56,7 +56,7 @@ struct ItemDetailView: View {
         .background(Palette.groupedBackground)
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .task {
             await model.load(api: api, entry: entry)
         }
@@ -76,7 +76,6 @@ struct ItemDetailView: View {
         .padding(Metrics.space16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.background)
-        .padding(.top, Metrics.heroBackdropHeight - Metrics.space32 * 2)
         .listRowBackground(Color.clear)
     }
 

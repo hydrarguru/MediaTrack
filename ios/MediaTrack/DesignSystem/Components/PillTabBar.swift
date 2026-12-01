@@ -17,7 +17,8 @@ struct PillTabBar: View {
             }
         }
         .padding(5)
-        .frame(height: Metrics.tabBarHeight)
+        .frame(minHeight: Metrics.tabBarHeight)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .background(Palette.tabBarBackground, in: Capsule())
         .overlay(Capsule().strokeBorder(Palette.tabBarEdge, lineWidth: 1))
         .shadow(color: .black.opacity(0.22), radius: 12, y: 8)
@@ -34,7 +35,7 @@ struct PillTabBar: View {
         } label: {
             VStack(spacing: 2) {
                 Image(systemName: icon)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.callout.weight(.semibold))
                 Text(title)
                     .font(TypeRamp.caption.weight(.semibold))
             }
@@ -50,6 +51,7 @@ struct PillTabBar: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
+        .accessibilityShowsLargeContentViewer()
         .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
     }
 }
