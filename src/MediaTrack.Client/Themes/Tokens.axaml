@@ -6,31 +6,37 @@
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Light">
       <Color x:Key="BackgroundColor">#FFFFFF</Color>
-      <Color x:Key="GroupedBackgroundColor">#F2F2F7</Color>
-      <Color x:Key="SecondaryGroupedBackgroundColor">#FFFFFF</Color>
-      <Color x:Key="LabelColor">#000000</Color>
-      <Color x:Key="SecondaryLabelColor">#BF3C3C43</Color>
-      <Color x:Key="SeparatorColor">#4A3C3C43</Color>
-      <Color x:Key="AccentColor">#0066CC</Color>
-      <Color x:Key="AccentTextColor">#0060C0</Color>
+      <Color x:Key="GroupedBackgroundColor">#FFFFFF</Color>
+      <Color x:Key="SecondaryGroupedBackgroundColor">#F5F5F7</Color>
+      <Color x:Key="LabelColor">#111114</Color>
+      <Color x:Key="SecondaryLabelColor">#5B5B66</Color>
+      <Color x:Key="SeparatorColor">#ECECF0</Color>
+      <Color x:Key="AccentColor">#111114</Color>
+      <Color x:Key="AccentTextColor">#B24A00</Color>
       <Color x:Key="OnAccentColor">#FFFFFF</Color>
-      <Color x:Key="DestructiveColor">#FF3B30</Color>
-      <Color x:Key="DestructiveTextColor">#D70015</Color>
-      <Color x:Key="FillColor">#1F787880</Color>
+      <Color x:Key="DestructiveColor">#C4001A</Color>
+      <Color x:Key="DestructiveTextColor">#C4001A</Color>
+      <Color x:Key="FillColor">#EFEFF2</Color>
+      <Color x:Key="TabBarBackgroundColor">#EBFFFFFF</Color>
+      <Color x:Key="TabBarSelectedColor">#F6ECE3</Color>
+      <Color x:Key="TabBarEdgeColor">#0F000000</Color>
     </ResourceDictionary>
     <ResourceDictionary x:Key="Dark">
-      <Color x:Key="BackgroundColor">#000000</Color>
-      <Color x:Key="GroupedBackgroundColor">#000000</Color>
-      <Color x:Key="SecondaryGroupedBackgroundColor">#1C1C1E</Color>
-      <Color x:Key="LabelColor">#FFFFFF</Color>
-      <Color x:Key="SecondaryLabelColor">#99EBEBF5</Color>
-      <Color x:Key="SeparatorColor">#99545458</Color>
-      <Color x:Key="AccentColor">#0066CC</Color>
-      <Color x:Key="AccentTextColor">#409CFF</Color>
-      <Color x:Key="OnAccentColor">#FFFFFF</Color>
+      <Color x:Key="BackgroundColor">#0E0E11</Color>
+      <Color x:Key="GroupedBackgroundColor">#0E0E11</Color>
+      <Color x:Key="SecondaryGroupedBackgroundColor">#1A1A1F</Color>
+      <Color x:Key="LabelColor">#F2EFE9</Color>
+      <Color x:Key="SecondaryLabelColor">#A8A4A0</Color>
+      <Color x:Key="SeparatorColor">#26262C</Color>
+      <Color x:Key="AccentColor">#FFB36B</Color>
+      <Color x:Key="AccentTextColor">#FFB36B</Color>
+      <Color x:Key="OnAccentColor">#1A1208</Color>
       <Color x:Key="DestructiveColor">#FF453A</Color>
       <Color x:Key="DestructiveTextColor">#FF6961</Color>
-      <Color x:Key="FillColor">#3D787880</Color>
+      <Color x:Key="FillColor">#2A2A30</Color>
+      <Color x:Key="TabBarBackgroundColor">#EB1E1E24</Color>
+      <Color x:Key="TabBarSelectedColor">#29FFB36B</Color>
+      <Color x:Key="TabBarEdgeColor">#14FFFFFF</Color>
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 
@@ -52,6 +58,9 @@
   <SolidColorBrush x:Key="DestructiveBrush" Color="{DynamicResource DestructiveColor}" />
   <SolidColorBrush x:Key="DestructiveTextBrush" Color="{DynamicResource DestructiveTextColor}" />
   <SolidColorBrush x:Key="FillBrush" Color="{DynamicResource FillColor}" />
+  <SolidColorBrush x:Key="TabBarBackgroundBrush" Color="{DynamicResource TabBarBackgroundColor}" />
+  <SolidColorBrush x:Key="TabBarSelectedBrush" Color="{DynamicResource TabBarSelectedColor}" />
+  <SolidColorBrush x:Key="TabBarEdgeBrush" Color="{DynamicResource TabBarEdgeColor}" />
 
   <sys:Double x:Key="Space4">4</sys:Double>
   <sys:Double x:Key="Space8">8</sys:Double>
