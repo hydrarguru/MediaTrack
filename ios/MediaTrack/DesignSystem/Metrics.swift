@@ -19,6 +19,6 @@ enum Metrics {
     static let tabBarOffset: CGFloat = 16
     static let heroBackdropHeight: CGFloat = 160
 
-    static let coverWidth: CGFloat = 120
+    static let coverWidth: CGFloat = 110
     static let gridMinimumWidth: CGFloat = 140
 }

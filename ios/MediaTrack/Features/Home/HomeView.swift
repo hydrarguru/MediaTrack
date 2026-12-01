@@ -8,28 +8,40 @@ struct HomeView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Metrics.space24) {
-                if let errorMessage = model.errorMessage {
-                    ErrorBanner(message: errorMessage)
+            VStack(alignment: .leading, spacing: 0) {
+                if let hero = model.hero {
+                    HeroSection(entry: hero)
                 }
 
-                if let home = model.home {
-                    inProgressSection(home.inProgress)
-                    recentLogsSection(home.recentLogs)
-                } else if model.isLoading {
-                    ProgressView()
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, Metrics.space32)
-                }
+                VStack(alignment: .leading, spacing: Metrics.space24) {
+                    if let errorMessage = model.errorMessage {
+                        ErrorBanner(message: errorMessage)
+                    }
 
-                TmdbAttribution()
-                    .padding(.top, Metrics.space8)
+                    if let home = model.home {
+                        if model.hero == nil {
+                            inProgressSection(home.inProgress)
+                        } else if !model.otherInProgress.isEmpty {
+                            inProgressSection(model.otherInProgress)
+                        }
+                        recentLogsSection(home.recentLogs)
+                    } else if model.isLoading {
+                        ProgressView()
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, Metrics.space32)
+                    }
+
+                    TmdbAttribution()
+                        .padding(.top, Metrics.space8)
+                }
+                .padding(.horizontal, Metrics.screenMargin)
+                .padding(.vertical, Metrics.space16)
             }
-            .padding(.horizontal, Metrics.screenMargin)
-            .padding(.vertical, Metrics.space16)
         }
+        .ignoresSafeArea(edges: model.hero == nil ? [] : .top)
         .background(Palette.groupedBackground)
-        .navigationTitle("Home")
+        .navigationTitle(model.hero == nil ? "Home" : "")
+        .toolbarBackground(.hidden, for: .navigationBar)
         .refreshable {
             await model.load(api: api)
         }
@@ -76,7 +88,7 @@ struct HomeView: View {
 
     private func recentLogsSection(_ logs: [RecentLog]) -> some View {
         VStack(alignment: .leading, spacing: Metrics.space12) {
-            SectionHeader(title: "Recent log entries")
+            SectionHeader(title: "Recently logged")
             if logs.isEmpty {
                 EmptyState(message: "No log entries yet.")
             } else {
@@ -103,6 +115,18 @@ private struct RecentLogRow: View {
     let recent: RecentLog
 
     var body: some View {
+        HStack(alignment: .top, spacing: Metrics.space12) {
+            CoverImage(url: recent.entry.item.coverUrl)
+                .frame(width: 34)
+            details
+        }
+        .padding(Metrics.space16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var details: some View {
         VStack(alignment: .leading, spacing: Metrics.space4) {
             HStack(alignment: .firstTextBaseline, spacing: Metrics.space8) {
                 Text(recent.entry.item.title)
@@ -129,10 +153,6 @@ private struct RecentLogRow: View {
                     .lineLimit(2)
             }
         }
-        .padding(Metrics.space16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
     }
 
     private var meta: String {
@@ -141,5 +161,43 @@ private struct RecentLogRow: View {
             return "\(type) · finished \(finished.displayValue)"
         }
         return type
+    }
+}
+
+private struct HeroSection: View {
+    let entry: LibraryEntry
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Metrics.space8) {
+            HeroBackdrop(url: entry.item.coverUrl)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(entry.item.type.heroEyebrow).eyebrow()
+                Text(entry.item.title)
+                    .font(TypeRamp.largeTitle)
+                    .foregroundStyle(Palette.label)
+                    .lineLimit(3)
+                Text(meta)
+                    .font(TypeRamp.footnote)
+                    .foregroundStyle(Palette.secondaryLabel)
+                NavigationLink(value: entry) {
+                    Text("Open")
+                        .font(TypeRamp.headline)
+                        .foregroundStyle(Palette.onAccent)
+                        .padding(.horizontal, Metrics.space20)
+                        .frame(minHeight: Metrics.minHitTarget)
+                        .background(Palette.accent, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 6)
+                .accessibilityLabel("Open \(entry.item.title)")
+            }
+            .padding(.horizontal, Metrics.screenMargin)
+        }
+    }
+
+    private var meta: String {
+        [entry.item.year.map(String.init), entry.status.label]
+            .compactMap { $0 }
+            .joined(separator: " · ")
     }
 }

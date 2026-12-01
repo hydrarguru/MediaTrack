@@ -17,6 +17,7 @@ struct ItemDetailView: View {
             Section {
                 header
             }
+            .listRowInsets(EdgeInsets())
 
             if let errorMessage = model.errorMessage {
                 Section {
@@ -48,50 +49,55 @@ struct ItemDetailView: View {
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
+        .background(alignment: .top) {
+            HeroBackdrop(url: entry.item.coverUrl)
+                .ignoresSafeArea(edges: .top)
+        }
         .background(Palette.groupedBackground)
-        .navigationTitle(entry.item.title)
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.hidden, for: .navigationBar)
         .task {
             await model.load(api: api, entry: entry)
         }
     }
 
+    // The header row is opaque, so its text never sits on the fading cover behind the list.
     private var header: some View {
-        HStack(alignment: .top, spacing: Metrics.space16) {
-            CoverImage(url: entry.item.coverUrl)
-                .frame(width: 110)
+        VStack(alignment: .leading, spacing: Metrics.space12) {
+            titleBlock
+            if let overview = entry.item.overview, !overview.isEmpty {
+                Text(overview)
+                    .font(TypeRamp.footnote)
+                    .foregroundStyle(Palette.secondaryLabel)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(Metrics.space16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.background)
+        .padding(.top, Metrics.heroBackdropHeight - Metrics.space32 * 2)
+        .listRowBackground(Color.clear)
+    }
 
-            VStack(alignment: .leading, spacing: Metrics.space8) {
+    private var titleBlock: some View {
+        HStack(alignment: .bottom, spacing: Metrics.space16) {
+            CoverImage(url: entry.item.coverUrl)
+                .frame(width: 80)
+
+            VStack(alignment: .leading, spacing: Metrics.space4) {
+                Text(entry.item.eyebrow).eyebrow()
                 Text(entry.item.title)
                     .font(TypeRamp.title2)
                     .foregroundStyle(Palette.label)
                     .fixedSize(horizontal: false, vertical: true)
-                if let meta = meta {
-                    Text(meta)
+                if let creator = entry.item.creator {
+                    Text(creator)
                         .font(TypeRamp.subheadline)
                         .foregroundStyle(Palette.secondaryLabel)
                 }
-                if let overview = entry.item.overview, !overview.isEmpty {
-                    Text(overview)
-                        .font(TypeRamp.footnote)
-                        .foregroundStyle(Palette.secondaryLabel)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
             }
         }
-        .padding(.vertical, Metrics.space8)
-        .listRowBackground(Color.clear)
-    }
-
-    private var meta: String? {
-        var parts: [String] = []
-        if let year = entry.item.year {
-            parts.append(String(year))
-        }
-        if let creator = entry.item.creator {
-            parts.append("by \(creator)")
-        }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     private var statusBinding: Binding<LibraryStatus> {

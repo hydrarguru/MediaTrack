@@ -17,6 +17,14 @@ enum MediaType: String, Codable, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    var heroEyebrow: String {
+        switch self {
+        case .movie, .tvShow: return "CONTINUE WATCHING"
+        case .book: return "CONTINUE READING"
+        case .game: return "CONTINUE PLAYING"
+        }
+    }
+
     var singularTitle: String {
         switch self {
         case .movie: return "Movie"
@@ -58,5 +66,12 @@ struct CatalogItem: Codable, Identifiable, Hashable, Sendable {
 
     var byline: String? {
         creator.map { "by \($0)" }
+    }
+}
+
+extension CatalogItem {
+    var eyebrow: String {
+        let label = year.map { "\(type.singularTitle) · \($0)" } ?? type.singularTitle
+        return label.uppercased()
     }
 }

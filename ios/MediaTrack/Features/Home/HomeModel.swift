@@ -8,6 +8,10 @@ final class HomeModel {
     private(set) var isLoading = false
     private(set) var errorMessage: String?
 
+    var hero: LibraryEntry? { home?.inProgress.first }
+
+    var otherInProgress: [LibraryEntry] { Array(home?.inProgress.dropFirst() ?? []) }
+
     nonisolated init() {}
 
     func load(api: any MediaTrackAPI) async {
