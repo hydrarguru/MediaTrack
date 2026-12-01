@@ -274,6 +274,23 @@ public partial class ItemDetailViewModel(ApiClient api, LibraryEntryResponse ent
     private void CloseEpisode() => EditingEpisode = null;
 
     [RelayCommand]
+    private void ClearStartedOn() => StartedOn = null;
+
+    [RelayCommand]
+    private void ClearFinishedOn() => FinishedOn = null;
+
+    [RelayCommand]
+    private void DismissSheet()
+    {
+        PendingDelete = null;
+        EditingEpisode = null;
+        if (IsLogSheetOpen)
+        {
+            CancelEdit();
+        }
+    }
+
+    [RelayCommand]
     private async Task SaveEpisodeAsync()
     {
         if (EditingEpisode is not { } episode)
@@ -389,18 +406,13 @@ public partial class EpisodeViewModel(EpisodeResponse episode) : ViewModelBase
 
 public partial class ScoreInputViewModel(Criterion criterion) : ViewModelBase
 {
-    public static IReadOnlyList<double?> Options { get; } =
-    [
-        null,
-        .. Enumerable
-            .Range(Criteria.MinScore, Criteria.MaxScore)
-            .Select(halfStars => (double?)(halfStars / 2.0)),
-    ];
-
     public Criterion Criterion { get; } = criterion;
 
     [ObservableProperty]
     public partial double? Stars { get; set; }
+
+    [RelayCommand]
+    private void Clear() => Stars = null;
 }
 
 public partial class LogEntryViewModel(LogEntryResponse log, MediaType type) : ViewModelBase

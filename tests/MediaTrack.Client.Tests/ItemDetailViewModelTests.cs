@@ -262,4 +262,19 @@ public sealed class ItemDetailViewModelTests : IDisposable
 
         Assert.True(_wentBack);
     }
+
+    [Fact]
+    public async Task ClearRemovesAScoreAndTheDates()
+    {
+        var vm = await LoadedAsync(LogJson());
+        vm.EditLogCommand.Execute(vm.Logs[0]);
+
+        vm.ScoreInputs[0].ClearCommand.Execute(null);
+        vm.ClearStartedOnCommand.Execute(null);
+        vm.ClearFinishedOnCommand.Execute(null);
+
+        Assert.Null(vm.ScoreInputs[0].Stars);
+        Assert.Null(vm.StartedOn);
+        Assert.Null(vm.FinishedOn);
+    }
 }

@@ -2,36 +2,78 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:MediaTrack.Client.ViewModels"
+  xmlns:conv="using:MediaTrack.Client.Converters"
   x:Class="MediaTrack.Client.Views.SearchView"
   x:DataType="vm:SearchViewModel"
 >
   <DockPanel>
-    <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,12">
-      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
-        <ComboBox
-          ItemsSource="{Binding SearchTypes}"
-          SelectedItem="{Binding SearchType}"
-          DisplayMemberBinding="{Binding Label}"
-        />
-        <TextBox Grid.Column="1" Text="{Binding Query}" PlaceholderText="Search by title">
+    <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,12">
+      <TextBlock Classes="largeTitle" Text="Search" />
+      <ListBox
+        Classes="segmented"
+        ItemsSource="{x:Static vm:SearchViewModel.SearchTypes}"
+        SelectedItem="{Binding SearchType}"
+        AutomationProperties.Name="Media type"
+      >
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:SearchTypeOption">
+            <TextBlock Classes="subheadline" Text="{Binding Label}" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBox
+          Classes="clearButton"
+          Text="{Binding Query}"
+          PlaceholderText="Search by title"
+          AutomationProperties.Name="Search by title"
+          CornerRadius="{DynamicResource RadiusCell}"
+          VerticalContentAlignment="Center"
+        >
+          <TextBox.InnerLeftContent>
+            <Path
+              Classes="icon"
+              Width="18"
+              Height="18"
+              Margin="10,0,0,0"
+              Stroke="{DynamicResource SecondaryLabelBrush}"
+              Data="{StaticResource IconSearch}"
+            />
+          </TextBox.InnerLeftContent>
           <TextBox.KeyBindings>
             <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}" />
           </TextBox.KeyBindings>
         </TextBox>
-        <Button Grid.Column="2" Content="Search" Command="{Binding SearchCommand}" />
-        <ComboBox
-          Grid.Column="3"
-          ItemsSource="{Binding Statuses}"
-          SelectedItem="{Binding AddAs}"
-          ToolTip.Tip="Status for added items"
+        <Button
+          Grid.Column="1"
+          Classes="filled"
+          Content="Search"
+          Command="{Binding SearchCommand}"
         />
       </Grid>
-      <TextBlock
-        Text="{Binding Error}"
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Classes="subheadline secondary" Text="Add as" VerticalAlignment="Center" />
+        <ComboBox
+          ItemsSource="{x:Static vm:SearchViewModel.Statuses}"
+          SelectedItem="{Binding AddAs}"
+          AutomationProperties.Name="Status for added items"
+        >
+          <ComboBox.ItemTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding Converter={x:Static conv:Labels.Humanize}}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+      <Border
+        Classes="banner error"
         IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
-        Foreground="{DynamicResource SystemFillColorCriticalBrush}"
-        TextWrapping="Wrap"
-      />
+      >
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Path Classes="icon" Data="{StaticResource IconAlert}" />
+          <TextBlock Text="{Binding Error}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Border>
     </StackPanel>
     <Image
       x:Name="PoweredByGoogle"
@@ -41,49 +83,82 @@
       IsVisible="{Binding ShowsGoogleAttribution}"
       HorizontalAlignment="Right"
       Margin="0,8,0,0"
+      AutomationProperties.Name="Powered by Google"
     />
     <ScrollViewer>
-      <ItemsControl ItemsSource="{Binding Results}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:SearchResultViewModel">
-            <Grid ColumnDefinitions="80,*,Auto" ColumnSpacing="12" Margin="0,0,0,12">
-              <Image Source="{Binding Cover}" Width="80" Height="120" Stretch="UniformToFill" />
-              <StackPanel Grid.Column="1" Spacing="4">
-                <TextBlock FontWeight="SemiBold">
-                  <Run Text="{Binding Item.Title}" />
-                  <Run Text="{Binding Item.Year, StringFormat=' ({0})'}" />
-                </TextBlock>
-                <TextBlock
-                  Text="{Binding Byline}"
-                  IsVisible="{Binding Byline, Converter={x:Static ObjectConverters.IsNotNull}}"
-                  Opacity="0.8"
-                />
-                <TextBlock
-                  Text="{Binding Item.Overview}"
-                  TextWrapping="Wrap"
-                  MaxLines="3"
-                  Opacity="0.8"
-                />
-                <HyperlinkButton
-                  Content="View on Google Books"
-                  NavigateUri="{Binding InfoUrl}"
-                  IsVisible="{Binding InfoUrl, Converter={x:Static ObjectConverters.IsNotNull}}"
-                  Padding="0"
-                />
+      <Border Classes="group" IsVisible="{Binding !!Results.Count}">
+        <ItemsControl ItemsSource="{Binding Results}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SearchResultViewModel">
+              <StackPanel>
+                <Grid ColumnDefinitions="60,*,Auto" ColumnSpacing="12" Margin="16,12">
+                  <Border
+                    Width="60"
+                    Height="90"
+                    VerticalAlignment="Top"
+                    CornerRadius="{DynamicResource RadiusCover}"
+                    ClipToBounds="True"
+                    Background="{DynamicResource FillBrush}"
+                  >
+                    <Image Source="{Binding Cover}" Stretch="UniformToFill" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="2">
+                    <TextBlock Classes="headline">
+                      <Run Text="{Binding Item.Title}" />
+                      <Run Text="{Binding Item.Year, StringFormat=' ({0})'}" />
+                    </TextBlock>
+                    <TextBlock
+                      Classes="subheadline secondary"
+                      Text="{Binding Byline}"
+                      IsVisible="{Binding Byline, Converter={x:Static ObjectConverters.IsNotNull}}"
+                    />
+                    <TextBlock
+                      Classes="footnote secondary"
+                      Text="{Binding Item.Overview}"
+                      MaxLines="3"
+                      TextTrimming="CharacterEllipsis"
+                    />
+                    <HyperlinkButton
+                      Content="View on Google Books"
+                      NavigateUri="{Binding InfoUrl}"
+                      IsVisible="{Binding InfoUrl, Converter={x:Static ObjectConverters.IsNotNull}}"
+                      Padding="0"
+                    />
+                  </StackPanel>
+                  <Button
+                    Grid.Column="2"
+                    Classes="tinted"
+                    VerticalAlignment="Top"
+                    Content="Add"
+                    AutomationProperties.Name="{Binding Item.Title, StringFormat='Add {0}'}"
+                    IsVisible="{Binding !IsAdded}"
+                    Command="{Binding $parent[UserControl].((vm:SearchViewModel)DataContext).AddCommand}"
+                    CommandParameter="{Binding}"
+                  />
+                  <StackPanel
+                    Grid.Column="2"
+                    Orientation="Horizontal"
+                    Spacing="4"
+                    VerticalAlignment="Top"
+                    Margin="0,12,0,0"
+                    IsVisible="{Binding IsAdded}"
+                  >
+                    <Path
+                      Classes="icon"
+                      Width="16"
+                      Height="16"
+                      Stroke="{DynamicResource SecondaryLabelBrush}"
+                      Data="{StaticResource IconCheck}"
+                    />
+                    <TextBlock Classes="subheadline secondary" Text="Added" />
+                  </StackPanel>
+                </Grid>
+                <Separator Classes="inset" />
               </StackPanel>
-              <Button
-                Grid.Column="2"
-                VerticalAlignment="Top"
-                Content="Add"
-                IsVisible="{Binding !IsAdded}"
-                Command="{Binding $parent[UserControl].((vm:SearchViewModel)DataContext).AddCommand}"
-                CommandParameter="{Binding}"
-              />
-              <TextBlock Grid.Column="2" Text="Added" IsVisible="{Binding IsAdded}" />
-            </Grid>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
     </ScrollViewer>
   </DockPanel>
 </UserControl>
