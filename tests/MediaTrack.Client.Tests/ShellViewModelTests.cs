@@ -5,36 +5,135 @@ namespace MediaTrack.Client.Tests;
 
 public sealed class ShellViewModelTests
 {
-    [Fact]
-    public async Task SelectingMoviesShowsTheMovieLibrary()
+    private static async Task<ShellViewModel> ShellAsync(StubApi? stub = null) =>
+        new(await (stub ?? new StubApi()).LoggedInClientAsync());
+
+    private static StubApi WithHeat() =>
+        new StubApi().On("GET", "/api/library?type=Movie", $"[{StubApi.Movie("949", "Heat")}]");
+
+    private static async Task<ItemDetailViewModel> OpenHeatInLibraryAsync(ShellViewModel vm)
     {
-        var vm = new ShellViewModel(await new StubApi().LoggedInClientAsync());
-
-        vm.SelectedSection = vm.Sections.Single(s => s.Name == "Movies");
-
-        var page = Assert.IsType<LibraryViewModel>(vm.CurrentPage);
-        Assert.Equal(MediaType.Movie, page.Type);
+        vm.Select(Destination.Library);
+        var library = Assert.IsType<LibraryViewModel>(vm.CurrentPage);
+        await library.LoadCommand.ExecuteAsync(null);
+        library.OpenCommand.Execute(library.Visible[0]);
+        return Assert.IsType<ItemDetailViewModel>(vm.CurrentPage);
     }
 
     [Fact]
-    public async Task OpeningALibraryItemShowsItsDetailAndBackReturns()
+    public async Task SidebarListsEveryDestination()
     {
-        var stub = new StubApi().On(
-            "GET",
-            "/api/library?type=Movie",
-            $"[{StubApi.Movie("949", "Heat")}]"
-        );
-        var vm = new ShellViewModel(await stub.LoggedInClientAsync());
-        vm.SelectedSection = vm.Sections.Single(s => s.Name == "Movies");
-        var library = Assert.IsType<LibraryViewModel>(vm.CurrentPage);
-        await library.LoadCommand.ExecuteAsync(null);
+        var vm = await ShellAsync();
 
-        library.OpenCommand.Execute(library.Visible[0]);
-        var detail = Assert.IsType<ItemDetailViewModel>(vm.CurrentPage);
+        Assert.Equal(
+            ["Home", "Movies", "TV", "Books", "Games", "Search"],
+            ShellViewModel.SidebarItems.Select(s => s.Name)
+        );
+    }
+
+    [Fact]
+    public async Task SelectingTheTvSidebarItemShowsLibraryWithTvType()
+    {
+        var vm = await ShellAsync();
+
+        vm.SelectedSidebarItem = ShellViewModel.SidebarItems.Single(s => s.Name == "TV");
+
+        Assert.Equal(Destination.Library, vm.SelectedDestination);
+        Assert.Equal(MediaType.TvShow, vm.LibraryType);
+        Assert.Equal(MediaType.TvShow, Assert.IsType<LibraryViewModel>(vm.CurrentPage).Type);
+    }
+
+    [Fact]
+    public async Task OpeningALibraryItemPushesDetailAndBackReturns()
+    {
+        var vm = await ShellAsync(WithHeat());
+        vm.Select(Destination.Library);
+        var library = vm.CurrentPage;
+
+        var detail = await OpenHeatInLibraryAsync(vm);
         Assert.Equal("Heat", detail.Entry.Item.Title);
+        Assert.True(vm.CanGoBack);
 
         detail.BackCommand.Execute(null);
         Assert.Same(library, vm.CurrentPage);
+        Assert.False(vm.CanGoBack);
+    }
+
+    [Fact]
+    public async Task ShellBackCommandPopsTheCurrentStack()
+    {
+        var vm = await ShellAsync(WithHeat());
+        await OpenHeatInLibraryAsync(vm);
+
+        vm.BackCommand.Execute(null);
+
+        Assert.IsType<LibraryViewModel>(vm.CurrentPage);
+    }
+
+    [Fact]
+    public async Task SwitchingTabsKeepsEachStack()
+    {
+        var vm = await ShellAsync(WithHeat());
+        var detail = await OpenHeatInLibraryAsync(vm);
+
+        vm.Select(Destination.Search);
+        Assert.IsType<SearchViewModel>(vm.CurrentPage);
+        vm.Select(Destination.Library);
+
+        Assert.Same(detail, vm.CurrentPage);
+    }
+
+    [Fact]
+    public async Task ReselectingTheCurrentTabPopsToRoot()
+    {
+        var vm = await ShellAsync(WithHeat());
+        await OpenHeatInLibraryAsync(vm);
+
+        vm.Select(Destination.Library);
+
+        Assert.IsType<LibraryViewModel>(vm.CurrentPage);
+    }
+
+    [Fact]
+    public async Task CrossingBreakpointKeepsStacksAndLibraryType()
+    {
+        var vm = await ShellAsync(WithHeat());
+        var detail = await OpenHeatInLibraryAsync(vm);
+        vm.LibraryType = MediaType.Book;
+        vm.Select(Destination.Search);
+        vm.Select(Destination.Library);
+        var page = vm.CurrentPage;
+
+        vm.IsCompact = true;
+        vm.IsCompact = false;
+
+        Assert.Same(page, vm.CurrentPage);
+        Assert.Equal(MediaType.Book, vm.LibraryType);
+        Assert.Equal("Books", vm.SelectedSidebarItem?.Name);
+    }
+
+    [Fact]
+    public async Task ChangingLibraryTypeKeepsOneLibraryPage()
+    {
+        var vm = await ShellAsync();
+        vm.Select(Destination.Library);
+        var library = vm.CurrentPage;
+
+        vm.LibraryType = MediaType.Game;
+
+        Assert.Same(library, vm.CurrentPage);
+        Assert.Equal(MediaType.Game, Assert.IsType<LibraryViewModel>(vm.CurrentPage).Type);
+    }
+
+    [Fact]
+    public async Task PickingAnotherLibraryTypeInTheSidebarLeavesTheOpenItem()
+    {
+        var vm = await ShellAsync(WithHeat());
+        await OpenHeatInLibraryAsync(vm);
+
+        vm.SelectedSidebarItem = ShellViewModel.SidebarItems.Single(s => s.Name == "Games");
+
+        Assert.Equal(MediaType.Game, Assert.IsType<LibraryViewModel>(vm.CurrentPage).Type);
     }
 
     [Fact]
@@ -45,7 +144,7 @@ public sealed class ShellViewModelTests
             "/api/home",
             $$"""{"inProgress":[{{StubApi.Movie("949", "Heat", "InProgress")}}],"recentLogs":[]}"""
         );
-        var vm = new ShellViewModel(await stub.LoggedInClientAsync());
+        var vm = await ShellAsync(stub);
         var home = Assert.IsType<HomeViewModel>(vm.CurrentPage);
         await home.LoadCommand.ExecuteAsync(null);
 
@@ -55,46 +154,5 @@ public sealed class ShellViewModelTests
 
         detail.BackCommand.Execute(null);
         Assert.Same(home, vm.CurrentPage);
-    }
-
-    [Fact]
-    public async Task SelectingTvShowsTheShowLibrary()
-    {
-        var vm = new ShellViewModel(await new StubApi().LoggedInClientAsync());
-
-        vm.SelectedSection = vm.Sections.Single(s => s.Name == "TV");
-
-        Assert.Equal(MediaType.TvShow, Assert.IsType<LibraryViewModel>(vm.CurrentPage).Type);
-    }
-
-    [Fact]
-    public async Task SelectingBooksShowsTheBookLibrary()
-    {
-        var vm = new ShellViewModel(await new StubApi().LoggedInClientAsync());
-
-        vm.SelectedSection = vm.Sections.Single(s => s.Name == "Books");
-
-        Assert.Equal(MediaType.Book, Assert.IsType<LibraryViewModel>(vm.CurrentPage).Type);
-    }
-
-    [Fact]
-    public async Task SelectingGamesShowsTheGameLibrary()
-    {
-        var vm = new ShellViewModel(await new StubApi().LoggedInClientAsync());
-
-        vm.SelectedSection = vm.Sections.Single(s => s.Name == "Games");
-
-        Assert.Equal(MediaType.Game, Assert.IsType<LibraryViewModel>(vm.CurrentPage).Type);
-    }
-
-    [Fact]
-    public async Task SidebarListsEverySection()
-    {
-        var vm = new ShellViewModel(await new StubApi().LoggedInClientAsync());
-
-        Assert.Equal(
-            ["Home", "Movies", "TV", "Books", "Games", "Search"],
-            vm.Sections.Select(s => s.Name)
-        );
     }
 }

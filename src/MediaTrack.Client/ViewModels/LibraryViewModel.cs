@@ -21,7 +21,8 @@ public partial class LibraryViewModel(
 {
     private IReadOnlyList<LibraryItemViewModel> _all = [];
 
-    public MediaType Type { get; } = type;
+    [ObservableProperty]
+    public partial MediaType Type { get; set; } = type;
 
     public static IReadOnlyList<LibraryStatus?> StatusFilters { get; } =
     [null, .. Enum.GetValues<LibraryStatus>().Cast<LibraryStatus?>()];
@@ -64,6 +65,8 @@ public partial class LibraryViewModel(
 
     [RelayCommand]
     private void Open(LibraryItemViewModel item) => open?.Invoke(item.Entry);
+
+    partial void OnTypeChanged(MediaType value) => LoadCommand.Execute(null);
 
     partial void OnStatusFilterChanged(LibraryStatus? value) => Refresh();
 

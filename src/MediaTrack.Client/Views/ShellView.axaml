@@ -24,12 +24,12 @@
         Margin="12,0,12,6"
       />
       <ListBox
-        ItemsSource="{Binding Sections}"
-        SelectedItem="{Binding SelectedSection}"
+        ItemsSource="{Binding SidebarItems}"
+        SelectedItem="{Binding SelectedSidebarItem}"
         Margin="0,12"
       >
         <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="vm:Section">
+          <DataTemplate x:DataType="vm:SidebarItem">
             <TextBlock Text="{Binding Name}" />
           </DataTemplate>
         </ListBox.ItemTemplate>
