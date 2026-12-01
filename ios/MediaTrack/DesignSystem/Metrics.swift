@@ -10,10 +10,14 @@ enum Metrics {
     static let space32: CGFloat = 32
 
     static let screenMargin: CGFloat = 16
-    static let radiusCell: CGFloat = 10
-    static let radiusCover: CGFloat = 6
-    static let radiusSheet: CGFloat = 12
+    static let radiusCell: CGFloat = 12
+    static let radiusCover: CGFloat = 8
+    static let radiusSheet: CGFloat = 16
     static let minHitTarget: CGFloat = 44
+
+    static let tabBarHeight: CGFloat = 54
+    static let tabBarOffset: CGFloat = 16
+    static let heroBackdropHeight: CGFloat = 160
 
     static let coverWidth: CGFloat = 120
     static let gridMinimumWidth: CGFloat = 140
