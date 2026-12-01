@@ -92,15 +92,10 @@
             <DataTemplate x:DataType="vm:SearchResultViewModel">
               <StackPanel>
                 <Grid ColumnDefinitions="60,*,Auto" ColumnSpacing="12" Margin="16,12">
-                  <Border
-                    Width="60"
-                    Height="90"
-                    VerticalAlignment="Top"
-                    CornerRadius="{DynamicResource RadiusCover}"
-                    ClipToBounds="True"
-                    Background="{DynamicResource FillBrush}"
-                  >
-                    <Image Source="{Binding Cover}" Stretch="UniformToFill" />
+                  <Border Classes="cover" Width="60" Height="90" VerticalAlignment="Top">
+                    <Border>
+                      <Image Source="{Binding Cover}" Stretch="UniformToFill" />
+                    </Border>
                   </Border>
                   <StackPanel Grid.Column="1" Spacing="2">
                     <TextBlock Classes="headline">

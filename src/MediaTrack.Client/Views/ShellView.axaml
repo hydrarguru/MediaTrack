@@ -38,7 +38,7 @@
         <ListBox.Styles>
           <Style Selector="ListBoxItem">
             <Setter Property="MinHeight" Value="{DynamicResource MinHitTarget}" />
-            <Setter Property="CornerRadius" Value="{DynamicResource RadiusCell}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
           </Style>
           <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">

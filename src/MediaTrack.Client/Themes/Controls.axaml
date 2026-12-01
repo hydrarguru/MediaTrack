@@ -194,7 +194,7 @@
   <!-- Segmented control: a ListBox, so arrow keys move the selection. -->
   <Style Selector="ListBox.segmented">
     <Setter Property="Background" Value="{DynamicResource FillBrush}" />
-    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
     <Setter Property="Padding" Value="2" />
     <Setter Property="ItemsPanel">
       <ItemsPanelTemplate>
@@ -206,7 +206,7 @@
     <Setter Property="MinHeight" Value="{DynamicResource MinHitTarget}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
     <Setter Property="Padding" Value="8,0" />
   </Style>
   <Style Selector="ListBox.segmented ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">

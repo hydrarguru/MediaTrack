@@ -48,6 +48,28 @@ public sealed class ShellViewSmokeTests
     }
 
     [AvaloniaFact]
+    public async Task SidebarSelectionIsAccentPill()
+    {
+        var (window, _) = await ShowAsync(1024);
+        var app = Application.Current!;
+        Assert.True(app.TryGetResource("FillBrush", null, out var fill));
+        Assert.True(app.TryGetResource("AccentTextBrush", null, out var accent));
+
+        var selected = Named<Control>(window, "Sidebar")
+            .GetVisualDescendants()
+            .OfType<ListBoxItem>()
+            .Single(i => i.IsSelected);
+        var presenter = selected
+            .GetVisualDescendants()
+            .OfType<ContentPresenter>()
+            .First(p => p.Name == "PART_ContentPresenter");
+
+        Assert.Same(fill, presenter.Background);
+        Assert.Same(accent, presenter.Foreground);
+        Assert.Equal(new CornerRadius(999), presenter.CornerRadius);
+    }
+
+    [AvaloniaFact]
     public async Task NarrowWindowShowsTabBar()
     {
         var (window, vm) = await ShowAsync(390);
