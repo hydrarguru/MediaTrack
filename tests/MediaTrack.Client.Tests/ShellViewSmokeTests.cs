@@ -130,6 +130,40 @@ public sealed class ShellViewSmokeTests
     }
 
     [AvaloniaFact]
+    public async Task LastRowScrollsAbovePill()
+    {
+        var logs = string.Join(
+            ",",
+            Enumerable
+                .Range(1, 8)
+                .Select(i =>
+                    $$$"""{"entry":{{{StubApi.Movie($"{i}", $"Film {i}", "Completed")}}},"log":{"id":"{{{Guid.CreateVersion7()}}}","libraryEntryId":"{{{Guid.CreateVersion7()}}}","startedOn":null,"finishedOn":"2026-11-20","scores":{},"overallStars":null,"review":null,"containsSpoilers":false,"updatedAt":"2026-11-30T10:00:00+00:00"}}"""
+                )
+        );
+        var stub = new StubApi().On(
+            "GET",
+            "/api/home",
+            $$"""{"inProgress":[],"recentLogs":[{{logs}}]}"""
+        );
+        var (window, vm) = await ShowAsync(390, stub);
+        await ((HomeViewModel)vm.CurrentPage).LoadCommand.ExecuteAsync(null);
+        window.UpdateLayout();
+
+        var home = window.GetVisualDescendants().OfType<HomeView>().Single();
+        var scroller = home.GetVisualDescendants().OfType<ScrollViewer>().First();
+        scroller.ScrollToEnd();
+        window.UpdateLayout();
+
+        var content = Assert.IsAssignableFrom<Control>(scroller.Content);
+        var rowBottom = content
+            .TranslatePoint(new Point(0, content.Bounds.Height), window)!
+            .Value.Y;
+        var tabBar = Named<Border>(window, "TabBar");
+        var pillTop = tabBar.TranslatePoint(new Point(0, 0), window)!.Value.Y;
+        Assert.True(rowBottom <= pillTop, $"Content ends at {rowBottom}, pill starts at {pillTop}");
+    }
+
+    [AvaloniaFact]
     public async Task BackButtonAppearsOnlyWhenThereIsSomewhereToGoBackTo()
     {
         var stub = new StubApi().On(

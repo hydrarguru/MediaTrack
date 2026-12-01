@@ -8,19 +8,18 @@
   x:DataType="vm:ShellViewModel"
 >
   <UserControl.Styles>
-    <Style Selector="ContentControl#Page">
-      <Setter Property="Margin" Value="{DynamicResource ScreenMarginWide}" />
-    </Style>
-    <Style Selector="Grid.compact ContentControl#Page">
-      <Setter Property="Margin" Value="{DynamicResource ScreenMarginCompact}" />
+    <Style Selector="Border.backPill">
+      <Setter Property="Background">
+        <SolidColorBrush Color="{DynamicResource BackgroundColor}" Opacity="0.85" />
+      </Setter>
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
+      <Setter Property="Margin" Value="8,8,0,0" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
   </UserControl.Styles>
 
-  <Grid
-    ColumnDefinitions="Auto,*"
-    Classes.compact="{Binding IsCompact}"
-    Background="{DynamicResource GroupedBackgroundBrush}"
-  >
+  <Grid ColumnDefinitions="Auto,*" Background="{DynamicResource GroupedBackgroundBrush}">
     <DockPanel
       x:Name="Sidebar"
       Width="240"
@@ -55,28 +54,39 @@
       </ListBox>
     </DockPanel>
 
-    <DockPanel Grid.Column="1">
-      <Panel x:Name="NavigationBar" DockPanel.Dock="Top">
-        <Button
-          x:Name="BackButton"
-          Classes="plain"
-          IsVisible="{Binding CanGoBack}"
-          Command="{Binding BackCommand}"
-          HotKey="Alt+Left"
-          AutomationProperties.Name="Back"
-          Margin="4,4,0,0"
-          Padding="8,10,16,10"
-        >
-          <StackPanel Orientation="Horizontal" Spacing="4">
-            <controls:Icon Data="{StaticResource IconChevronLeft}" />
-            <TextBlock Text="Back" VerticalAlignment="Center" />
-          </StackPanel>
-        </Button>
+    <Panel Grid.Column="1">
+      <ContentControl x:Name="Page" Content="{Binding CurrentPage}" Margin="{Binding PageMargin}" />
+      <Panel
+        x:Name="NavigationBar"
+        Margin="{Binding NavigationBarMargin}"
+        IsVisible="{Binding CanGoBack}"
+      >
+        <Border Classes="backPill">
+          <Button
+            x:Name="BackButton"
+            Classes="plain"
+            IsVisible="{Binding CanGoBack}"
+            Command="{Binding BackCommand}"
+            HotKey="Alt+Left"
+            AutomationProperties.Name="Back"
+            Padding="8,10,16,10"
+          >
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <controls:Icon Data="{StaticResource IconChevronLeft}" />
+              <TextBlock Text="Back" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Border>
       </Panel>
-      <ContentControl x:Name="Page" Content="{Binding CurrentPage}" />
-    </DockPanel>
+    </Panel>
 
-    <Border x:Name="TabBar" Classes="tabBar" Grid.Column="1" IsVisible="{Binding IsCompact}">
+    <Border
+      x:Name="TabBar"
+      Classes="tabBar"
+      Grid.Column="1"
+      Margin="{Binding TabBarMargin}"
+      IsVisible="{Binding IsCompact}"
+    >
       <StackPanel Orientation="Horizontal" Spacing="2">
         <RadioButton
           Classes="tab"

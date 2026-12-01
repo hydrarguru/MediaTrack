@@ -1,3 +1,4 @@
+using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MediaTrack.Client.Services;
@@ -32,6 +33,7 @@ public partial class ShellViewModel : ViewModelBase
         };
         foreach (var navigator in _navigators.Values)
         {
+            Watch(navigator.Current);
             navigator.PropertyChanged += (sender, _) =>
             {
                 if (sender == Navigator)
@@ -90,8 +92,38 @@ public partial class ShellViewModel : ViewModelBase
 
     public bool CanGoBack => Navigator.CanGoBack;
 
+    // Mirror ScreenMarginCompact, ScreenMarginWide, TabBarClearance and TabBarMargin in Tokens.axaml.
+    private const double CompactMargin = 16;
+    private const double WideMargin = 20;
+    private const double TabBarClearance = 86;
+    private const double TabBarOffset = 16;
+
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PageMargin))]
     public partial bool IsCompact { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(
+        nameof(PageMargin),
+        nameof(TabBarMargin),
+        nameof(NavigationBarMargin)
+    )]
+    public partial Thickness SafeArea { get; set; }
+
+    public Thickness PageMargin
+    {
+        get
+        {
+            var side = IsCompact ? CompactMargin : WideMargin;
+            var top = CurrentPage.ExtendsUnderStatusBar ? 0 : side + SafeArea.Top;
+            var bottom = IsCompact ? TabBarClearance + SafeArea.Bottom : WideMargin;
+            return new Thickness(side + SafeArea.Left, top, side + SafeArea.Right, bottom);
+        }
+    }
+
+    public Thickness TabBarMargin => new(0, 0, 0, TabBarOffset + SafeArea.Bottom);
+
+    public Thickness NavigationBarMargin => new(SafeArea.Left, SafeArea.Top, 0, 0);
 
     private Navigator Navigator => _navigators[SelectedDestination];
 
@@ -130,9 +162,22 @@ public partial class ShellViewModel : ViewModelBase
 
     partial void OnLibraryTypeChanged(MediaType value) => _library.Type = value;
 
+    private void Watch(ViewModelBase page) =>
+        page.PropertyChanged += (_, e) =>
+        {
+            if (
+                e.PropertyName == nameof(ViewModelBase.ExtendsUnderStatusBar)
+                && page == CurrentPage
+            )
+            {
+                OnPropertyChanged(nameof(PageMargin));
+            }
+        };
+
     private void PageChanged()
     {
         OnPropertyChanged(nameof(CurrentPage));
+        OnPropertyChanged(nameof(PageMargin));
         OnPropertyChanged(nameof(CanGoBack));
         BackCommand.NotifyCanExecuteChanged();
     }
@@ -157,6 +202,7 @@ public partial class ShellViewModel : ViewModelBase
                 BackCommand.NotifyCanExecuteChanged();
             }
         };
+        Watch(detail);
         navigator.Push(detail);
         detail.LoadCommand.Execute(null);
     }

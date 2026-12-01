@@ -11,6 +11,8 @@ namespace MediaTrack.Client.ViewModels;
 public partial class ItemDetailViewModel(ApiClient api, LibraryEntryResponse entry, Action back)
     : ViewModelBase
 {
+    public override bool ExtendsUnderStatusBar => true;
+
     public static IReadOnlyList<LibraryStatus> Statuses { get; } = Enum.GetValues<LibraryStatus>();
 
     public LibraryEntryResponse Entry { get; } = entry;

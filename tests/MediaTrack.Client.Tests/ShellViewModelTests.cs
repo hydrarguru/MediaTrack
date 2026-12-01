@@ -1,3 +1,4 @@
+using Avalonia;
 using MediaTrack.Client.ViewModels;
 using MediaTrack.Contracts;
 
@@ -18,6 +19,52 @@ public sealed class ShellViewModelTests
         await library.LoadCommand.ExecuteAsync(null);
         library.OpenCommand.Execute(library.Visible[0]);
         return Assert.IsType<ItemDetailViewModel>(vm.CurrentPage);
+    }
+
+    [Fact]
+    public async Task PageMarginAddsTopInsetForOrdinaryPages()
+    {
+        var vm = await ShellAsync();
+        vm.IsCompact = true;
+        vm.Select(Destination.Search);
+
+        vm.SafeArea = new Thickness(0, 47, 0, 34);
+
+        Assert.Equal(16 + 47, vm.PageMargin.Top);
+        Assert.Equal(86 + 34, vm.PageMargin.Bottom);
+        Assert.Equal(16, vm.PageMargin.Left);
+    }
+
+    [Fact]
+    public async Task PageMarginSkipsTopInsetUnderAHero()
+    {
+        var vm = await ShellAsync(WithHeat());
+        vm.IsCompact = true;
+        vm.SafeArea = new Thickness(0, 47, 0, 34);
+
+        await OpenHeatInLibraryAsync(vm);
+
+        Assert.Equal(0, vm.PageMargin.Top);
+    }
+
+    [Fact]
+    public async Task WidePageMarginHasNoTabBarClearance()
+    {
+        var vm = await ShellAsync();
+        vm.IsCompact = false;
+
+        Assert.Equal(20, vm.PageMargin.Bottom);
+        Assert.Equal(20, vm.PageMargin.Top);
+    }
+
+    [Fact]
+    public async Task TabBarSitsAboveTheBottomInset()
+    {
+        var vm = await ShellAsync();
+
+        vm.SafeArea = new Thickness(0, 47, 0, 34);
+
+        Assert.Equal(16 + 34, vm.TabBarMargin.Bottom);
     }
 
     [Fact]
