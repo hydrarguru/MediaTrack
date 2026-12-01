@@ -18,3 +18,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - Official TMDB logo in the sidebar and the "powered by Google" image next to book search results.
 - Home page (the app's start page): in-progress items across all types and the 10 most recently saved log entries, with spoiler reviews hidden.
 - Daily background refresh of TMDB metadata older than 150 days, to stay within TMDB's 6-month caching limit.
+- iOS-style design system on every platform: color, type and spacing tokens (WCAG 2.2 AA contrast checked in tests), 44pt touch targets, visible focus ring, light and dark mode.
+- Responsive shell: sidebar on wide windows, bottom tab bar (Home, Library, Search) on phones, with a navigation stack per tab.
+- Item detail: log editor and episode notes open in sheets, half-step star ratings, delete asks for confirmation (also from a left swipe), Escape closes sheets.

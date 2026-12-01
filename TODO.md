@@ -2,9 +2,15 @@
 
 ## Roadmap
 
-1. Android and iOS polish (bottom tab navigation on phones)
+1. Check the iOS-style design on devices: iOS safe areas under the tab bar, swipe-to-delete direction, VoiceOver and TalkBack passes
 
 ## Later
+
+- Native SwiftUI iOS app (follows docs/superpowers/specs/2026-12-01-ios-design-system-design.md)
+- Web client (revisit Avalonia Browser accessibility vs. a separate web client)
+- Follow the system text size (iOS Dynamic Type)
+- Respect the OS reduced-motion setting once the app has transitions
+- Swipe actions on log rows that reveal Edit and Delete (today a left swipe asks to delete)
 
 - Show TV progress (next episode, x of y watched) on library cards
 
