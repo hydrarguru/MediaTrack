@@ -2,23 +2,59 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:MediaTrack.Client.ViewModels"
+  xmlns:controls="using:MediaTrack.Client.Controls"
   x:Class="MediaTrack.Client.Views.LoginView"
   x:DataType="vm:LoginViewModel"
+  Background="{DynamicResource GroupedBackgroundBrush}"
 >
-  <StackPanel MaxWidth="360" Margin="24" Spacing="12" VerticalAlignment="Center">
-    <TextBlock Text="MediaTrack" FontSize="28" FontWeight="SemiBold" />
-    <TextBox Name="ApiUrl" Text="{Binding ApiUrl}" PlaceholderText="API address" />
-    <TextBox Text="{Binding Email}" PlaceholderText="Email" />
-    <TextBox Text="{Binding Password}" PlaceholderText="Password" PasswordChar="•" />
-    <TextBlock
-      Text="{Binding Error}"
-      IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
-      Foreground="{DynamicResource SystemFillColorCriticalBrush}"
-      TextWrapping="Wrap"
-    />
-    <StackPanel Orientation="Horizontal" Spacing="8">
-      <Button Content="Log in" Command="{Binding LoginCommand}" IsDefault="True" Classes="accent" />
-      <Button Content="Create account" Command="{Binding CreateAccountCommand}" />
+  <ScrollViewer>
+    <StackPanel MaxWidth="420" Margin="20,48" Spacing="16" VerticalAlignment="Center">
+      <TextBlock Classes="largeTitle" Text="MediaTrack" />
+      <Border Classes="group" Padding="16,8">
+        <StackPanel Spacing="8">
+          <TextBox
+            Name="ApiUrl"
+            Text="{Binding ApiUrl}"
+            PlaceholderText="API address"
+            AutomationProperties.Name="API address"
+          />
+          <TextBox
+            Text="{Binding Email}"
+            PlaceholderText="Email"
+            AutomationProperties.Name="Email"
+          />
+          <TextBox
+            Text="{Binding Password}"
+            PlaceholderText="Password"
+            PasswordChar="•"
+            AutomationProperties.Name="Password"
+          />
+        </StackPanel>
+      </Border>
+      <Border
+        Classes="banner error"
+        IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
+      >
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <controls:Icon Data="{StaticResource IconAlert}" />
+          <TextBlock Text="{Binding Error}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Border>
+      <Button
+        Classes="filled"
+        Content="Log in"
+        Command="{Binding LoginCommand}"
+        IsDefault="True"
+        HorizontalAlignment="Stretch"
+        HorizontalContentAlignment="Center"
+      />
+      <Button
+        Classes="plain"
+        Content="Create account"
+        Command="{Binding CreateAccountCommand}"
+        HorizontalAlignment="Stretch"
+        HorizontalContentAlignment="Center"
+      />
     </StackPanel>
-  </StackPanel>
+  </ScrollViewer>
 </UserControl>

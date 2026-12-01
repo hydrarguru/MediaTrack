@@ -22,7 +22,7 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
 - Reviews: Markdown + spoiler flag.
 - TV: per-episode watched mark with date + optional short note. Show-level log entries carry scores/reviews.
 
-**UI**: desktop sidebar (Home, Movies, TV, Books, Games, Search), each type with its own library grid with status filter and sort; collapses to bottom tabs on phones. Home = "in progress" across types + recent log entries.
+**UI**: one iOS-style look on every platform, defined in [the design system spec](superpowers/specs/2026-12-01-ios-design-system-design.md) and built as a MediaTrack theme (`Themes/Tokens.axaml`, `Themes/Controls.axaml`) on top of FluentTheme. Wide windows get a sidebar (Home, Movies, TV, Books, Games, Search); below 700pt it becomes a bottom tab bar (Home, Library with a media-type segmented control, Search). Each tab keeps its own navigation stack. Home = "in progress" across types + recent log entries. Item detail edits logs and episode notes in sheets.
 
 **Future-proofing built in now** (cheap now, expensive later):
 - Every user-owned row has `UserId`; real login via ASP.NET Core Identity.

@@ -2,176 +2,221 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:MediaTrack.Client.ViewModels"
+  xmlns:views="using:MediaTrack.Client.Views"
+  xmlns:controls="using:MediaTrack.Client.Controls"
+  xmlns:conv="using:MediaTrack.Client.Converters"
   xmlns:md="https://github.com/whistyun/Markdown.Avalonia.Tight"
   x:Class="MediaTrack.Client.Views.ItemDetailView"
   x:DataType="vm:ItemDetailViewModel"
 >
-  <DockPanel>
-    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="0,0,0,16">
-      <Button Content="← Back" Command="{Binding BackCommand}" />
-      <TextBlock VerticalAlignment="Center" FontSize="22" FontWeight="SemiBold">
-        <Run Text="{Binding Entry.Item.Title}" />
-        <Run Text="{Binding Entry.Item.Year, StringFormat=' ({0})'}" />
-      </TextBlock>
-      <TextBlock
-        VerticalAlignment="Center"
-        Opacity="0.7"
-        Text="{Binding Entry.Item.Creator, StringFormat='by {0}'}"
-        IsVisible="{Binding Entry.Item.Creator, Converter={x:Static ObjectConverters.IsNotNull}}"
-      />
-    </StackPanel>
-    <TextBlock
-      DockPanel.Dock="Top"
-      Text="{Binding Error}"
-      IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
-      Foreground="{DynamicResource SystemFillColorCriticalBrush}"
-      TextWrapping="Wrap"
-      Margin="0,0,0,12"
-    />
-    <Grid ColumnDefinitions="200,*" ColumnSpacing="24">
-      <StackPanel Spacing="8">
-        <Image Source="{Binding Cover}" Height="300" Stretch="UniformToFill" />
-        <TextBlock Text="Status" Opacity="0.7" />
-        <ComboBox
-          ItemsSource="{Binding Statuses}"
-          SelectedItem="{Binding Status}"
-          HorizontalAlignment="Stretch"
-        />
-      </StackPanel>
-      <ScrollViewer Grid.Column="1">
-        <StackPanel Spacing="16">
+  <UserControl.Styles>
+    <Style Selector="Border.sheet">
+      <Setter Property="Background" Value="{DynamicResource GroupedBackgroundBrush}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusSheet}" />
+      <Setter Property="Padding" Value="20" />
+      <Setter Property="MaxWidth" Value="560" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="16" />
+      <Setter Property="KeyboardNavigation.TabNavigation" Value="Cycle" />
+    </Style>
+    <Style Selector="Panel.compact Border.sheet">
+      <Setter Property="MaxWidth" Value="100000" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="Margin" Value="0,24,0,0" />
+    </Style>
+    <Style Selector="Panel.scrim">
+      <Setter Property="Background" Value="#66000000" />
+    </Style>
+  </UserControl.Styles>
+
+  <Panel
+    x:Name="Root"
+    Classes.compact="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).IsCompact, FallbackValue=False}"
+  >
+    <ScrollViewer x:Name="Page" IsHitTestVisible="{Binding !IsAnySheetOpen}">
+      <StackPanel Spacing="16">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
           <Border
-            Padding="16"
-            CornerRadius="8"
-            Background="{DynamicResource LayerFillColorDefaultBrush}"
-            IsVisible="{Binding IsTvShow}"
+            Width="110"
+            Height="165"
+            VerticalAlignment="Top"
+            CornerRadius="{DynamicResource RadiusCover}"
+            ClipToBounds="True"
+            Background="{DynamicResource FillBrush}"
           >
-            <StackPanel Spacing="10">
-              <TextBlock FontWeight="SemiBold" Text="Seasons" />
-              <ListBox ItemsSource="{Binding Seasons}" SelectedItem="{Binding SelectedSeason}">
-                <ListBox.ItemTemplate>
-                  <DataTemplate x:DataType="vm:SeasonViewModel">
-                    <TextBlock Text="{Binding Label}" />
-                  </DataTemplate>
-                </ListBox.ItemTemplate>
-              </ListBox>
-              <Button
-                Content="Mark season watched"
-                Command="{Binding MarkSeasonWatchedCommand}"
-                IsVisible="{Binding SelectedSeason, Converter={x:Static ObjectConverters.IsNotNull}}"
-              />
-              <ItemsControl ItemsSource="{Binding Episodes}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:EpisodeViewModel">
-                    <Grid ColumnDefinitions="Auto,*,200,Auto" ColumnSpacing="8" Margin="0,0,0,6">
-                      <CheckBox
-                        IsChecked="{Binding IsWatched}"
-                        Command="{Binding $parent[UserControl].((vm:ItemDetailViewModel)DataContext).ToggleEpisodeCommand}"
-                        CommandParameter="{Binding}"
-                      />
-                      <TextBlock
-                        Grid.Column="1"
-                        Text="{Binding Title}"
-                        VerticalAlignment="Center"
-                        TextTrimming="CharacterEllipsis"
-                      />
-                      <TextBox Grid.Column="2" Text="{Binding Note}" PlaceholderText="Note" />
-                      <Button
-                        Grid.Column="3"
-                        Content="Save note"
-                        Command="{Binding $parent[UserControl].((vm:ItemDetailViewModel)DataContext).SaveEpisodeNoteCommand}"
-                        CommandParameter="{Binding}"
-                      />
-                    </Grid>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
+            <Image Source="{Binding Cover}" Stretch="UniformToFill" />
           </Border>
-          <Border
-            Padding="16"
-            CornerRadius="8"
-            Background="{DynamicResource LayerFillColorDefaultBrush}"
+          <StackPanel Grid.Column="1" Spacing="6">
+            <TextBlock Classes="title2" Text="{Binding Entry.Item.Title}" />
+            <TextBlock Classes="subheadline secondary">
+              <Run Text="{Binding Entry.Item.Year}" />
+              <Run Text="{Binding Entry.Item.Creator, StringFormat=' · by {0}', TargetNullValue=''}" />
+            </TextBlock>
+            <ComboBox
+              ItemsSource="{x:Static vm:ItemDetailViewModel.Statuses}"
+              SelectedItem="{Binding Status}"
+              AutomationProperties.Name="Status"
+              MinWidth="150"
+            >
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Converter={x:Static conv:Labels.Humanize}}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+        </Grid>
+
+        <Border
+          Classes="banner error"
+          IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
+        >
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <controls:Icon Data="{StaticResource IconAlert}" />
+            <TextBlock Text="{Binding Error}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+
+        <StackPanel Spacing="8" IsVisible="{Binding IsTvShow}">
+          <TextBlock Classes="title3" Text="Seasons" />
+          <ComboBox
+            ItemsSource="{Binding Seasons}"
+            SelectedItem="{Binding SelectedSeason}"
+            AutomationProperties.Name="Season"
+            HorizontalAlignment="Stretch"
+            PlaceholderText="Choose a season"
           >
-            <StackPanel Spacing="10">
-              <TextBlock FontWeight="SemiBold" Text="Log entry" />
-              <StackPanel Orientation="Horizontal" Spacing="12">
-                <CalendarDatePicker SelectedDate="{Binding StartedOn}" PlaceholderText="Started" />
-                <CalendarDatePicker
-                  SelectedDate="{Binding FinishedOn}"
-                  PlaceholderText="Finished"
-                />
-              </StackPanel>
-              <ItemsControl ItemsSource="{Binding ScoreInputs}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:ScoreInputViewModel">
-                    <Grid ColumnDefinitions="140,*" Margin="0,0,0,6">
-                      <TextBlock Text="{Binding Criterion.Label}" VerticalAlignment="Center" />
-                      <ComboBox
-                        Grid.Column="1"
-                        ItemsSource="{Binding Options}"
-                        SelectedItem="{Binding Stars}"
-                        MinWidth="110"
-                      >
-                        <ComboBox.ItemTemplate>
-                          <DataTemplate>
-                            <TextBlock Text="{ReflectionBinding StringFormat='★ {0}', TargetNullValue='Not rated'}" />
-                          </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                      </ComboBox>
-                    </Grid>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-              <TextBox
-                Text="{Binding Review}"
-                PlaceholderText="Review (Markdown)"
-                AcceptsReturn="True"
-                TextWrapping="Wrap"
-                MinHeight="100"
-              />
-              <CheckBox Content="Contains spoilers" IsChecked="{Binding ContainsSpoilers}" />
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button Content="Save log" Command="{Binding SaveLogCommand}" Classes="accent" />
-                <Button
-                  Content="Cancel edit"
-                  Command="{Binding CancelEditCommand}"
-                  IsVisible="{Binding EditingLogId, Converter={x:Static ObjectConverters.IsNotNull}}"
-                />
-              </StackPanel>
-            </StackPanel>
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:SeasonViewModel">
+                <TextBlock Text="{Binding Label}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <Button
+            Classes="plain"
+            Content="Mark season watched"
+            Command="{Binding MarkSeasonWatchedCommand}"
+            IsVisible="{Binding SelectedSeason, Converter={x:Static ObjectConverters.IsNotNull}}"
+          />
+          <Border Classes="group" IsVisible="{Binding !!Episodes.Count}">
+            <ItemsControl ItemsSource="{Binding Episodes}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:EpisodeViewModel">
+                  <Grid ColumnDefinitions="Auto,*" Margin="12,0,0,0">
+                    <CheckBox
+                      VerticalAlignment="Center"
+                      IsChecked="{Binding IsWatched}"
+                      AutomationProperties.Name="{Binding Title, StringFormat='Watched {0}'}"
+                      Command="{Binding $parent[UserControl].((vm:ItemDetailViewModel)DataContext).ToggleEpisodeCommand}"
+                      CommandParameter="{Binding}"
+                    />
+                    <Button
+                      Grid.Column="1"
+                      Classes="cell"
+                      Foreground="{DynamicResource LabelBrush}"
+                      AutomationProperties.Name="{Binding Title, StringFormat='Edit note and date for {0}'}"
+                      Command="{Binding $parent[UserControl].((vm:ItemDetailViewModel)DataContext).OpenEpisodeCommand}"
+                      CommandParameter="{Binding}"
+                    >
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <StackPanel Spacing="2">
+                          <TextBlock
+                            Text="{Binding Title}"
+                            MaxLines="2"
+                            TextTrimming="CharacterEllipsis"
+                          />
+                          <TextBlock
+                            Classes="footnote secondary"
+                            Text="{Binding Note}"
+                            MaxLines="1"
+                            TextTrimming="CharacterEllipsis"
+                            IsVisible="{Binding !!Note.Length}"
+                          />
+                        </StackPanel>
+                        <controls:Icon
+                          Grid.Column="1"
+                          Width="14"
+                          Height="14"
+                          Foreground="{DynamicResource SecondaryLabelBrush}"
+                          Data="{StaticResource IconChevronRight}"
+                        />
+                      </Grid>
+                    </Button>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
           </Border>
+        </StackPanel>
+
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="title3" Text="Logs" VerticalAlignment="Center" />
+          <Button
+            Grid.Column="1"
+            Classes="tinted"
+            Command="{Binding AddLogCommand}"
+            AutomationProperties.Name="Add log"
+          >
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <controls:Icon Width="18" Height="18" Data="{StaticResource IconPlus}" />
+              <TextBlock Text="Add log" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Grid>
+        <StackPanel Classes="emptyState" IsVisible="{Binding !Logs.Count}">
+          <TextBlock Text="No logs yet. Add one when you start or finish." />
+        </StackPanel>
+        <Border Classes="group" IsVisible="{Binding !!Logs.Count}">
           <ItemsControl ItemsSource="{Binding Logs}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:LogEntryViewModel">
-                <Border
-                  Padding="16"
-                  Margin="0,0,0,12"
-                  CornerRadius="8"
-                  BorderThickness="1"
-                  BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                >
-                  <StackPanel Spacing="6">
-                    <Grid ColumnDefinitions="*,Auto">
-                      <StackPanel Orientation="Horizontal" Spacing="12">
-                        <TextBlock Text="{Binding Dates}" FontWeight="SemiBold" />
-                        <TextBlock Text="{Binding OverallText}" />
-                      </StackPanel>
-                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                        <Button
-                          Content="Edit"
-                          Command="{Binding $parent[UserControl].((vm:ItemDetailViewModel)DataContext).EditLogCommand}"
-                          CommandParameter="{Binding}"
-                        />
-                        <Button
-                          Content="Delete"
-                          Command="{Binding $parent[UserControl].((vm:ItemDetailViewModel)DataContext).DeleteLogCommand}"
-                          CommandParameter="{Binding}"
-                        />
-                      </StackPanel>
-                    </Grid>
-                    <TextBlock Text="{Binding ScoresText}" Opacity="0.7" TextWrapping="Wrap" />
+                <StackPanel x:Name="LogRow" Background="Transparent">
+                  <StackPanel.GestureRecognizers>
+                    <SwipeGestureRecognizer CanHorizontallySwipe="True" />
+                  </StackPanel.GestureRecognizers>
+                  <Grid ColumnDefinitions="*,Auto">
                     <Button
+                      Classes="cell"
+                      Foreground="{DynamicResource LabelBrush}"
+                      AutomationProperties.Name="{Binding Dates, StringFormat='Edit log from {0}'}"
+                      Command="{Binding $parent[UserControl].((vm:ItemDetailViewModel)DataContext).EditLogCommand}"
+                      CommandParameter="{Binding}"
+                    >
+                      <StackPanel Spacing="2">
+                        <TextBlock Classes="headline">
+                          <Run Text="{Binding Dates}" />
+                          <Run Text="{Binding OverallText, StringFormat='  {0}'}" />
+                        </TextBlock>
+                        <TextBlock Classes="footnote secondary" Text="{Binding ScoresText}" />
+                      </StackPanel>
+                    </Button>
+                    <Button
+                      Grid.Column="1"
+                      Classes="icon"
+                      VerticalAlignment="Top"
+                      AutomationProperties.Name="{Binding Dates, StringFormat='More actions for log from {0}'}"
+                    >
+                      <controls:Icon Data="{StaticResource IconMore}" StrokeThickness="3" />
+                      <Button.Flyout>
+                        <MenuFlyout>
+                          <MenuItem
+                            Header="Edit"
+                            Command="{Binding $parent[UserControl].((vm:ItemDetailViewModel)DataContext).EditLogCommand}"
+                            CommandParameter="{Binding}"
+                          />
+                          <MenuItem
+                            Header="Delete"
+                            Command="{Binding $parent[UserControl].((vm:ItemDetailViewModel)DataContext).RequestDeleteCommand}"
+                            CommandParameter="{Binding}"
+                          />
+                        </MenuFlyout>
+                      </Button.Flyout>
+                    </Button>
+                  </Grid>
+                  <StackPanel Margin="16,0,16,12" Spacing="6" IsVisible="{Binding HasReview}">
+                    <Button
+                      Classes="plain"
+                      Padding="0"
                       Content="Show review (contains spoilers)"
                       IsVisible="{Binding IsSpoilerHidden}"
                       Command="{Binding RevealSpoilerCommand}"
@@ -181,12 +226,208 @@
                       IsVisible="{Binding IsReviewVisible}"
                     />
                   </StackPanel>
-                </Border>
+                  <Separator Classes="inset" Margin="16,0,0,0" />
+                </StackPanel>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Log editor sheet -->
+    <Panel Classes="scrim" IsVisible="{Binding IsLogSheetOpen}">
+      <Border Classes="sheet" x:Name="LogSheet">
+        <ScrollViewer>
+          <StackPanel Spacing="14">
+            <TextBlock Classes="title3" Text="Log entry" />
+            <Border
+              Classes="banner error"
+              IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
+            >
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <controls:Icon Data="{StaticResource IconAlert}" />
+                <TextBlock Text="{Binding Error}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="group" Padding="16,4">
+              <StackPanel>
+                <Grid ColumnDefinitions="90,*,Auto" ColumnSpacing="8">
+                  <TextBlock Text="Started" VerticalAlignment="Center" />
+                  <CalendarDatePicker
+                    Grid.Column="1"
+                    SelectedDate="{Binding StartedOn}"
+                    AutomationProperties.Name="Started on"
+                    HorizontalAlignment="Stretch"
+                  />
+                  <Button
+                    Grid.Column="2"
+                    Classes="icon"
+                    Command="{Binding ClearStartedOnCommand}"
+                    AutomationProperties.Name="Clear started date"
+                  >
+                    <controls:Icon
+                      Width="16"
+                      Height="16"
+                      Foreground="{DynamicResource SecondaryLabelBrush}"
+                      Data="{StaticResource IconClose}"
+                    />
+                  </Button>
+                </Grid>
+                <Grid ColumnDefinitions="90,*,Auto" ColumnSpacing="8">
+                  <TextBlock Text="Finished" VerticalAlignment="Center" />
+                  <CalendarDatePicker
+                    Grid.Column="1"
+                    SelectedDate="{Binding FinishedOn}"
+                    AutomationProperties.Name="Finished on"
+                    HorizontalAlignment="Stretch"
+                  />
+                  <Button
+                    Grid.Column="2"
+                    Classes="icon"
+                    Command="{Binding ClearFinishedOnCommand}"
+                    AutomationProperties.Name="Clear finished date"
+                  >
+                    <controls:Icon
+                      Width="16"
+                      Height="16"
+                      Foreground="{DynamicResource SecondaryLabelBrush}"
+                      Data="{StaticResource IconClose}"
+                    />
+                  </Button>
+                </Grid>
+              </StackPanel>
+            </Border>
+            <Border Classes="group" Padding="16,4">
+              <ItemsControl ItemsSource="{Binding ScoreInputs}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ScoreInputViewModel">
+                    <WrapPanel>
+                      <TextBlock
+                        Text="{Binding Criterion.Label}"
+                        VerticalAlignment="Center"
+                        MinWidth="130"
+                        TextWrapping="NoWrap"
+                      />
+                      <StackPanel Orientation="Horizontal" Spacing="4">
+                        <controls:StarRating
+                          Label="{Binding Criterion.Label}"
+                          Value="{Binding Stars}"
+                        />
+                        <Button
+                          Classes="icon"
+                          Command="{Binding ClearCommand}"
+                          AutomationProperties.Name="{Binding Criterion.Label, StringFormat='Clear {0} score'}"
+                        >
+                          <controls:Icon
+                            Width="16"
+                            Height="16"
+                            Foreground="{DynamicResource SecondaryLabelBrush}"
+                            Data="{StaticResource IconClose}"
+                          />
+                        </Button>
+                      </StackPanel>
+                    </WrapPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+            <TextBox
+              Text="{Binding Review}"
+              PlaceholderText="Review (Markdown)"
+              AutomationProperties.Name="Review"
+              AcceptsReturn="True"
+              MinHeight="120"
+            />
+            <ToggleSwitch
+              IsChecked="{Binding ContainsSpoilers}"
+              Content="Contains spoilers"
+              OnContent=""
+              OffContent=""
+            />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+              <Button Classes="plain" Content="Cancel" Command="{Binding CancelEditCommand}" />
+              <Button Classes="filled" Content="Save" Command="{Binding SaveLogCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Panel>
+
+    <!-- Episode sheet -->
+    <Panel
+      Classes="scrim"
+      IsVisible="{Binding EditingEpisode, Converter={x:Static ObjectConverters.IsNotNull}}"
+    >
+      <Border Classes="sheet" x:Name="EpisodeSheet">
+        <StackPanel Spacing="14">
+          <TextBlock Classes="title3" Text="{Binding EditingEpisode.Title, FallbackValue=''}" />
+          <Border
+            Classes="banner error"
+            IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
+          >
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <controls:Icon Data="{StaticResource IconAlert}" />
+              <TextBlock Text="{Binding Error}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+
+          <Grid ColumnDefinitions="90,*" ColumnSpacing="8">
+            <TextBlock Text="Watched" VerticalAlignment="Center" />
+            <CalendarDatePicker
+              Grid.Column="1"
+              SelectedDate="{Binding EpisodeWatchedOn}"
+              AutomationProperties.Name="Watched on"
+              HorizontalAlignment="Stretch"
+            />
+          </Grid>
+          <TextBox
+            Text="{Binding EpisodeNote}"
+            PlaceholderText="Note"
+            AutomationProperties.Name="Episode note"
+            AcceptsReturn="True"
+            MinHeight="80"
+          />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Classes="plain" Content="Cancel" Command="{Binding CloseEpisodeCommand}" />
+            <Button Classes="filled" Content="Save" Command="{Binding SaveEpisodeCommand}" />
+          </StackPanel>
         </StackPanel>
-      </ScrollViewer>
-    </Grid>
-  </DockPanel>
+      </Border>
+    </Panel>
+
+    <!-- Delete confirmation -->
+    <Panel
+      Classes="scrim"
+      IsVisible="{Binding PendingDelete, Converter={x:Static ObjectConverters.IsNotNull}}"
+    >
+      <Border Classes="sheet" x:Name="DeleteSheet" VerticalAlignment="Center">
+        <StackPanel Spacing="14">
+          <TextBlock Classes="headline" Text="Delete this log?" />
+          <TextBlock
+            Classes="subheadline secondary"
+            Text="Its scores and review are deleted too."
+          />
+          <Border
+            Classes="banner error"
+            IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
+          >
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <controls:Icon Data="{StaticResource IconAlert}" />
+              <TextBlock Text="{Binding Error}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Classes="plain" Content="Cancel" Command="{Binding CancelDeleteCommand}" />
+            <Button
+              Classes="destructive"
+              Content="Delete"
+              Command="{Binding ConfirmDeleteCommand}"
+            />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Panel>
+  </Panel>
 </UserControl>

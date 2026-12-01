@@ -70,16 +70,6 @@ public partial class ItemDetailViewModel(ApiClient api, LibraryEntryResponse ent
     }
 
     [RelayCommand]
-    private async Task SaveEpisodeNoteAsync(EpisodeViewModel episode)
-    {
-        if (await RunAsync(() => MarkAsync(episode)) && !episode.IsWatched)
-        {
-            episode.IsWatched = true;
-            AdjustWatchedCount(episode, 1);
-        }
-    }
-
-    [RelayCommand]
     private async Task MarkSeasonWatchedAsync()
     {
         foreach (var episode in Episodes.Where(e => !e.IsWatched).ToList())
@@ -185,12 +175,14 @@ public partial class ItemDetailViewModel(ApiClient api, LibraryEntryResponse ent
             );
             await api.SaveLogAsync(Entry.Id, EditingLogId ?? Guid.CreateVersion7(), request);
             ResetEditor();
+            IsLogSheetOpen = false;
             await ReloadLogsAsync();
         });
 
     [RelayCommand]
     private void EditLog(LogEntryViewModel log)
     {
+        IsLogSheetOpen = true;
         EditingLogId = log.Log.Id;
         StartedOn = ToDateTime(log.Log.StartedOn);
         FinishedOn = ToDateTime(log.Log.FinishedOn);
@@ -205,9 +197,12 @@ public partial class ItemDetailViewModel(ApiClient api, LibraryEntryResponse ent
     }
 
     [RelayCommand]
-    private void CancelEdit() => ResetEditor();
+    private void CancelEdit()
+    {
+        ResetEditor();
+        IsLogSheetOpen = false;
+    }
 
-    [RelayCommand]
     private async Task DeleteLogAsync(LogEntryViewModel log) =>
         await RunAsync(async () =>
         {
@@ -216,11 +211,115 @@ public partial class ItemDetailViewModel(ApiClient api, LibraryEntryResponse ent
             if (EditingLogId == log.Log.Id)
             {
                 ResetEditor();
+                IsLogSheetOpen = false;
             }
         });
 
     [RelayCommand]
     private void Back() => back();
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAnySheetOpen))]
+    public partial bool IsLogSheetOpen { get; private set; }
+
+    public bool IsAnySheetOpen =>
+        IsLogSheetOpen || PendingDelete is not null || EditingEpisode is not null;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAnySheetOpen))]
+    public partial LogEntryViewModel? PendingDelete { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAnySheetOpen))]
+    public partial EpisodeViewModel? EditingEpisode { get; private set; }
+
+    [ObservableProperty]
+    public partial string EpisodeNote { get; set; } = "";
+
+    [ObservableProperty]
+    public partial DateTime? EpisodeWatchedOn { get; set; }
+
+    [RelayCommand]
+    private void AddLog()
+    {
+        ResetEditor();
+        IsLogSheetOpen = true;
+    }
+
+    [RelayCommand]
+    private void RequestDelete(LogEntryViewModel log) => PendingDelete = log;
+
+    [RelayCommand]
+    private void CancelDelete() => PendingDelete = null;
+
+    [RelayCommand]
+    private async Task ConfirmDeleteAsync()
+    {
+        if (PendingDelete is { } log)
+        {
+            PendingDelete = null;
+            await DeleteLogAsync(log);
+        }
+    }
+
+    [RelayCommand]
+    private void OpenEpisode(EpisodeViewModel episode)
+    {
+        EpisodeNote = episode.Note;
+        EpisodeWatchedOn = ToDateTime(episode.WatchedOn) ?? DateTime.Today;
+        EditingEpisode = episode;
+    }
+
+    [RelayCommand]
+    private void CloseEpisode() => EditingEpisode = null;
+
+    [RelayCommand]
+    private void ClearStartedOn() => StartedOn = null;
+
+    [RelayCommand]
+    private void ClearFinishedOn() => FinishedOn = null;
+
+    [RelayCommand]
+    private void DismissSheet()
+    {
+        PendingDelete = null;
+        EditingEpisode = null;
+        if (IsLogSheetOpen)
+        {
+            CancelEdit();
+        }
+    }
+
+    [RelayCommand]
+    private async Task SaveEpisodeAsync()
+    {
+        if (EditingEpisode is not { } episode)
+        {
+            return;
+        }
+        var watchedOn = DateOnly.FromDateTime(EpisodeWatchedOn ?? DateTime.Today);
+        var note = string.IsNullOrWhiteSpace(EpisodeNote) ? null : EpisodeNote;
+        var saved = await RunAsync(() =>
+            api.MarkEpisodeAsync(
+                Entry.Id,
+                episode.Episode.SeasonNumber,
+                episode.Episode.EpisodeNumber,
+                new MarkEpisodeRequest(watchedOn, note)
+            )
+        );
+        if (!saved)
+        {
+            return;
+        }
+        episode.Note = note ?? "";
+        episode.WatchedOn = watchedOn;
+        if (!episode.IsWatched)
+        {
+            episode.IsWatched = true;
+            AdjustWatchedCount(episode, 1);
+        }
+        EditingEpisode = null;
+    }
 
     partial void OnStatusChanged(LibraryStatus value) => SaveStatusCommand.Execute(null);
 
@@ -300,22 +399,20 @@ public partial class EpisodeViewModel(EpisodeResponse episode) : ViewModelBase
 
     [ObservableProperty]
     public partial string Note { get; set; } = episode.Note ?? "";
+
+    [ObservableProperty]
+    public partial DateOnly? WatchedOn { get; set; } = episode.WatchedOn;
 }
 
 public partial class ScoreInputViewModel(Criterion criterion) : ViewModelBase
 {
-    public static IReadOnlyList<double?> Options { get; } =
-    [
-        null,
-        .. Enumerable
-            .Range(Criteria.MinScore, Criteria.MaxScore)
-            .Select(halfStars => (double?)(halfStars / 2.0)),
-    ];
-
     public Criterion Criterion { get; } = criterion;
 
     [ObservableProperty]
     public partial double? Stars { get; set; }
+
+    [RelayCommand]
+    private void Clear() => Stars = null;
 }
 
 public partial class LogEntryViewModel(LogEntryResponse log, MediaType type) : ViewModelBase

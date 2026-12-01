@@ -1,70 +1,167 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using MediaTrack.Client.Services;
 using MediaTrack.Contracts;
 
 namespace MediaTrack.Client.ViewModels;
 
-public sealed record Section(string Name, Func<ViewModelBase> CreatePage);
+public enum Destination
+{
+    Home,
+    Library,
+    Search,
+}
+
+public sealed record SidebarItem(string Name, Destination Destination, MediaType? LibraryType);
 
 public partial class ShellViewModel : ViewModelBase
 {
     private readonly ApiClient _api;
+    private readonly LibraryViewModel _library;
+    private readonly Dictionary<Destination, Navigator> _navigators;
 
     public ShellViewModel(ApiClient api)
     {
         _api = api;
-        Sections =
-        [
-            new("Home", Home),
-            new("Movies", () => Library(MediaType.Movie)),
-            new("TV", () => Library(MediaType.TvShow)),
-            new("Books", () => Library(MediaType.Book)),
-            new("Games", () => Library(MediaType.Game)),
-            new("Search", () => new SearchViewModel(api)),
-        ];
-        SelectedSection = Sections[0];
-    }
-
-    public IReadOnlyList<Section> Sections { get; }
-
-    [ObservableProperty]
-    public partial Section? SelectedSection { get; set; }
-
-    [ObservableProperty]
-    public partial ViewModelBase? CurrentPage { get; set; }
-
-    partial void OnSelectedSectionChanged(Section? value)
-    {
-        CurrentPage = value?.CreatePage();
+        _library = new LibraryViewModel(api, MediaType.Movie, OpenFromLibrary);
+        _navigators = new()
+        {
+            [Destination.Home] = new Navigator(new HomeViewModel(api, OpenFromHome)),
+            [Destination.Library] = new Navigator(_library),
+            [Destination.Search] = new Navigator(new SearchViewModel(api)),
+        };
+        foreach (var navigator in _navigators.Values)
+        {
+            navigator.PropertyChanged += (sender, _) =>
+            {
+                if (sender == Navigator)
+                {
+                    PageChanged();
+                }
+            };
+        }
         Reload(CurrentPage);
     }
 
-    private HomeViewModel Home()
+    public static IReadOnlyList<SidebarItem> SidebarItems { get; } =
+    [
+        new("Home", Destination.Home, null),
+        new("Movies", Destination.Library, MediaType.Movie),
+        new("TV", Destination.Library, MediaType.TvShow),
+        new("Books", Destination.Library, MediaType.Book),
+        new("Games", Destination.Library, MediaType.Game),
+        new("Search", Destination.Search, null),
+    ];
+
+    public static IReadOnlyList<SidebarItem> LibraryTypes { get; } =
+    [.. SidebarItems.Where(i => i.LibraryType is not null)];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedSidebarItem))]
+    public partial Destination SelectedDestination { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedSidebarItem))]
+    public partial MediaType LibraryType { get; set; } = MediaType.Movie;
+
+    public SidebarItem? SelectedSidebarItem
     {
-        HomeViewModel? home = null;
-        home = new HomeViewModel(_api, entry => ShowDetail(entry, home!));
-        return home;
+        get =>
+            SidebarItems.First(i =>
+                i.Destination == SelectedDestination
+                && (i.LibraryType is null || i.LibraryType == LibraryType)
+            );
+        set
+        {
+            if (value is null)
+            {
+                return;
+            }
+            if (value.LibraryType is { } type && type != LibraryType)
+            {
+                LibraryType = type;
+                _navigators[Destination.Library].PopToRoot();
+            }
+            SelectedDestination = value.Destination;
+        }
     }
 
-    private LibraryViewModel Library(MediaType type)
+    public ViewModelBase CurrentPage => Navigator.Current;
+
+    public bool CanGoBack => Navigator.CanGoBack;
+
+    [ObservableProperty]
+    public partial bool IsCompact { get; set; }
+
+    private Navigator Navigator => _navigators[SelectedDestination];
+
+    [RelayCommand]
+    public void Select(Destination destination)
     {
-        LibraryViewModel? library = null;
-        library = new LibraryViewModel(_api, type, entry => ShowDetail(entry, library!));
-        return library;
+        if (destination == SelectedDestination)
+        {
+            Navigator.PopToRoot();
+        }
+        else
+        {
+            SelectedDestination = destination;
+        }
     }
 
-    private void ShowDetail(LibraryEntryResponse entry, ViewModelBase returnTo)
+    private bool CanLeavePage =>
+        CanGoBack && CurrentPage is not ItemDetailViewModel { IsAnySheetOpen: true };
+
+    [RelayCommand(CanExecute = nameof(CanLeavePage))]
+    private void Back()
+    {
+        if (!CanLeavePage)
+        {
+            return;
+        }
+        Navigator.Pop();
+        Reload(CurrentPage);
+    }
+
+    partial void OnSelectedDestinationChanged(Destination value)
+    {
+        PageChanged();
+        Reload(CurrentPage);
+    }
+
+    partial void OnLibraryTypeChanged(MediaType value) => _library.Type = value;
+
+    private void PageChanged()
+    {
+        OnPropertyChanged(nameof(CurrentPage));
+        OnPropertyChanged(nameof(CanGoBack));
+        BackCommand.NotifyCanExecuteChanged();
+    }
+
+    private void OpenFromHome(LibraryEntryResponse entry) =>
+        ShowDetail(entry, _navigators[Destination.Home]);
+
+    private void OpenFromLibrary(LibraryEntryResponse entry) =>
+        ShowDetail(entry, _navigators[Destination.Library]);
+
+    private void ShowDetail(LibraryEntryResponse entry, Navigator navigator)
     {
         var detail = new ItemDetailViewModel(_api, entry, () =>
         {
-            CurrentPage = returnTo;
-            Reload(returnTo);
+            navigator.Pop();
+            Reload(navigator.Current);
         });
-        CurrentPage = detail;
+        detail.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ItemDetailViewModel.IsAnySheetOpen))
+            {
+                BackCommand.NotifyCanExecuteChanged();
+            }
+        };
+        navigator.Push(detail);
         detail.LoadCommand.Execute(null);
     }
 
-    private static void Reload(ViewModelBase? page)
+    private static void Reload(ViewModelBase page)
     {
         switch (page)
         {

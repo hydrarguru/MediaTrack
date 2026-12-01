@@ -47,4 +47,23 @@ public sealed class LibraryViewModelTests
 
         Assert.Equal(["Alien", "Heat"], Titles(vm));
     }
+
+    [Fact]
+    public async Task ASlowEarlierTypeDoesNotOverwriteTheCurrentOne()
+    {
+        var stub = new StubApi()
+            .On("GET", "/api/library?type=TvShow", $"[{StubApi.Movie("1", "Thrones")}]")
+            .On("GET", "/api/library?type=Book", $"[{StubApi.Movie("2", "Dune")}]");
+        var slowTv = stub.Hold("GET", "/api/library?type=TvShow");
+        var vm = new LibraryViewModel(await stub.LoggedInClientAsync(), MediaType.Movie);
+
+        vm.Type = MediaType.TvShow;
+        var tvLoad = vm.LoadCommand.ExecutionTask!;
+        vm.Type = MediaType.Book;
+        await vm.LoadCommand.ExecutionTask!;
+        slowTv.SetResult();
+        await tvLoad;
+
+        Assert.Equal(["Dune"], Titles(vm));
+    }
 }

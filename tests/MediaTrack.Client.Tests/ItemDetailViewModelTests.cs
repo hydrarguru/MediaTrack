@@ -109,9 +109,107 @@ public sealed class ItemDetailViewModelTests : IDisposable
         var vm = await LoadedAsync(LogJson());
         _stub.On("DELETE", $"{_logsPath}/{LogId}", "", HttpStatusCode.NoContent);
 
-        await vm.DeleteLogCommand.ExecuteAsync(vm.Logs[0]);
+        vm.RequestDeleteCommand.Execute(vm.Logs[0]);
+        await vm.ConfirmDeleteCommand.ExecuteAsync(null);
 
         Assert.Empty(vm.Logs);
+        Assert.Null(vm.PendingDelete);
+    }
+
+    [Fact]
+    public async Task DeleteAsksFirstAndCancelKeepsTheLog()
+    {
+        var vm = await LoadedAsync(LogJson());
+
+        vm.RequestDeleteCommand.Execute(vm.Logs[0]);
+        Assert.Same(vm.Logs[0], vm.PendingDelete);
+        Assert.True(vm.IsAnySheetOpen);
+        vm.CancelDeleteCommand.Execute(null);
+
+        Assert.DoesNotContain(_stub.Requests, r => r.Method == HttpMethod.Delete);
+        Assert.Single(vm.Logs);
+        Assert.False(vm.IsAnySheetOpen);
+    }
+
+    [Fact]
+    public async Task DeletingTheLogBeingEditedClosesTheSheet()
+    {
+        var vm = await LoadedAsync(LogJson());
+        _stub.On("DELETE", $"{_logsPath}/{LogId}", "", HttpStatusCode.NoContent);
+        vm.EditLogCommand.Execute(vm.Logs[0]);
+
+        vm.RequestDeleteCommand.Execute(vm.Logs[0]);
+        await vm.ConfirmDeleteCommand.ExecuteAsync(null);
+
+        Assert.False(vm.IsLogSheetOpen);
+        Assert.Null(vm.EditingLogId);
+    }
+
+    [Fact]
+    public async Task AddLogOpensAnEmptySheet()
+    {
+        var vm = await LoadedAsync(LogJson());
+        vm.EditLogCommand.Execute(vm.Logs[0]);
+        vm.CancelEditCommand.Execute(null);
+
+        vm.AddLogCommand.Execute(null);
+
+        Assert.True(vm.IsLogSheetOpen);
+        Assert.Null(vm.EditingLogId);
+        Assert.Equal("", vm.Review);
+    }
+
+    [Fact]
+    public async Task EditLogOpensTheSheetWithItsValues()
+    {
+        var vm = await LoadedAsync(LogJson());
+
+        vm.EditLogCommand.Execute(vm.Logs[0]);
+
+        Assert.True(vm.IsLogSheetOpen);
+        Assert.Equal("**Great**", vm.Review);
+    }
+
+    [Fact]
+    public async Task SavingClosesTheSheet()
+    {
+        var vm = await LoadedAsync("[]");
+        _stub.On("PUT", $"{_logsPath}/{LogId}", "{}");
+        _stub.On("GET", _logsPath, LogJson());
+        vm.AddLogCommand.Execute(null);
+        vm.EditingLogId = LogId;
+
+        await vm.SaveLogCommand.ExecuteAsync(null);
+
+        Assert.False(vm.IsLogSheetOpen);
+    }
+
+    [Fact]
+    public async Task FailedSaveKeepsTheSheetOpen()
+    {
+        var vm = await LoadedAsync("[]");
+        _stub.On("PUT", $"{_logsPath}/{LogId}", """{"title":"Bad"}""", HttpStatusCode.BadRequest);
+        vm.AddLogCommand.Execute(null);
+        vm.EditingLogId = LogId;
+        vm.Review = "Draft";
+
+        await vm.SaveLogCommand.ExecuteAsync(null);
+
+        Assert.True(vm.IsLogSheetOpen);
+        Assert.Equal("Draft", vm.Review);
+    }
+
+    [Fact]
+    public async Task CancelClosesTheSheetAndResetsTheEditor()
+    {
+        var vm = await LoadedAsync(LogJson());
+        vm.EditLogCommand.Execute(vm.Logs[0]);
+
+        vm.CancelEditCommand.Execute(null);
+
+        Assert.False(vm.IsLogSheetOpen);
+        Assert.Null(vm.EditingLogId);
+        Assert.Equal("", vm.Review);
     }
 
     [Fact]
@@ -163,5 +261,20 @@ public sealed class ItemDetailViewModelTests : IDisposable
         vm.BackCommand.Execute(null);
 
         Assert.True(_wentBack);
+    }
+
+    [Fact]
+    public async Task ClearRemovesAScoreAndTheDates()
+    {
+        var vm = await LoadedAsync(LogJson());
+        vm.EditLogCommand.Execute(vm.Logs[0]);
+
+        vm.ScoreInputs[0].ClearCommand.Execute(null);
+        vm.ClearStartedOnCommand.Execute(null);
+        vm.ClearFinishedOnCommand.Execute(null);
+
+        Assert.Null(vm.ScoreInputs[0].Stars);
+        Assert.Null(vm.StartedOn);
+        Assert.Null(vm.FinishedOn);
     }
 }

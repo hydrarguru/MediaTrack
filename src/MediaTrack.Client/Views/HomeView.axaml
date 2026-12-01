@@ -2,90 +2,105 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:MediaTrack.Client.ViewModels"
+  xmlns:controls="using:MediaTrack.Client.Controls"
+  xmlns:views="using:MediaTrack.Client.Views"
+  xmlns:conv="using:MediaTrack.Client.Converters"
   x:Class="MediaTrack.Client.Views.HomeView"
   x:DataType="vm:HomeViewModel"
 >
   <ScrollViewer>
     <StackPanel Spacing="12">
-      <TextBlock
-        Text="{Binding Error}"
+      <TextBlock Classes="largeTitle" Text="Home" />
+      <Border
+        Classes="banner error"
         IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
-        Foreground="{DynamicResource SystemFillColorCriticalBrush}"
-        TextWrapping="Wrap"
-      />
-      <TextBlock Text="In progress" FontSize="20" FontWeight="SemiBold" />
-      <TextBlock
-        Text="Nothing in progress. Set an item's status to InProgress to see it here."
-        IsVisible="{Binding !InProgress.Count}"
-        Opacity="0.7"
-      />
+      >
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <controls:Icon Data="{StaticResource IconAlert}" />
+          <TextBlock Text="{Binding Error}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Border>
+
+      <TextBlock Classes="title3" Text="In progress" />
+      <StackPanel Classes="emptyState" IsVisible="{Binding !InProgress.Count}">
+        <TextBlock Text="Nothing in progress. Set an item's status to In progress to see it here." />
+      </StackPanel>
       <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
         <ItemsControl ItemsSource="{Binding InProgress}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
-              <StackPanel Orientation="Horizontal" />
+              <StackPanel Orientation="Horizontal" Spacing="12" />
             </ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:LibraryItemViewModel">
               <Button
-                Padding="0"
-                Margin="0,0,12,0"
-                Background="Transparent"
+                Classes="card"
+                Width="120"
+                VerticalAlignment="Top"
+                HorizontalContentAlignment="Stretch"
+                Foreground="{DynamicResource LabelBrush}"
+                AutomationProperties.Name="{Binding AccessibleName}"
                 Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).OpenCommand}"
                 CommandParameter="{Binding Entry}"
               >
-                <StackPanel Width="120" Spacing="4">
-                  <Image Source="{Binding Cover}" Height="180" Stretch="UniformToFill" />
-                  <TextBlock
-                    Text="{Binding Entry.Item.Title}"
-                    FontWeight="SemiBold"
-                    TextTrimming="CharacterEllipsis"
-                  />
-                  <TextBlock Text="{Binding Entry.Item.Type}" Opacity="0.7" FontSize="12" />
-                </StackPanel>
+                <views:CoverCard />
               </Button>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </ScrollViewer>
-      <TextBlock Text="Recent log entries" FontSize="20" FontWeight="SemiBold" Margin="0,12,0,0" />
-      <TextBlock
-        Text="No log entries yet. Open an item to log it."
-        IsVisible="{Binding !RecentLogs.Count}"
-        Opacity="0.7"
+
+      <TextBlock Classes="title3" Text="Recent log entries" Margin="0,12,0,0" />
+      <StackPanel Classes="emptyState" IsVisible="{Binding !RecentLogs.Count}">
+        <TextBlock Text="No log entries yet. Open an item to log it." />
+      </StackPanel>
+      <Border Classes="group" IsVisible="{Binding !!RecentLogs.Count}">
+        <ItemsControl ItemsSource="{Binding RecentLogs}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:RecentLogViewModel">
+              <Button
+                Classes="cell"
+                Foreground="{DynamicResource LabelBrush}"
+                Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).OpenCommand}"
+                CommandParameter="{Binding Entry}"
+              >
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <StackPanel Spacing="2">
+                    <TextBlock Classes="headline">
+                      <Run Text="{Binding Entry.Item.Title}" />
+                      <Run Text="{Binding Log.OverallStars, StringFormat=' · {0:0.0} ★'}" />
+                    </TextBlock>
+                    <TextBlock Classes="footnote secondary">
+                      <Run Text="{Binding Entry.Item.Type, Converter={x:Static conv:Labels.Humanize}}" />
+                      <Run Text="{Binding Log.FinishedOn, StringFormat=' · finished {0:yyyy-MM-dd}'}" />
+                    </TextBlock>
+                    <TextBlock
+                      Classes="subheadline"
+                      Text="{Binding ReviewPreview}"
+                      IsVisible="{Binding ReviewPreview, Converter={x:Static ObjectConverters.IsNotNull}}"
+                      MaxLines="2"
+                      TextTrimming="CharacterEllipsis"
+                    />
+                  </StackPanel>
+                  <controls:Icon
+                    Grid.Column="1"
+                    Width="14"
+                    Height="14"
+                    Foreground="{DynamicResource SecondaryLabelBrush}"
+                    Data="{StaticResource IconChevronRight}"
+                  />
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+
+      <views:TmdbAttribution
+        Margin="0,24,0,0"
+        IsVisible="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).IsCompact, FallbackValue=False}"
       />
-      <ItemsControl ItemsSource="{Binding RecentLogs}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:RecentLogViewModel">
-            <Button
-              HorizontalAlignment="Stretch"
-              HorizontalContentAlignment="Left"
-              Margin="0,0,0,8"
-              Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).OpenCommand}"
-              CommandParameter="{Binding Entry}"
-            >
-              <StackPanel Spacing="2">
-                <TextBlock FontWeight="SemiBold">
-                  <Run Text="{Binding Entry.Item.Title}" />
-                  <Run Text="{Binding Log.OverallStars, StringFormat=' · {0:0.0} ★'}" />
-                </TextBlock>
-                <TextBlock Opacity="0.7" FontSize="12">
-                  <Run Text="{Binding Entry.Item.Type}" />
-                  <Run Text="{Binding Log.FinishedOn, StringFormat=' · finished {0:yyyy-MM-dd}'}" />
-                </TextBlock>
-                <TextBlock
-                  Text="{Binding ReviewPreview}"
-                  IsVisible="{Binding ReviewPreview, Converter={x:Static ObjectConverters.IsNotNull}}"
-                  TextWrapping="Wrap"
-                  MaxLines="2"
-                  TextTrimming="CharacterEllipsis"
-                />
-              </StackPanel>
-            </Button>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

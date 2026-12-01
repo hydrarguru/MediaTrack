@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MediaTrack.Client.Converters;
 using MediaTrack.Client.Services;
 using MediaTrack.Contracts;
 
@@ -21,7 +22,11 @@ public partial class LibraryViewModel(
 {
     private IReadOnlyList<LibraryItemViewModel> _all = [];
 
-    public MediaType Type { get; } = type;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Title))]
+    public partial MediaType Type { get; set; } = type;
+
+    public string Title => ShellViewModel.SidebarItems.First(i => i.LibraryType == Type).Name;
 
     public static IReadOnlyList<LibraryStatus?> StatusFilters { get; } =
     [null, .. Enum.GetValues<LibraryStatus>().Cast<LibraryStatus?>()];
@@ -43,18 +48,29 @@ public partial class LibraryViewModel(
     private async Task LoadAsync()
     {
         Error = null;
+        var type = Type;
+        List<LibraryItemViewModel> items;
         try
         {
-            _all = (await api.GetLibraryAsync(Type))
+            items = (await api.GetLibraryAsync(type))
                 .Select(e => new LibraryItemViewModel(e))
                 .ToList();
         }
         catch (ApiException e)
         {
-            Error = e.Message;
+            if (type == Type)
+            {
+                Error = e.Message;
+            }
             return;
         }
 
+        // A load for a type the user already switched away from may finish last.
+        if (type != Type)
+        {
+            return;
+        }
+        _all = items;
         foreach (var item in _all)
         {
             item.LoadCoverCommand.Execute(null);
@@ -64,6 +80,8 @@ public partial class LibraryViewModel(
 
     [RelayCommand]
     private void Open(LibraryItemViewModel item) => open?.Invoke(item.Entry);
+
+    partial void OnTypeChanged(MediaType value) => LoadCommand.Execute(null);
 
     partial void OnStatusFilterChanged(LibraryStatus? value) => Refresh();
 
@@ -88,6 +106,13 @@ public partial class LibraryViewModel(
 public partial class LibraryItemViewModel(LibraryEntryResponse entry) : ViewModelBase
 {
     public LibraryEntryResponse Entry { get; } = entry;
+
+    public string Meta => Entry.Item.Year is { } year ? $"{year} · {Status}" : Status;
+
+    public string AccessibleName =>
+        $"{Entry.Item.Title}, {Meta.Replace(" · ", ", ", StringComparison.Ordinal)}";
+
+    private string Status => Labels.For(Entry.Status);
 
     [ObservableProperty]
     public partial Bitmap? Cover { get; set; }
