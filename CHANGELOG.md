@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Cinema design: cover-led Home and item detail heroes, dark and light palettes, floating pill tab bar, edge-to-edge on phones.
+
 ### Added
 
 - Solution scaffold: API, contracts, Avalonia client (Desktop, Android, iOS), tests, CI.
