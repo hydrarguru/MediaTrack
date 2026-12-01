@@ -80,4 +80,7 @@
   <sys:Double x:Key="MinHitTarget">44</sys:Double>
   <GridLength x:Key="SidebarWidth">240</GridLength>
   <sys:Double x:Key="CompactBreakpoint">700</sys:Double>
+  <sys:Double x:Key="TabBarHeight">54</sys:Double>
+  <Thickness x:Key="TabBarMargin">0,0,0,16</Thickness>
+  <sys:Double x:Key="TabBarClearance">86</sys:Double>
 </ResourceDictionary>

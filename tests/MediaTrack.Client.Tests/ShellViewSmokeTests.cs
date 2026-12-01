@@ -1,6 +1,10 @@
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using MediaTrack.Client.ViewModels;
 using MediaTrack.Client.Views;
@@ -56,6 +60,73 @@ public sealed class ShellViewSmokeTests
             ["Home", "Library", "Search"],
             tabBar.GetVisualDescendants().OfType<RadioButton>().Select(AutomationProperties.GetName)
         );
+    }
+
+    [AvaloniaFact]
+    public async Task NarrowTabBarFloatsAsCenteredPill()
+    {
+        var (window, _) = await ShowAsync(390);
+
+        var tabBar = Named<Border>(window, "TabBar");
+
+        Assert.Equal(Avalonia.Layout.HorizontalAlignment.Center, tabBar.HorizontalAlignment);
+        Assert.True(tabBar.Bounds.Width < 390);
+        Assert.True(tabBar.CornerRadius.TopLeft >= tabBar.Bounds.Height / 2);
+        var bottom = tabBar.TranslatePoint(new Point(0, tabBar.Bounds.Height), window)!.Value.Y;
+        Assert.True(bottom <= window.Bounds.Height - 16, $"Pill bottom at {bottom}");
+    }
+
+    [AvaloniaFact]
+    public async Task SelectedTabUsesSelectedPill()
+    {
+        var (window, _) = await ShowAsync(390);
+        Assert.True(
+            Application.Current!.TryGetResource("TabBarSelectedBrush", null, out var selected)
+        );
+
+        var tabs = Named<Border>(window, "TabBar").GetVisualDescendants().OfType<RadioButton>();
+        foreach (var tab in tabs)
+        {
+            var presenter = tab.GetVisualDescendants()
+                .OfType<ContentPresenter>()
+                .First(p => p.Name == "PART_ContentPresenter");
+            if (tab.IsChecked == true)
+            {
+                Assert.Same(selected, presenter.Background);
+            }
+            else
+            {
+                Assert.True(presenter.Background is null or ISolidColorBrush { Color.A: 0 });
+            }
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task TabBarFollowsThemeLive()
+    {
+        var app = Application.Current!;
+        var original = app.RequestedThemeVariant;
+        try
+        {
+            app.RequestedThemeVariant = ThemeVariant.Light;
+            var (window, _) = await ShowAsync(390);
+            var tabBar = Named<Border>(window, "TabBar");
+            var light = Assert.IsAssignableFrom<ISolidColorBrush>(tabBar.Background).Color;
+
+            app.RequestedThemeVariant = ThemeVariant.Dark;
+            window.UpdateLayout();
+
+            Assert.True(
+                app.TryGetResource("TabBarBackgroundColor", ThemeVariant.Dark, out var dark)
+            );
+            var now = Assert.IsAssignableFrom<ISolidColorBrush>(tabBar.Background).Color;
+            Assert.NotEqual(light, now);
+            Assert.Equal(dark, now);
+        }
+        finally
+        {
+            app.RequestedThemeVariant = original;
+        }
     }
 
     [AvaloniaFact]

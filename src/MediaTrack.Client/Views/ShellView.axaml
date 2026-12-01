@@ -18,13 +18,11 @@
 
   <Grid
     ColumnDefinitions="Auto,*"
-    RowDefinitions="*,Auto"
     Classes.compact="{Binding IsCompact}"
     Background="{DynamicResource GroupedBackgroundBrush}"
   >
     <DockPanel
       x:Name="Sidebar"
-      Grid.RowSpan="2"
       Width="240"
       IsVisible="{Binding !IsCompact}"
       Background="{DynamicResource SecondaryGroupedBackgroundBrush}"
@@ -78,16 +76,8 @@
       <ContentControl x:Name="Page" Content="{Binding CurrentPage}" />
     </DockPanel>
 
-    <Border
-      x:Name="TabBar"
-      Grid.Row="1"
-      Grid.ColumnSpan="2"
-      IsVisible="{Binding IsCompact}"
-      Background="{DynamicResource SecondaryGroupedBackgroundBrush}"
-      BorderBrush="{DynamicResource SeparatorBrush}"
-      BorderThickness="0,1,0,0"
-    >
-      <UniformGrid Rows="1">
+    <Border x:Name="TabBar" Classes="tabBar" Grid.Column="1" IsVisible="{Binding IsCompact}">
+      <StackPanel Orientation="Horizontal" Spacing="2">
         <RadioButton
           Classes="tab"
           GroupName="Tabs"
@@ -127,7 +117,7 @@
             <TextBlock Classes="caption" Text="Search" HorizontalAlignment="Center" />
           </StackPanel>
         </RadioButton>
-      </UniformGrid>
+      </StackPanel>
     </Border>
   </Grid>
 </UserControl>

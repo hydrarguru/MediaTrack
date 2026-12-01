@@ -238,25 +238,42 @@
     <Setter Property="TextAlignment" Value="Center" />
     <Setter Property="Foreground" Value="{DynamicResource SecondaryLabelBrush}" />
   </Style>
-  <!-- Tab bar -->
+  <!-- Floating pill tab bar -->
+  <Style Selector="Border.tabBar">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="Margin" Value="{DynamicResource TabBarMargin}" />
+    <Setter Property="Height" Value="{DynamicResource TabBarHeight}" />
+    <Setter Property="Padding" Value="5" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
+    <Setter Property="Background" Value="{DynamicResource TabBarBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource TabBarEdgeBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BoxShadow" Value="0 8 24 0 #38000000" />
+  </Style>
   <Style Selector="RadioButton.tab">
     <Setter Property="Foreground" Value="{DynamicResource SecondaryLabelBrush}" />
-    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="MinWidth" Value="70" />
+    <Setter Property="MinHeight" Value="{DynamicResource MinHitTarget}" />
     <Setter Property="Template">
       <ControlTemplate>
         <ContentPresenter
           Name="PART_ContentPresenter"
           Background="Transparent"
+          CornerRadius="{DynamicResource RadiusPill}"
           Content="{TemplateBinding Content}"
           Foreground="{TemplateBinding Foreground}"
           HorizontalContentAlignment="Center"
           VerticalContentAlignment="Center"
-          Padding="0,6"
+          Padding="12,2"
         />
       </ControlTemplate>
     </Setter>
   </Style>
   <Style Selector="RadioButton.tab:checked">
     <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+  </Style>
+  <Style Selector="RadioButton.tab:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource TabBarSelectedBrush}" />
   </Style>
 </Styles>
