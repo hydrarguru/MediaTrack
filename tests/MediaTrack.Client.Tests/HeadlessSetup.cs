@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Headless;
+using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Themes.Fluent;
 
 [assembly: AvaloniaTestApplication(typeof(MediaTrack.Client.Tests.HeadlessSetup))]
@@ -17,6 +18,12 @@ public sealed class TestApp : Application
 {
     public override void Initialize()
     {
+        Resources.MergedDictionaries.Add(
+            new ResourceInclude(new Uri("avares://MediaTrack.Client/"))
+            {
+                Source = new Uri("/Themes/Tokens.axaml", UriKind.Relative),
+            }
+        );
         Styles.Add(new FluentTheme());
         DataTemplates.Add(new ViewLocator());
     }

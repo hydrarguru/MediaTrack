@@ -55,9 +55,11 @@ Semantic names follow UIKit's, so the SwiftUI app maps one-to-one. Values below 
 | `GroupedBackground` | #F2F2F7 | #000000 |
 | `SecondaryGroupedBackground` (cells, cards) | #FFFFFF | #1C1C1E |
 | `Label` | #000000 | #FFFFFF |
-| `SecondaryLabel` | #3C3C43 @ 60% | #EBEBF5 @ 60% |
+| `SecondaryLabel` | #3C3C43 @ 75% (60% fails AA on #F2F2F7) | #EBEBF5 @ 60% |
 | `Separator` | #3C3C43 @ 29% | #545458 @ 60% |
-| `Accent` | see below | see below |
+| `Accent` (fills, focus ring) | #0066CC | #0066CC |
+| `AccentText` | #0066CC | #409CFF |
+| `DestructiveText` | #D70015 | #FF6961 |
 | `Destructive` | #FF3B30 | #FF453A |
 
 - **Accent:** iOS default blue (#007AFF) is about 4.0:1 on white, below AA's 4.5:1 for normal text (unverified; the contrast test below settles it). Use a darker blue for accent text in light mode (builder picks, must pass 4.5:1) and #0A84FF in dark mode if it passes.

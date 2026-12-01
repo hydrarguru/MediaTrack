@@ -1,0 +1,71 @@
+<ResourceDictionary
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:sys="using:System"
+>
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <Color x:Key="BackgroundColor">#FFFFFF</Color>
+      <Color x:Key="GroupedBackgroundColor">#F2F2F7</Color>
+      <Color x:Key="SecondaryGroupedBackgroundColor">#FFFFFF</Color>
+      <Color x:Key="LabelColor">#000000</Color>
+      <Color x:Key="SecondaryLabelColor">#BF3C3C43</Color>
+      <Color x:Key="SeparatorColor">#4A3C3C43</Color>
+      <Color x:Key="AccentColor">#0066CC</Color>
+      <Color x:Key="AccentTextColor">#0066CC</Color>
+      <Color x:Key="OnAccentColor">#FFFFFF</Color>
+      <Color x:Key="DestructiveColor">#FF3B30</Color>
+      <Color x:Key="DestructiveTextColor">#D70015</Color>
+      <Color x:Key="FillColor">#1F787880</Color>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <Color x:Key="BackgroundColor">#000000</Color>
+      <Color x:Key="GroupedBackgroundColor">#000000</Color>
+      <Color x:Key="SecondaryGroupedBackgroundColor">#1C1C1E</Color>
+      <Color x:Key="LabelColor">#FFFFFF</Color>
+      <Color x:Key="SecondaryLabelColor">#99EBEBF5</Color>
+      <Color x:Key="SeparatorColor">#99545458</Color>
+      <Color x:Key="AccentColor">#0066CC</Color>
+      <Color x:Key="AccentTextColor">#409CFF</Color>
+      <Color x:Key="OnAccentColor">#FFFFFF</Color>
+      <Color x:Key="DestructiveColor">#FF453A</Color>
+      <Color x:Key="DestructiveTextColor">#FF6961</Color>
+      <Color x:Key="FillColor">#3D787880</Color>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <SolidColorBrush x:Key="BackgroundBrush" Color="{DynamicResource BackgroundColor}" />
+  <SolidColorBrush
+    x:Key="GroupedBackgroundBrush"
+    Color="{DynamicResource GroupedBackgroundColor}"
+  />
+  <SolidColorBrush
+    x:Key="SecondaryGroupedBackgroundBrush"
+    Color="{DynamicResource SecondaryGroupedBackgroundColor}"
+  />
+  <SolidColorBrush x:Key="LabelBrush" Color="{DynamicResource LabelColor}" />
+  <SolidColorBrush x:Key="SecondaryLabelBrush" Color="{DynamicResource SecondaryLabelColor}" />
+  <SolidColorBrush x:Key="SeparatorBrush" Color="{DynamicResource SeparatorColor}" />
+  <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource AccentColor}" />
+  <SolidColorBrush x:Key="AccentTextBrush" Color="{DynamicResource AccentTextColor}" />
+  <SolidColorBrush x:Key="OnAccentBrush" Color="{DynamicResource OnAccentColor}" />
+  <SolidColorBrush x:Key="DestructiveBrush" Color="{DynamicResource DestructiveColor}" />
+  <SolidColorBrush x:Key="DestructiveTextBrush" Color="{DynamicResource DestructiveTextColor}" />
+  <SolidColorBrush x:Key="FillBrush" Color="{DynamicResource FillColor}" />
+
+  <sys:Double x:Key="Space4">4</sys:Double>
+  <sys:Double x:Key="Space8">8</sys:Double>
+  <sys:Double x:Key="Space12">12</sys:Double>
+  <sys:Double x:Key="Space16">16</sys:Double>
+  <sys:Double x:Key="Space20">20</sys:Double>
+  <sys:Double x:Key="Space24">24</sys:Double>
+  <sys:Double x:Key="Space32">32</sys:Double>
+  <Thickness x:Key="ScreenMarginCompact">16</Thickness>
+  <Thickness x:Key="ScreenMarginWide">20</Thickness>
+  <CornerRadius x:Key="RadiusCell">10</CornerRadius>
+  <CornerRadius x:Key="RadiusCover">6</CornerRadius>
+  <CornerRadius x:Key="RadiusSheet">12</CornerRadius>
+  <sys:Double x:Key="MinHitTarget">44</sys:Double>
+  <GridLength x:Key="SidebarWidth">240</GridLength>
+  <sys:Double x:Key="CompactBreakpoint">700</sys:Double>
+</ResourceDictionary>
