@@ -238,6 +238,10 @@
     <Setter Property="TextAlignment" Value="Center" />
     <Setter Property="Foreground" Value="{DynamicResource SecondaryLabelBrush}" />
   </Style>
+  <Style Selector="ComboBox.pill">
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
+  </Style>
+
   <!-- Hero: blurred cover fading into the page; content sits on the opaque part below it. -->
   <Style Selector="controls|Hero">
     <Setter Property="Background" Value="{DynamicResource FillBrush}" />

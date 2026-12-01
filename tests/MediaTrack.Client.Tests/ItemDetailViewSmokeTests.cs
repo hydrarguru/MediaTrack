@@ -1,3 +1,4 @@
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
@@ -10,6 +11,45 @@ namespace MediaTrack.Client.Tests;
 
 public sealed class ItemDetailViewSmokeTests
 {
+    [AvaloniaFact]
+    public async Task HeaderShowsCoverTitleAndPills()
+    {
+        var entryId = Guid.CreateVersion7();
+        using var stub = new StubApi().On("GET", $"/api/library/{entryId}/logs", "[]");
+        var entry = new LibraryEntryResponse(
+            entryId,
+            new CatalogItem(CatalogSource.Tmdb, "949", MediaType.Movie, "Heat", 1995, null, ""),
+            LibraryStatus.Completed,
+            DateTimeOffset.UnixEpoch
+        );
+        var vm = new ItemDetailViewModel(await stub.LoggedInClientAsync(), entry, () => { });
+        await vm.LoadCommand.ExecuteAsync(null);
+        var window = new Window
+        {
+            Width = 390,
+            Content = new ItemDetailView { DataContext = vm },
+        };
+
+        window.Show();
+
+        var texts = window
+            .GetVisualDescendants()
+            .OfType<TextBlock>()
+            .Where(t => t.IsEffectivelyVisible)
+            .Select(t => t.Text)
+            .ToList();
+        Assert.Contains("MOVIE · 1995", texts);
+        Assert.Contains("Heat", texts);
+        var hero = window.GetVisualDescendants().OfType<MediaTrack.Client.Controls.Hero>().Single();
+        var status = hero.GetVisualDescendants()
+            .OfType<ComboBox>()
+            .Single(c => AutomationProperties.GetName(c) == "Status");
+        var addLog = hero.GetVisualDescendants()
+            .OfType<Button>()
+            .Single(b => AutomationProperties.GetName(b) == "Add log");
+        Assert.Same(status.GetVisualParent(), addLog.GetVisualParent());
+    }
+
     [AvaloniaFact]
     public async Task DetailPageRendersTheReviewAsMarkdown()
     {

@@ -164,6 +164,34 @@ public sealed class ShellViewSmokeTests
     }
 
     [AvaloniaFact]
+    public async Task BackButtonStaysReachableAcrossBreakpoint()
+    {
+        var stub = new StubApi().On(
+            "GET",
+            "/api/library?type=Movie",
+            $"[{StubApi.Movie("949", "Heat")}]"
+        );
+        var (window, vm) = await ShowAsync(1024, stub);
+        vm.Select(Destination.Library);
+        var library = Assert.IsType<LibraryViewModel>(vm.CurrentPage);
+        await library.LoadCommand.ExecuteAsync(null);
+        library.OpenCommand.Execute(library.Visible[0]);
+
+        foreach (var width in new[] { 1024.0, 390, 1024 })
+        {
+            window.Width = width;
+            window.UpdateLayout();
+            var back = Named<Button>(window, "BackButton");
+            Assert.True(back.IsEffectivelyVisible, $"Back hidden at {width}");
+            var topLeft = back.TranslatePoint(new Point(0, 0), window)!.Value;
+            Assert.True(
+                new Rect(window.Bounds.Size).Intersects(new Rect(topLeft, back.Bounds.Size)),
+                $"Back off screen at {width}"
+            );
+        }
+    }
+
+    [AvaloniaFact]
     public async Task BackButtonAppearsOnlyWhenThereIsSomewhereToGoBackTo()
     {
         var stub = new StubApi().On(

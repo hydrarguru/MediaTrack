@@ -3,6 +3,7 @@ using System.Globalization;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MediaTrack.Client.Converters;
 using MediaTrack.Client.Services;
 using MediaTrack.Contracts;
 
@@ -12,6 +13,13 @@ public partial class ItemDetailViewModel(ApiClient api, LibraryEntryResponse ent
     : ViewModelBase
 {
     public override bool ExtendsUnderStatusBar => true;
+
+    public string Eyebrow =>
+        (
+            Entry.Item.Year is { } year
+                ? $"{Labels.For(Entry.Item.Type)} · {year}"
+                : Labels.For(Entry.Item.Type)
+        ).ToUpperInvariant();
 
     public static IReadOnlyList<LibraryStatus> Statuses { get; } = Enum.GetValues<LibraryStatus>();
 
