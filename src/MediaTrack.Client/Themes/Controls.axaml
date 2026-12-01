@@ -1,0 +1,201 @@
+<Styles
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+>
+  <Styles.Resources>
+    <FontFamily x:Key="ContentControlThemeFontFamily">fonts:Inter#Inter, $Default</FontFamily>
+    <x:Double x:Key="ControlContentThemeFontSize">17</x:Double>
+    <StaticResource x:Key="SystemControlFocusVisualPrimaryBrush" ResourceKey="AccentBrush" />
+    <Thickness x:Key="SystemControlFocusVisualPrimaryThickness">2</Thickness>
+    <StaticResource x:Key="SystemControlFocusVisualSecondaryBrush" ResourceKey="BackgroundBrush" />
+  </Styles.Resources>
+
+  <Style Selector="TopLevel">
+    <Setter Property="Background" Value="{DynamicResource GroupedBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LabelBrush}" />
+  </Style>
+
+  <!-- Type ramp -->
+  <Style Selector="TextBlock">
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.largeTitle">
+    <Setter Property="FontSize" Value="34" />
+    <Setter Property="LineHeight" Value="41" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="TextBlock.title2">
+    <Setter Property="FontSize" Value="22" />
+    <Setter Property="LineHeight" Value="28" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="TextBlock.title3">
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="LineHeight" Value="25" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.headline">
+    <Setter Property="FontSize" Value="17" />
+    <Setter Property="LineHeight" Value="22" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.body">
+    <Setter Property="FontSize" Value="17" />
+    <Setter Property="LineHeight" Value="22" />
+  </Style>
+  <Style Selector="TextBlock.subheadline">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="LineHeight" Value="20" />
+  </Style>
+  <Style Selector="TextBlock.footnote">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="LineHeight" Value="18" />
+  </Style>
+  <Style Selector="TextBlock.caption">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="LineHeight" Value="16" />
+  </Style>
+  <Style Selector="TextBlock.secondary">
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryLabelBrush}" />
+  </Style>
+
+  <!-- Icons -->
+  <Style Selector="Path.icon">
+    <Setter Property="Width" Value="22" />
+    <Setter Property="Height" Value="22" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="Stroke" Value="{Binding $parent[TemplatedControl].Foreground}" />
+    <Setter Property="StrokeThickness" Value="2" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+  </Style>
+
+  <!-- Buttons -->
+  <Style Selector="Button, RadioButton, ToggleButton, HyperlinkButton, ComboBox, TextBox, CalendarDatePicker">
+    <Setter Property="MinHeight" Value="{DynamicResource MinHitTarget}" />
+  </Style>
+  <Style Selector="CheckBox, ToggleSwitch">
+    <Setter Property="MinHeight" Value="{DynamicResource MinHitTarget}" />
+    <Setter Property="MinWidth" Value="{DynamicResource MinHitTarget}" />
+  </Style>
+  <Style Selector="Button">
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusCell}" />
+    <Setter Property="Padding" Value="16,10" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button:pressed">
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+
+  <Style Selector="Button.filled">
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.filled:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.filled:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+  </Style>
+
+  <Style Selector="Button.tinted">
+    <Setter Property="Background" Value="{DynamicResource FillBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.tinted:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.tinted:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource FillBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+  </Style>
+
+  <Style Selector="Button.plain, Button.destructive, Button.icon">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+  </Style>
+  <Style Selector="Button.destructive">
+    <Setter Property="Foreground" Value="{DynamicResource DestructiveTextBrush}" />
+  </Style>
+  <Style Selector="Button.plain:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.destructive:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource FillBrush}" />
+  </Style>
+  <Style Selector="Button.plain:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+  </Style>
+  <Style Selector="Button.destructive:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource DestructiveTextBrush}" />
+  </Style>
+  <Style Selector="Button.icon">
+    <Setter Property="MinWidth" Value="{DynamicResource MinHitTarget}" />
+    <Setter Property="Padding" Value="10" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Opacity" Value="0.7" />
+  </Style>
+
+  <!-- Grouped lists -->
+  <Style Selector="Border.group">
+    <Setter Property="Background" Value="{DynamicResource SecondaryGroupedBackgroundBrush}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusCell}" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="Button.cell">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="16,11" />
+  </Style>
+  <Style Selector="Separator.inset">
+    <Setter Property="Margin" Value="16,0,0,0" />
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource SeparatorBrush}" />
+  </Style>
+
+  <!-- Segmented control: a ListBox, so arrow keys move the selection. -->
+  <Style Selector="ListBox.segmented">
+    <Setter Property="Background" Value="{DynamicResource FillBrush}" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Padding" Value="2" />
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <UniformGrid Rows="1" />
+      </ItemsPanelTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ListBox.segmented ListBoxItem">
+    <Setter Property="MinHeight" Value="{DynamicResource MinHitTarget}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="Padding" Value="8,0" />
+  </Style>
+  <Style Selector="ListBox.segmented ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SecondaryGroupedBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LabelBrush}" />
+  </Style>
+
+  <!-- Banners and empty states -->
+  <Style Selector="Border.banner.error">
+    <Setter Property="Background" Value="{DynamicResource SecondaryGroupedBackgroundBrush}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusCell}" />
+    <Setter Property="Padding" Value="12" />
+    <Setter Property="AutomationProperties.LiveSetting" Value="Assertive" />
+  </Style>
+  <Style Selector="Border.banner.error TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource DestructiveTextBrush}" />
+  </Style>
+  <Style Selector="Border.banner.error Path.icon">
+    <Setter Property="Stroke" Value="{DynamicResource DestructiveTextBrush}" />
+  </Style>
+  <Style Selector="StackPanel.emptyState">
+    <Setter Property="Spacing" Value="8" />
+    <Setter Property="Margin" Value="0,24" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="StackPanel.emptyState TextBlock">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="LineHeight" Value="20" />
+    <Setter Property="TextAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryLabelBrush}" />
+  </Style>
+</Styles>

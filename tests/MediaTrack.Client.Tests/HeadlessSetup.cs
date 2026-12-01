@@ -18,13 +18,18 @@ public sealed class TestApp : Application
 {
     public override void Initialize()
     {
-        Resources.MergedDictionaries.Add(
-            new ResourceInclude(new Uri("avares://MediaTrack.Client/"))
-            {
-                Source = new Uri("/Themes/Tokens.axaml", UriKind.Relative),
-            }
-        );
+        Resources.MergedDictionaries.Add(Resource("Tokens"));
+        Resources.MergedDictionaries.Add(Resource("Icons"));
         Styles.Add(new FluentTheme());
+        Styles.Add(Style("Controls"));
         DataTemplates.Add(new ViewLocator());
     }
+
+    private static readonly Uri Base = new("avares://MediaTrack.Client/");
+
+    private static ResourceInclude Resource(string name) =>
+        new(Base) { Source = new Uri($"/Themes/{name}.axaml", UriKind.Relative) };
+
+    private static StyleInclude Style(string name) =>
+        new(Base) { Source = new Uri($"/Themes/{name}.axaml", UriKind.Relative) };
 }
