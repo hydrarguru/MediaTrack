@@ -34,6 +34,14 @@
 
 ## Run locally
 
+Start Postgres and the API (built from the `Dockerfile`, reading the user secrets above) on `http://localhost:5180`:
+
+```bash
+docker compose up -d --build
+```
+
+To run the API from your IDE or with `dotnet run` instead, start only the database:
+
 ```bash
 docker compose up -d db
 ```
@@ -67,6 +75,14 @@ dotnet build MediaTrack.Desktop.slnf
 1. Install Xcode from the App Store, then run `sudo xcode-select -s /Applications/Xcode.app`.
 2. The `ios` workload is already installed on this machine; otherwise run `dotnet workload install ios`.
 3. Build: `dotnet build src/MediaTrack.Client.iOS`.
+
+### Native SwiftUI app
+
+1. Open `ios/MediaTrack.xcodeproj` in Xcode 16 or newer.
+2. Pick the `MediaTrack` scheme and an iOS 17 simulator, then run.
+3. The login screen defaults to `http://localhost:5180/`; on a device, use the Mac's LAN address.
+
+See [ios.md](ios.md) for the app's scope, tests and layout.
 
 ### Real phone on Wi-Fi
 

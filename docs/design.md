@@ -22,7 +22,7 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
 - Reviews: Markdown + spoiler flag.
 - TV: per-episode watched mark with date + optional short note. Show-level log entries carry scores/reviews.
 
-**UI**: one Cinema look on every platform, defined in [the Cinema design spec](superpowers/specs/2026-12-01-cinema-design-system-design.md): dark-first with a light mode, cover-led heroes on Home and Item detail, and a floating pill tab bar on phones. Layout and navigation rules come from [the iOS design system spec](superpowers/specs/2026-12-01-ios-design-system-design.md), built as a MediaTrack theme (`Themes/Tokens.axaml`, `Themes/Controls.axaml`) on top of FluentTheme. Wide windows get a sidebar (Home, Movies, TV, Books, Games, Search); below 700pt it becomes the pill tab bar (Home, Library with a media-type segmented control, Search). Each tab keeps its own navigation stack. Phones draw edge to edge. Home = "in progress" across types + recent log entries. Item detail edits logs and episode notes in sheets.
+**UI**: one Cinema look on every platform, defined in [the Cinema design spec](superpowers/specs/2026-12-01-cinema-design-system-design.md): dark-first with a light mode, cover-led heroes on Home and Item detail, and a floating pill tab bar on phones. Layout and navigation rules come from [the iOS design system spec](superpowers/specs/2026-12-01-ios-design-system-design.md), built as a MediaTrack theme (`Themes/Tokens.axaml`, `Themes/Controls.axaml`) on top of FluentTheme. Wide windows get a sidebar (Home, Movies, TV, Books, Games, Search); below 700pt it becomes the pill tab bar (Home, Library with a media-type segmented control, Search). Each tab keeps its own navigation stack. Phones draw edge to edge. Home = "in progress" across types + recent log entries. Item detail edits logs and episode notes in sheets. A native SwiftUI iOS client in `ios/` follows the same tokens with Apple's controls; it is scaffolded and documented in [ios.md](ios.md).
 
 **Future-proofing built in now** (cheap now, expensive later):
 - Every user-owned row has `UserId`; real login via ASP.NET Core Identity.
@@ -39,15 +39,16 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
   - `src/MediaTrack.Api`: ASP.NET Core Minimal APIs, features by folder (`Auth/`, `Catalog/`, `Library/`), EF Core + Npgsql.
   - `src/MediaTrack.Contracts`: request/response records shared by API and client.
   - `src/MediaTrack.Client` (shared Avalonia UI, CommunityToolkit.Mvvm) + `.Desktop`, `.Android`, `.iOS` heads from `avalonia.xplat`; Browser head removed.
+  - `ios/`: native SwiftUI iOS client (Xcode 16 project, Swift 6, iOS 17) with tokens and contracts mirrored from the Avalonia client, plus its own API client; see [ios.md](ios.md).
   - `tests/MediaTrack.Api.Tests`, `tests/MediaTrack.Client.Tests` (xUnit).
 - **Auth**: Identity + `MapIdentityApi` bearer tokens under `/api/auth`. Registration is rejected once any user exists (you create the one account; strangers on the LAN or a future host can't sign up). v1 client keeps tokens in memory (log in per launch); secure storage is a TODO.
 - **IDs from clients**: create requests carry a client-generated `Guid` v7; repeating a request with the same ID returns the existing record (idempotent), so the contracts are sync-ready now.
 - **Re-adding a removed item** restores the soft-deleted `LibraryEntry` with its history (one entry per user + item, ever). `POST` for an item already active in the library updates its status.
 - **Phones on Wi-Fi in v1**: in Development the API listens on all interfaces (plain HTTP); the client's API base URL is editable on the login screen and remembered; Android allows cleartext traffic for debug builds only; iOS gets a local-networking ATS exception for debug builds. Exact platform settings: verify against current Android/Apple docs when building.
 - **DB**: Postgres in OrbStack via `compose.yaml`. EF Core migrations; applied at API startup (single instance only; noted as a shortcut).
-- **Container**: API image via SDK container publish (`dotnet publish /t:PublishContainer`), no Dockerfile unless needed.
+- **Container**: API image from a `Dockerfile`, so `docker compose up` builds and runs the API next to Postgres.
 - **Secrets**: `dotnet user-secrets` locally (`Tmdb:ApiKey`), env vars (`Tmdb__ApiKey`) in compose/CI. Repo is public, so no keys in git.
-- **Testing**: xUnit; API integration tests via `WebApplicationFactory` + Testcontainers Postgres; catalog HTTP faked with a stub handler; ViewModel unit tests; Avalonia.Headless smoke test. TDD per the user's global rules.
+- **Testing**: xUnit; API integration tests via `WebApplicationFactory` + Testcontainers Postgres; catalog HTTP faked with a stub handler; ViewModel unit tests; Avalonia.Headless smoke test. TDD per the user's global rules. The native iOS client has Swift Testing unit tests, run from Xcode; they are not in CI.
 - **Style**: CSharpier (local dotnet tool), `.editorconfig`, `Nullable` on, `TreatWarningsAsErrors`, `AnalysisLevel` latest-recommended via `Directory.Build.props`; CPM via `Directory.Packages.props`; `global.json` pins SDK 10.0.403 (`rollForward: latestFeature`).
 - **Repo**: public GitHub, MIT. `main` is protected: both CI jobs must pass, auto-merge is on. GitHub Actions on PR/push: CSharpier check, build, test (ubuntu, Docker available), separate Android build job. iOS not in CI (macOS runner cost).
 - **Local mobile tooling deferred**: a desktop-only solution filter (`MediaTrack.Desktop.slnf`) for daily work; Android/iOS heads build once the user installs the tooling from `docs/setup.md`.
@@ -65,7 +66,7 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
 - Overall score skips empty criteria and is computed on read; shown with one decimal.
 - Single `TmdbClient` typed `HttpClient`, no catalog abstraction until a second source exists.
 - v1 tokens in memory only; migrations applied at API startup.
-- SDK container publish instead of a Dockerfile; desktop-only `.slnf` for daily builds.
+- Desktop-only `.slnf` for daily builds.
 - Client services are composed by hand in `App` instead of a DI container; add one when the object graph grows.
 - Adding an item sends only its catalog source and id; the API fetches the details from TMDB itself, so clients can't plant wrong metadata in the shared catalog cache.
 - Cover images load straight from TMDB's image CDN (`w500` size).

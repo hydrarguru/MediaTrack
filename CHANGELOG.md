@@ -25,3 +25,4 @@ All notable changes to this project are documented here. The format follows [Kee
 - iOS-style design system on every platform: color, type and spacing tokens (WCAG 2.2 AA contrast checked in tests), 44pt touch targets, visible focus ring, light and dark mode.
 - Responsive shell: sidebar on wide windows, bottom tab bar (Home, Library, Search) on phones, with a navigation stack per tab.
 - Item detail: log editor and episode notes open in sheets, half-step star ratings, delete asks for confirmation (also from a left swipe), Escape closes sheets.
+- Native SwiftUI iOS app scaffold in `ios/`: Xcode 16 project and shared scheme, design-system tokens, contract models, bearer-token API client, sign-in, Home, Library, Search and item detail. Swift Testing unit tests cover view-model flows, date and UUIDv7 handling, criteria presets and JSON decoding.
