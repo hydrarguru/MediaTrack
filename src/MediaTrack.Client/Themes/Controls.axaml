@@ -24,16 +24,18 @@
     <Setter Property="FontSize" Value="34" />
     <Setter Property="LineHeight" Value="41" />
     <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="-0.68" />
   </Style>
   <Style Selector="TextBlock.title2">
     <Setter Property="FontSize" Value="22" />
     <Setter Property="LineHeight" Value="28" />
     <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="-0.44" />
   </Style>
   <Style Selector="TextBlock.title3">
     <Setter Property="FontSize" Value="20" />
     <Setter Property="LineHeight" Value="25" />
-    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontWeight" Value="Bold" />
   </Style>
   <Style Selector="TextBlock.headline">
     <Setter Property="FontSize" Value="17" />
@@ -55,6 +57,13 @@
   <Style Selector="TextBlock.caption">
     <Setter Property="FontSize" Value="12" />
     <Setter Property="LineHeight" Value="16" />
+  </Style>
+  <Style Selector="TextBlock.eyebrow">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="LineHeight" Value="16" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="1.44" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
   </Style>
   <Style Selector="TextBlock.secondary">
     <Setter Property="Foreground" Value="{DynamicResource SecondaryLabelBrush}" />
@@ -95,6 +104,9 @@
     <Setter Property="RenderTransform" Value="none" />
   </Style>
 
+  <Style Selector="Button.filled, Button.tinted">
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
+  </Style>
   <Style Selector="Button.filled">
     <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
@@ -147,6 +159,17 @@
   </Style>
   <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Opacity" Value="0.7" />
+  </Style>
+
+  <!-- Covers: the outer border casts the shadow, an inner border clips the image. -->
+  <Style Selector="Border.cover">
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusCover}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource CoverShadow}" />
+  </Style>
+  <Style Selector="Border.cover > Border">
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusCover}" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="Background" Value="{DynamicResource FillBrush}" />
   </Style>
 
   <!-- Grouped lists -->

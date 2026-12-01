@@ -20,6 +20,7 @@
       <Color x:Key="TabBarBackgroundColor">#EBFFFFFF</Color>
       <Color x:Key="TabBarSelectedColor">#F6ECE3</Color>
       <Color x:Key="TabBarEdgeColor">#0F000000</Color>
+      <BoxShadows x:Key="CoverShadow">0 6 16 0 #2E000000</BoxShadows>
     </ResourceDictionary>
     <ResourceDictionary x:Key="Dark">
       <Color x:Key="BackgroundColor">#0E0E11</Color>
@@ -37,6 +38,7 @@
       <Color x:Key="TabBarBackgroundColor">#EB1E1E24</Color>
       <Color x:Key="TabBarSelectedColor">#29FFB36B</Color>
       <Color x:Key="TabBarEdgeColor">#14FFFFFF</Color>
+      <BoxShadows x:Key="CoverShadow">0 0 0 0 Transparent</BoxShadows>
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 
@@ -71,9 +73,10 @@
   <sys:Double x:Key="Space32">32</sys:Double>
   <Thickness x:Key="ScreenMarginCompact">16</Thickness>
   <Thickness x:Key="ScreenMarginWide">20</Thickness>
-  <CornerRadius x:Key="RadiusCell">10</CornerRadius>
-  <CornerRadius x:Key="RadiusCover">6</CornerRadius>
-  <CornerRadius x:Key="RadiusSheet">12</CornerRadius>
+  <CornerRadius x:Key="RadiusCell">12</CornerRadius>
+  <CornerRadius x:Key="RadiusCover">8</CornerRadius>
+  <CornerRadius x:Key="RadiusSheet">16</CornerRadius>
+  <CornerRadius x:Key="RadiusPill">999</CornerRadius>
   <sys:Double x:Key="MinHitTarget">44</sys:Double>
   <GridLength x:Key="SidebarWidth">240</GridLength>
   <sys:Double x:Key="CompactBreakpoint">700</sys:Double>

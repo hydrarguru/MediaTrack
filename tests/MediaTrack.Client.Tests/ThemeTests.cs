@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
+using Avalonia.Styling;
 using MediaTrack.Client.Controls;
 
 namespace MediaTrack.Client.Tests;
@@ -71,6 +72,67 @@ public sealed class ThemeTests
 
         Assert.Same(Brushes.Red, icon.Foreground);
         Assert.Equal(new Size(22, 22), icon.Bounds.Size);
+    }
+
+    [AvaloniaFact]
+    public void EyebrowIsSmallBoldAccent()
+    {
+        var eyebrow = Text("eyebrow");
+        new Window { Content = eyebrow }.Show();
+
+        Assert.Equal((12, 16), (eyebrow.FontSize, eyebrow.LineHeight));
+        Assert.Equal(FontWeight.Bold, eyebrow.FontWeight);
+        Assert.True(Application.Current!.TryGetResource("AccentTextBrush", null, out var accent));
+        Assert.Same(accent, eyebrow.Foreground);
+    }
+
+    [AvaloniaFact]
+    public void DisplayTitlesAreBoldAndTight()
+    {
+        var largeTitle = Text("largeTitle");
+        var title2 = Text("title2");
+        var title3 = Text("title3");
+        var panel = new StackPanel();
+        panel.Children.AddRange([largeTitle, title2, title3]);
+        new Window { Content = panel }.Show();
+
+        Assert.All([largeTitle, title2, title3], t => Assert.Equal(FontWeight.Bold, t.FontWeight));
+        Assert.True(largeTitle.LetterSpacing < 0);
+        Assert.True(title2.LetterSpacing < 0);
+    }
+
+    [AvaloniaFact]
+    public void ButtonsArePills()
+    {
+        var filled = Button("filled", "Save");
+        var tinted = Button("tinted", "Add");
+        var panel = new StackPanel();
+        panel.Children.AddRange([filled, tinted]);
+        new Window { Content = panel }.Show();
+
+        Assert.Equal(new CornerRadius(999), filled.CornerRadius);
+        Assert.Equal(new CornerRadius(999), tinted.CornerRadius);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Light", true)]
+    [InlineData("Dark", false)]
+    public void CoverHasShadowOnlyInLight(string variantName, bool expectShadow)
+    {
+        var cover = new Border();
+        cover.Classes.Add("cover");
+        new Window
+        {
+            RequestedThemeVariant = variantName == "Light" ? ThemeVariant.Light : ThemeVariant.Dark,
+            Content = cover,
+        }.Show();
+
+        var visible = false;
+        foreach (var shadow in cover.BoxShadow)
+        {
+            visible |= shadow.Color.A > 0;
+        }
+        Assert.Equal(expectShadow, visible);
     }
 
     private static Button Button(string cls, string? content)
