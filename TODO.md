@@ -6,7 +6,7 @@
 
 ## Later
 
-- Native SwiftUI iOS app (follows docs/superpowers/specs/2026-12-01-ios-design-system-design.md)
+- Native SwiftUI iOS app: finish log editing, episode tracking, iPad sidebar and reselect-tab-to-root (scaffold in `ios/`, see docs/ios.md)
 - Web client (revisit Avalonia Browser accessibility vs. a separate web client)
 - Follow the system text size (iOS Dynamic Type)
 - Respect the OS reduced-motion setting once the app has transitions
