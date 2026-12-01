@@ -152,19 +152,49 @@ public sealed class TvDetailTests : IDisposable
     }
 
     [Fact]
-    public async Task SavingANoteMarksTheEpisodeWithIt()
+    public async Task OpeningAnEpisodeLoadsItsNoteAndDate()
+    {
+        var vm = await SeasonOneOpenAsync();
+
+        vm.OpenEpisodeCommand.Execute(vm.Episodes[0]);
+
+        Assert.Same(vm.Episodes[0], vm.EditingEpisode);
+        Assert.Equal("Great", vm.EpisodeNote);
+        Assert.Equal(new DateTime(2026, 11, 1), vm.EpisodeWatchedOn);
+        Assert.True(vm.IsAnySheetOpen);
+    }
+
+    [Fact]
+    public async Task SavingAnEpisodeSendsItsNoteAndDate()
     {
         var vm = await SeasonOneOpenAsync();
         _stub.On("PUT", $"{_base}/episodes/1/3", "", HttpStatusCode.NoContent);
-        vm.Episodes[2].Note = "Cliffhanger";
+        vm.OpenEpisodeCommand.Execute(vm.Episodes[2]);
+        vm.EpisodeNote = "Cliffhanger";
+        vm.EpisodeWatchedOn = new DateTime(2026, 10, 5);
 
-        await vm.SaveEpisodeNoteCommand.ExecuteAsync(vm.Episodes[2]);
+        await vm.SaveEpisodeCommand.ExecuteAsync(null);
 
         using var body = JsonDocument.Parse(
             _stub.Requests.Last(r => r.Method == HttpMethod.Put).Body!
         );
         Assert.Equal("Cliffhanger", body.RootElement.GetProperty("note").GetString());
+        Assert.Equal("2026-10-05", body.RootElement.GetProperty("watchedOn").GetString());
         Assert.True(vm.Episodes[2].IsWatched);
+        Assert.Equal("Cliffhanger", vm.Episodes[2].Note);
         Assert.Equal(2, vm.Seasons[0].WatchedCount);
+        Assert.Null(vm.EditingEpisode);
+    }
+
+    [Fact]
+    public async Task ClosingTheEpisodeSheetSendsNothing()
+    {
+        var vm = await SeasonOneOpenAsync();
+        vm.OpenEpisodeCommand.Execute(vm.Episodes[2]);
+
+        vm.CloseEpisodeCommand.Execute(null);
+
+        Assert.Null(vm.EditingEpisode);
+        Assert.DoesNotContain(_stub.Requests, r => r.Method == HttpMethod.Put);
     }
 }
