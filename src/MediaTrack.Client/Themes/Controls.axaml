@@ -198,4 +198,25 @@
     <Setter Property="TextAlignment" Value="Center" />
     <Setter Property="Foreground" Value="{DynamicResource SecondaryLabelBrush}" />
   </Style>
+  <!-- Tab bar -->
+  <Style Selector="RadioButton.tab">
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryLabelBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter
+          Name="PART_ContentPresenter"
+          Background="Transparent"
+          Content="{TemplateBinding Content}"
+          Foreground="{TemplateBinding Foreground}"
+          HorizontalContentAlignment="Center"
+          VerticalContentAlignment="Center"
+          Padding="0,6"
+        />
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="RadioButton.tab:checked">
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+  </Style>
 </Styles>

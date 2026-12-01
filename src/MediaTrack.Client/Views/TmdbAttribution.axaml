@@ -1,0 +1,19 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  x:Class="MediaTrack.Client.Views.TmdbAttribution"
+>
+  <StackPanel Spacing="6">
+    <Image
+      x:Name="TmdbLogo"
+      Source="/Assets/tmdb-logo.png"
+      Height="12"
+      HorizontalAlignment="Left"
+      AutomationProperties.Name="TMDB"
+    />
+    <TextBlock
+      Classes="caption secondary"
+      Text="This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB."
+    />
+  </StackPanel>
+</UserControl>
