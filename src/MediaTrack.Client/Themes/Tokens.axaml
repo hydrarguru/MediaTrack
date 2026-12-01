@@ -12,7 +12,7 @@
       <Color x:Key="SecondaryLabelColor">#BF3C3C43</Color>
       <Color x:Key="SeparatorColor">#4A3C3C43</Color>
       <Color x:Key="AccentColor">#0066CC</Color>
-      <Color x:Key="AccentTextColor">#0066CC</Color>
+      <Color x:Key="AccentTextColor">#0060C0</Color>
       <Color x:Key="OnAccentColor">#FFFFFF</Color>
       <Color x:Key="DestructiveColor">#FF3B30</Color>
       <Color x:Key="DestructiveTextColor">#D70015</Color>

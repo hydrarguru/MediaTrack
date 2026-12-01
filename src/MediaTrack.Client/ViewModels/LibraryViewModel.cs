@@ -48,18 +48,29 @@ public partial class LibraryViewModel(
     private async Task LoadAsync()
     {
         Error = null;
+        var type = Type;
+        List<LibraryItemViewModel> items;
         try
         {
-            _all = (await api.GetLibraryAsync(Type))
+            items = (await api.GetLibraryAsync(type))
                 .Select(e => new LibraryItemViewModel(e))
                 .ToList();
         }
         catch (ApiException e)
         {
-            Error = e.Message;
+            if (type == Type)
+            {
+                Error = e.Message;
+            }
             return;
         }
 
+        // A load for a type the user already switched away from may finish last.
+        if (type != Type)
+        {
+            return;
+        }
+        _all = items;
         foreach (var item in _all)
         {
             item.LoadCoverCommand.Execute(null);

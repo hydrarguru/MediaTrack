@@ -73,4 +73,12 @@ public sealed class StarRatingTests
         Assert.True(rating.Focusable);
         Assert.True(rating.Bounds.Height >= 44);
     }
+
+    [AvaloniaFact]
+    public void HasAFocusRingForKeyboardUsers()
+    {
+        var rating = Shown();
+
+        Assert.NotNull(rating.FocusAdorner);
+    }
 }

@@ -96,6 +96,25 @@ public sealed class AccessibilityTests
         );
     }
 
+    [AvaloniaFact]
+    public async Task SaveErrorsShowInsideTheOpenSheet()
+    {
+        var vm = await DetailAsync("Thrones");
+        var window = Show(new ItemDetailView { DataContext = vm }, 390);
+        vm.AddLogCommand.Execute(null);
+
+        vm.Error = "The finish date can't be before the start date.";
+        window.UpdateLayout();
+
+        var sheet = window
+            .GetVisualDescendants()
+            .OfType<Border>()
+            .Single(b => b.Name == "LogSheet");
+        Assert.Contains(sheet.GetVisualDescendants().OfType<TextBlock>(), t =>
+            t.Text == vm.Error && t.IsEffectivelyVisible
+        );
+    }
+
     private static bool HasName(Control control) =>
         !string.IsNullOrWhiteSpace(AutomationProperties.GetName(control))
         || control is ContentControl { Content: string text } && !string.IsNullOrWhiteSpace(text)

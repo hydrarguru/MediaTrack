@@ -61,6 +61,18 @@
   </Style>
 
   <!-- Icons -->
+  <Style Selector="controls|StarRating">
+    <Setter Property="FocusAdorner">
+      <FocusAdornerTemplate>
+        <Border
+          BorderThickness="2"
+          BorderBrush="{DynamicResource AccentBrush}"
+          CornerRadius="6"
+          Margin="-2"
+        />
+      </FocusAdornerTemplate>
+    </Setter>
+  </Style>
   <Style Selector="controls|Icon">
     <Setter Property="Width" Value="22" />
     <Setter Property="Height" Value="22" />

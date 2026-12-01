@@ -39,6 +39,29 @@ public sealed class ContrastTests
         }
     }
 
+    [AvaloniaTheory]
+    [InlineData("Light")]
+    [InlineData("Dark")]
+    public void TintedButtonTextMeetsAa(string variantName)
+    {
+        var variant = variantName == "Light" ? ThemeVariant.Light : ThemeVariant.Dark;
+        foreach (var page in new[] { "GroupedBackgroundColor", "SecondaryGroupedBackgroundColor" })
+        {
+            var fill = Over(Resolve("FillColor", variant), Resolve(page, variant));
+
+            var ratio = Ratio(Resolve("AccentTextColor", variant), fill);
+
+            Assert.True(ratio >= 4.5, $"Tinted text on {page} ({variantName}) is {ratio:0.00}:1");
+        }
+    }
+
+    private static Color Over(Color top, Color bottom)
+    {
+        var a = top.A / 255.0;
+        byte Mix(byte t, byte b) => (byte)Math.Round(t * a + b * (1 - a));
+        return Color.FromRgb(Mix(top.R, bottom.R), Mix(top.G, bottom.G), Mix(top.B, bottom.B));
+    }
+
     private static Color Resolve(string key, ThemeVariant variant)
     {
         Assert.True(

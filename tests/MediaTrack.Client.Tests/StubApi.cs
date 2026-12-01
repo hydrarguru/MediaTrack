@@ -8,7 +8,13 @@ public sealed class StubApi : HttpMessageHandler
 {
     private readonly Dictionary<string, (HttpStatusCode Status, string Json)> _routes = [];
 
+    private readonly Dictionary<string, TaskCompletionSource> _holds = [];
+
     public List<(HttpMethod Method, string PathAndQuery, string? Body)> Requests { get; } = [];
+
+    public TaskCompletionSource Hold(string method, string pathAndQuery) =>
+        _holds[$"{method} {pathAndQuery}"] = new TaskCompletionSource();
+
     public bool IsUnreachable { get; set; }
 
     public StubApi On(
@@ -50,6 +56,10 @@ public sealed class StubApi : HttpMessageHandler
             ? null
             : await request.Content.ReadAsStringAsync(cancellationToken);
         Requests.Add((request.Method, request.RequestUri!.PathAndQuery, body));
+        if (_holds.TryGetValue($"{request.Method} {request.RequestUri.PathAndQuery}", out var hold))
+        {
+            await hold.Task;
+        }
         return
             _routes.TryGetValue(
                 $"{request.Method} {request.RequestUri.PathAndQuery}",

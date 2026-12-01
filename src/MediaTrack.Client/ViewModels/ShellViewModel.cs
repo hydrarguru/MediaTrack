@@ -108,9 +108,16 @@ public partial class ShellViewModel : ViewModelBase
         }
     }
 
-    [RelayCommand]
+    private bool CanLeavePage =>
+        CanGoBack && CurrentPage is not ItemDetailViewModel { IsAnySheetOpen: true };
+
+    [RelayCommand(CanExecute = nameof(CanLeavePage))]
     private void Back()
     {
+        if (!CanLeavePage)
+        {
+            return;
+        }
         Navigator.Pop();
         Reload(CurrentPage);
     }
@@ -127,6 +134,7 @@ public partial class ShellViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(CurrentPage));
         OnPropertyChanged(nameof(CanGoBack));
+        BackCommand.NotifyCanExecuteChanged();
     }
 
     private void OpenFromHome(LibraryEntryResponse entry) =>
@@ -142,6 +150,13 @@ public partial class ShellViewModel : ViewModelBase
             navigator.Pop();
             Reload(navigator.Current);
         });
+        detail.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ItemDetailViewModel.IsAnySheetOpen))
+            {
+                BackCommand.NotifyCanExecuteChanged();
+            }
+        };
         navigator.Push(detail);
         detail.LoadCommand.Execute(null);
     }

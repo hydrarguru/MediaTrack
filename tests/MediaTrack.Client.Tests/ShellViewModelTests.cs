@@ -155,4 +155,19 @@ public sealed class ShellViewModelTests
         detail.BackCommand.Execute(null);
         Assert.Same(home, vm.CurrentPage);
     }
+
+    [Fact]
+    public async Task BackIsBlockedWhileASheetIsOpen()
+    {
+        var vm = await ShellAsync(WithHeat());
+        var detail = await OpenHeatInLibraryAsync(vm);
+        detail.AddLogCommand.Execute(null);
+
+        Assert.False(vm.BackCommand.CanExecute(null));
+        vm.BackCommand.Execute(null);
+        Assert.Same(detail, vm.CurrentPage);
+
+        detail.CancelEditCommand.Execute(null);
+        Assert.True(vm.BackCommand.CanExecute(null));
+    }
 }
