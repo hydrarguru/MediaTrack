@@ -160,3 +160,56 @@ struct ViewModelTests {
         #expect(model.errorMessage == "Try again.")
     }
 }
+
+@MainActor
+struct ConnectionModelTests {
+    @Test
+    func startsChecking() {
+        let model = ConnectionModel()
+
+        #expect(model.state == .checking)
+        #expect(model.label == "Checking…")
+    }
+
+    @Test
+    func healthyApiConnects() async {
+        let model = ConnectionModel()
+
+        await model.refresh(api: StubAPI(health: [.success(true)]))
+
+        #expect(model.state == .connected)
+        #expect(model.label == "Connected")
+    }
+
+    @Test
+    func unhealthyApiIsUnreachable() async {
+        let model = ConnectionModel()
+
+        await model.refresh(api: StubAPI(health: [.success(false)]))
+
+        #expect(model.state == .unreachable)
+        #expect(model.label == "API unavailable")
+    }
+
+    @Test
+    func threwErrorIsUnreachable() async {
+        let model = ConnectionModel()
+
+        await model.refresh(api: StubAPI(health: [.failure(.unauthorized)]))
+
+        #expect(model.state == .unreachable)
+        #expect(model.label == "API unavailable")
+    }
+
+    @Test
+    func recoversOnTheNextRefresh() async {
+        let model = ConnectionModel()
+        let stub = StubAPI(health: [.success(false), .success(true)])
+
+        await model.refresh(api: stub)
+        #expect(model.state == .unreachable)
+
+        await model.refresh(api: stub)
+        #expect(model.state == .connected)
+    }
+}

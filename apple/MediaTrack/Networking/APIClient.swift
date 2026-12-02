@@ -47,6 +47,22 @@ actor APIClient: MediaTrackAPI {
         _ = try await perform(request, baseURL: baseURL, session: session)
     }
 
+    func checkHealth() async throws -> Bool {
+        var request = URLRequest(url: try makeURL(path: "health"))
+        request.httpMethod = "GET"
+        request.timeoutInterval = 5
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        do {
+            let (_, response) = try await session.data(for: request)
+            guard let http = response as? HTTPURLResponse else { return false }
+            return (200..<300).contains(http.statusCode)
+        } catch let error as URLError where error.code == .cancelled {
+            throw CancellationError()
+        } catch {
+            throw APIError.unreachable(baseURL)
+        }
+    }
+
     func home() async throws -> HomeResponse {
         try await get("api/home")
     }

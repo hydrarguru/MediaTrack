@@ -64,6 +64,7 @@ actor StubAPI: MediaTrackAPI {
     private let logsError: APIError?
     private let addResponse: LibraryEntry
     private let addError: APIError?
+    private var healthResults: [Result<Bool, APIError>]
 
     private(set) var addRequests: [AddToLibraryRequest] = []
 
@@ -77,7 +78,8 @@ actor StubAPI: MediaTrackAPI {
         logs: [LogEntry] = [],
         logsError: APIError? = nil,
         addResponse: LibraryEntry = Fixtures.libraryEntry(),
-        addError: APIError? = nil
+        addError: APIError? = nil,
+        health: [Result<Bool, APIError>] = [.success(true)]
     ) {
         homeResponse = home
         self.homeError = homeError
@@ -89,6 +91,15 @@ actor StubAPI: MediaTrackAPI {
         self.logsError = logsError
         self.addResponse = addResponse
         self.addError = addError
+        healthResults = health
+    }
+
+    func checkHealth() async throws -> Bool {
+        let next =
+            healthResults.count > 1
+            ? healthResults.removeFirst()
+            : healthResults.first ?? .success(true)
+        return try next.get()
     }
 
     func home() async throws -> HomeResponse {

@@ -42,6 +42,17 @@ struct PaletteTests {
         #expect(resolved == UIColor(hex: expected))
     }
 
+    @Test(arguments: [
+        (UIUserInterfaceStyle.dark, UInt32(0x34C7_59FF)),
+        (UIUserInterfaceStyle.light, UInt32(0x1B7F_3BFF)),
+    ])
+    func statusOnlineResolvesPerMode(style: UIUserInterfaceStyle, expected: UInt32) {
+        let resolved = UIColor(Palette.statusOnline)
+            .resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
+
+        #expect(resolved == UIColor(hex: expected))
+    }
+
     @Test
     func tabBarColorsExist() {
         let dark = UITraitCollection(userInterfaceStyle: .dark)
