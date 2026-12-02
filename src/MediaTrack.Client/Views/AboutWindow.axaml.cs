@@ -14,15 +14,17 @@ public partial class AboutWindow : Window
 
     public static void ShowFor(Visual anchor)
     {
-        var about = new AboutWindow();
-        if (TopLevel.GetTopLevel(anchor) is Window owner)
+        if (TopLevel.GetTopLevel(anchor) is not Window owner)
         {
-            about.Show(owner);
+            new AboutWindow().Show();
+            return;
         }
-        else
+        if (owner.OwnedWindows.FirstOrDefault(window => window is AboutWindow) is AboutWindow about)
         {
-            about.Show();
+            about.Activate();
+            return;
         }
+        new AboutWindow().Show(owner);
     }
 
     protected override void OnKeyDown(KeyEventArgs e)

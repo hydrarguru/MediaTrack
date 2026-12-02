@@ -98,6 +98,7 @@
   <sys:Double x:Key="MinHitTarget">44</sys:Double>
   <sys:Double x:Key="SpacingSidebarItem">4</sys:Double>
   <sys:Double x:Key="ProgressCardHeight">140</sys:Double>
+  <sys:Double x:Key="ProgressCardWidth">380</sys:Double>
   <sys:Double x:Key="ProgressCardCoverWidth">72</sys:Double>
   <sys:Double x:Key="ProgressCardCoverHeight">108</sys:Double>
   <GridLength x:Key="SidebarWidth">240</GridLength>

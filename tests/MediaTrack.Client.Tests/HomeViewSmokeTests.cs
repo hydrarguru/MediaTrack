@@ -81,7 +81,7 @@ public sealed class HomeViewSmokeTests
 
         var card = Assert.Single(window.GetVisualDescendants().OfType<ProgressCard>());
         var heading = card.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == title);
-        Assert.Equal(2, heading.MaxLines);
+        Assert.True(heading.Bounds.Height <= 50, $"Title is {heading.Bounds.Height} tall");
     }
 
     [AvaloniaFact]

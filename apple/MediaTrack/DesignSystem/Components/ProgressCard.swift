@@ -6,7 +6,7 @@ struct ProgressCard: View {
     var body: some View {
         HStack(spacing: Metrics.space16) {
             CoverImage(url: entry.item.coverUrl)
-                .frame(width: 72)
+                .frame(width: Metrics.progressCardCoverWidth)
             VStack(alignment: .leading, spacing: Metrics.space4) {
                 Text(entry.item.title)
                     .font(TypeRamp.title3)
@@ -26,7 +26,7 @@ struct ProgressCard: View {
             .foregroundStyle(Palette.progressCardForeground)
         }
         .padding(Metrics.space16)
-        .frame(height: 140)
+        .frame(height: Metrics.progressCardHeight)
         .background {
             ZStack {
                 Palette.fill

@@ -144,6 +144,36 @@ public sealed class SearchViewModelTests
     }
 
     [Fact]
+    public async Task ClearingTheQueryDropsAnInFlightSearch()
+    {
+        var hold = _stub.Hold("GET", "/api/catalog/movies?query=heat");
+        var vm = new SearchViewModel(await _stub.LoggedInClientAsync()) { Query = "heat" };
+        var search = vm.SearchCommand.ExecuteAsync(null);
+
+        vm.Query = "";
+        hold.SetResult();
+        await search;
+
+        Assert.Empty(vm.Results);
+        Assert.False(vm.HasSearched);
+        Assert.False(vm.IsActive);
+    }
+
+    [Fact]
+    public async Task ChangingMediaTypeClearsTheResults()
+    {
+        var vm = new SearchViewModel(await _stub.LoggedInClientAsync()) { Query = "heat" };
+        await vm.SearchCommand.ExecuteAsync(null);
+        Assert.Single(vm.Results);
+
+        vm.SearchType = SearchViewModel.SearchTypes.Single(t => t.Type == MediaType.Book);
+
+        Assert.Empty(vm.Results);
+        Assert.False(vm.HasSearched);
+        Assert.True(vm.IsActive);
+    }
+
+    [Fact]
     public async Task BlankQueryDoesNotCallTheApi()
     {
         var vm = new SearchViewModel(await _stub.LoggedInClientAsync()) { Query = "  " };

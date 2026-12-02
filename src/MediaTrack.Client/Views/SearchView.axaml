@@ -16,6 +16,18 @@
         <TextBlock Text="{Binding Error}" VerticalAlignment="Center" />
       </StackPanel>
     </Border>
+    <TextBlock
+      Classes="subheadline secondary"
+      Text="Searching…"
+      IsVisible="{Binding IsSearching}"
+    />
+    <StackPanel IsVisible="{Binding HasSearched}">
+      <TextBlock
+        Classes="subheadline secondary"
+        Text="No results. Try another title."
+        IsVisible="{Binding !Results.Count}"
+      />
+    </StackPanel>
     <Border Classes="group" IsVisible="{Binding !!Results.Count}">
       <ItemsControl ItemsSource="{Binding Results}">
         <ItemsControl.ItemTemplate>

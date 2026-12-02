@@ -19,6 +19,8 @@ public partial class SearchViewModel(ApiClient api) : ViewModelBase
         new(MediaType.Game, "Games"),
     ];
 
+    private int _searchGeneration;
+
     public ObservableCollection<SearchResultViewModel> Results { get; } = [];
 
     [ObservableProperty]
@@ -27,17 +29,24 @@ public partial class SearchViewModel(ApiClient api) : ViewModelBase
     [ObservableProperty]
     public partial string Query { get; set; } = "";
 
+    [ObservableProperty]
+    public partial bool IsSearching { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasSearched { get; private set; }
+
     public bool IsActive => !string.IsNullOrWhiteSpace(Query) || Results.Count > 0;
 
     partial void OnQueryChanged(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
         {
-            Results.Clear();
-            Error = null;
+            Clear();
         }
         OnPropertyChanged(nameof(IsActive));
     }
+
+    partial void OnSearchTypeChanged(SearchTypeOption value) => Clear();
 
     [ObservableProperty]
     public partial LibraryStatus AddAs { get; set; } = LibraryStatus.Planned;
@@ -53,21 +62,49 @@ public partial class SearchViewModel(ApiClient api) : ViewModelBase
             return;
         }
 
+        var generation = ++_searchGeneration;
         Error = null;
         Results.Clear();
+        HasSearched = false;
+        IsSearching = true;
+        CatalogItem[] found;
         try
         {
-            foreach (var item in await api.SearchAsync(SearchType.Type, Query.Trim()))
-            {
-                var result = new SearchResultViewModel(item);
-                Results.Add(result);
-                result.LoadCoverCommand.Execute(null);
-            }
+            found = await api.SearchAsync(SearchType.Type, Query.Trim());
         }
         catch (ApiException e)
         {
+            if (generation != _searchGeneration)
+            {
+                return;
+            }
+            IsSearching = false;
             Error = e.Message;
+            return;
         }
+
+        if (generation != _searchGeneration)
+        {
+            return;
+        }
+        foreach (var item in found)
+        {
+            var result = new SearchResultViewModel(item);
+            Results.Add(result);
+            result.LoadCoverCommand.Execute(null);
+        }
+        HasSearched = true;
+        IsSearching = false;
+    }
+
+    private void Clear()
+    {
+        _searchGeneration++;
+        Results.Clear();
+        Error = null;
+        IsSearching = false;
+        HasSearched = false;
+        OnPropertyChanged(nameof(IsActive));
     }
 
     [RelayCommand]

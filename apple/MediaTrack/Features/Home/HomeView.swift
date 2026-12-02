@@ -124,6 +124,10 @@ struct HomeView: View {
                                 .foregroundStyle(Palette.secondaryLabel)
                         }
                         .buttonStyle(.plain)
+                        .frame(
+                            minWidth: Metrics.minHitTarget,
+                            minHeight: Metrics.minHitTarget
+                        )
                         .accessibilityLabel("Clear search")
                     }
                 }
@@ -180,6 +184,12 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: Metrics.space12) {
                 if let errorMessage = model.search.errorMessage {
                     ErrorBanner(message: errorMessage)
+                } else if model.search.isLoading {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, Metrics.space24)
+                } else if model.hasSearched && model.search.results.isEmpty {
+                    EmptyState(message: "No results. Try another title.")
                 } else if !model.search.results.isEmpty {
                     GroupedCard {
                         SearchResultsList(
@@ -218,7 +228,7 @@ struct HomeView: View {
                             ForEach(entries) { entry in
                                 NavigationLink(value: entry) {
                                     ProgressCard(entry: entry)
-                                        .frame(width: 380)
+                                        .frame(width: Metrics.progressCardCardWidth)
                                 }
                                 .buttonStyle(.plain)
                             }

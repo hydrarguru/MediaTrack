@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 using MediaTrack.Client.ViewModels;
 using MediaTrack.Client.Views;
@@ -38,6 +39,18 @@ public sealed class AboutWindowSmokeTests
             Assert.Single(visible.OfType<Image>(), i => i.Name == "PoweredByGoogle").Source
         );
         Assert.Contains(visible.OfType<TextBlock>(), t => t.Text?.Contains("IGDB") == true);
+    }
+
+    [AvaloniaFact]
+    public void EscapeClosesTheWindow()
+    {
+        var window = ShowAbout();
+
+        window.RaiseEvent(
+            new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Escape }
+        );
+
+        Assert.False(window.IsVisible);
     }
 
     [AvaloniaFact]

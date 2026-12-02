@@ -11,6 +11,7 @@ final class HomeModel {
     var searchQuery = ""
     var searchType: MediaType = .movie
     var searchStatus: LibraryStatus = .planned
+    private(set) var hasSearched = false
     let search = SearchModel()
 
     var hero: LibraryEntry? { home?.inProgress.first }
@@ -28,13 +29,21 @@ final class HomeModel {
 
     func updateSearchQuery(_ text: String) {
         searchQuery = text
+        hasSearched = false
         if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             search.clear()
         }
     }
 
     func performSearch(api: any MediaTrackAPI) async {
+        guard !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            search.clear()
+            hasSearched = false
+            return
+        }
+        hasSearched = false
         await search.search(api: api, type: searchType, query: searchQuery)
+        hasSearched = search.errorMessage == nil
     }
 
     func load(api: any MediaTrackAPI) async {

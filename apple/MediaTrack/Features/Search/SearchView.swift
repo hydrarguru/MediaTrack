@@ -38,10 +38,14 @@ struct SearchView: View {
                 }
             } else {
                 Section {
-                    SearchResultsList(results: model.results, addedIDs: model.addedIDs) {
-                        item in
-                        Task {
-                            await model.add(api: api, item: item, status: addAs)
+                    ForEach(model.results) { item in
+                        SearchResultRow(
+                            item: item,
+                            isAdded: model.addedIDs.contains(item.id)
+                        ) {
+                            Task {
+                                await model.add(api: api, item: item, status: addAs)
+                            }
                         }
                     }
 

@@ -62,6 +62,7 @@ struct SearchResultRow: View {
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
+                .frame(minHeight: Metrics.minHitTarget)
                 .accessibilityLabel("Add \(item.title)")
             }
         }
