@@ -17,6 +17,8 @@ final class HomeModel {
 
     var otherInProgress: [LibraryEntry] { Array(home?.inProgress.dropFirst() ?? []) }
 
+    var inProgress: [LibraryEntry] { home?.inProgress ?? [] }
+
     var showsSearchResults: Bool {
         !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             || !search.results.isEmpty

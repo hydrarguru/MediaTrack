@@ -28,7 +28,11 @@ struct HomeView: View {
             .ignoresSafeArea(edges: model.hero == nil ? [] : .top)
         #endif
         .background(Palette.groupedBackground)
-        .navigationTitle(model.hero == nil ? "Home" : "")
+        #if os(macOS)
+            .navigationTitle("Home")
+        #else
+            .navigationTitle(model.hero == nil ? "Home" : "")
+        #endif
         .heroToolbarBackground(hidden: model.hero != nil)
         .refreshable {
             await model.load(api: api)
@@ -54,9 +58,11 @@ struct HomeView: View {
 
     private var homeSections: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let hero = model.hero {
-                HeroSection(entry: hero)
-            }
+            #if os(iOS)
+                if let hero = model.hero {
+                    HeroSection(entry: hero)
+                }
+            #endif
 
             VStack(alignment: .leading, spacing: Metrics.space24) {
                 if let errorMessage = model.errorMessage {
@@ -64,11 +70,15 @@ struct HomeView: View {
                 }
 
                 if let home = model.home {
-                    if model.hero == nil {
-                        inProgressSection(home.inProgress)
-                    } else if !model.otherInProgress.isEmpty {
-                        inProgressSection(model.otherInProgress)
-                    }
+                    #if os(macOS)
+                        macInProgressSection(home.inProgress)
+                    #else
+                        if model.hero == nil {
+                            inProgressSection(home.inProgress)
+                        } else if !model.otherInProgress.isEmpty {
+                            inProgressSection(model.otherInProgress)
+                        }
+                    #endif
                     recentLogsSection(home.recentLogs)
                 } else if model.isLoading {
                     ProgressView()
@@ -193,6 +203,32 @@ struct HomeView: View {
         }
     #endif
 
+    #if os(macOS)
+        private func macInProgressSection(_ entries: [LibraryEntry]) -> some View {
+            VStack(alignment: .leading, spacing: Metrics.space12) {
+                SectionHeader(title: "In progress")
+                if entries.isEmpty {
+                    EmptyState(
+                        message:
+                            "Nothing in progress. Set an item's status to In progress to see it here."
+                    )
+                } else {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        LazyHStack(spacing: Metrics.space12) {
+                            ForEach(entries) { entry in
+                                NavigationLink(value: entry) {
+                                    ProgressCard(entry: entry)
+                                        .frame(width: 380)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    #endif
+
     private func inProgressSection(_ entries: [LibraryEntry]) -> some View {
         VStack(alignment: .leading, spacing: Metrics.space12) {
             SectionHeader(title: "In progress")
@@ -295,40 +331,42 @@ private struct RecentLogRow: View {
     }
 }
 
-private struct HeroSection: View {
-    let entry: LibraryEntry
+#if os(iOS)
+    private struct HeroSection: View {
+        let entry: LibraryEntry
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: Metrics.space8) {
-            HeroBackdrop(url: entry.item.coverUrl)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(entry.item.type.heroEyebrow).eyebrow()
-                Text(entry.item.title)
-                    .font(TypeRamp.largeTitle)
-                    .foregroundStyle(Palette.label)
-                    .lineLimit(3)
-                Text(meta)
-                    .font(TypeRamp.footnote)
-                    .foregroundStyle(Palette.secondaryLabel)
-                NavigationLink(value: entry) {
-                    Text("Open")
-                        .font(TypeRamp.headline)
-                        .foregroundStyle(Palette.onAccent)
-                        .padding(.horizontal, Metrics.space20)
-                        .frame(minHeight: Metrics.minHitTarget)
-                        .background(Palette.accent, in: Capsule())
+        var body: some View {
+            VStack(alignment: .leading, spacing: Metrics.space8) {
+                HeroBackdrop(url: entry.item.coverUrl)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(entry.item.type.heroEyebrow).eyebrow()
+                    Text(entry.item.title)
+                        .font(TypeRamp.largeTitle)
+                        .foregroundStyle(Palette.label)
+                        .lineLimit(3)
+                    Text(meta)
+                        .font(TypeRamp.footnote)
+                        .foregroundStyle(Palette.secondaryLabel)
+                    NavigationLink(value: entry) {
+                        Text("Open")
+                            .font(TypeRamp.headline)
+                            .foregroundStyle(Palette.onAccent)
+                            .padding(.horizontal, Metrics.space20)
+                            .frame(minHeight: Metrics.minHitTarget)
+                            .background(Palette.accent, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 6)
+                    .accessibilityLabel("Open \(entry.item.title)")
                 }
-                .buttonStyle(.plain)
-                .padding(.top, 6)
-                .accessibilityLabel("Open \(entry.item.title)")
+                .padding(.horizontal, Metrics.screenMargin)
             }
-            .padding(.horizontal, Metrics.screenMargin)
+        }
+
+        private var meta: String {
+            [entry.item.year.map(String.init), entry.status.label]
+                .compactMap { $0 }
+                .joined(separator: " · ")
         }
     }
-
-    private var meta: String {
-        [entry.item.year.map(String.init), entry.status.label]
-            .compactMap { $0 }
-            .joined(separator: " · ")
-    }
-}
+#endif

@@ -20,10 +20,6 @@ public partial class HomeViewModel(ApiClient api, Action<LibraryEntryResponse>? 
     [ObservableProperty]
     public partial string? Error { get; set; }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ExtendsUnderStatusBar))]
-    public partial LibraryItemViewModel? Hero { get; private set; }
-
     public override bool ExtendsUnderStatusBar => false;
 
     [RelayCommand]
@@ -46,9 +42,8 @@ public partial class HomeViewModel(ApiClient api, Action<LibraryEntryResponse>? 
         {
             item.LoadCoverCommand.Execute(null);
         }
-        Hero = inProgress.FirstOrDefault();
         InProgress.Clear();
-        foreach (var item in inProgress.Skip(1))
+        foreach (var item in inProgress)
         {
             InProgress.Add(item);
         }

@@ -253,7 +253,7 @@ public sealed class ShellViewModelTests
         var home = Assert.IsType<HomeViewModel>(vm.CurrentPage);
         await home.LoadCommand.ExecuteAsync(null);
 
-        home.OpenCommand.Execute(home.Hero!.Entry);
+        home.OpenCommand.Execute(home.InProgress[0].Entry);
         var detail = Assert.IsType<ItemDetailViewModel>(vm.CurrentPage);
         Assert.Equal("Heat", detail.Entry.Item.Title);
 

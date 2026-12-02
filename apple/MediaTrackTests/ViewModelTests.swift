@@ -35,6 +35,21 @@ struct ViewModelTests {
     }
 
     @Test
+    func homeExposesAllInProgressForTheCardSection() async {
+        let heat = Fixtures.libraryEntry(item: Fixtures.catalogItem(title: "Heat"))
+        let alien = Fixtures.libraryEntry(
+            item: Fixtures.catalogItem(title: "Alien", externalId: "348"))
+        let model = HomeModel()
+
+        await model.load(
+            api: StubAPI(home: HomeResponse(inProgress: [heat, alien], recentLogs: [])))
+
+        #expect(model.inProgress == [heat, alien])
+        #expect(model.hero == heat)
+        #expect(model.otherInProgress == [alien])
+    }
+
+    @Test
     func noHeroWhenNothingInProgress() async {
         let model = HomeModel()
 

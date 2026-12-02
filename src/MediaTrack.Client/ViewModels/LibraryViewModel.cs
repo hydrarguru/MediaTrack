@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -112,15 +113,16 @@ public partial class LibraryItemViewModel(LibraryEntryResponse entry) : ViewMode
     public string AccessibleName =>
         $"{Entry.Item.Title}, {Meta.Replace(" · ", ", ", StringComparison.Ordinal)}";
 
-    public string HeroEyebrow =>
-        Entry.Item.Type switch
-        {
-            MediaType.Book => "CONTINUE READING",
-            MediaType.Game => "CONTINUE PLAYING",
-            _ => "CONTINUE WATCHING",
-        };
-
-    public string OpenName => $"Open {Entry.Item.Title}";
+    public string CardMeta =>
+        string.Join(
+            " · ",
+            new[]
+            {
+                Labels.For(Entry.Item.Type),
+                Entry.Item.Year?.ToString(CultureInfo.InvariantCulture),
+                Status,
+            }.OfType<string>()
+        );
 
     private string Status => Labels.For(Entry.Status);
 

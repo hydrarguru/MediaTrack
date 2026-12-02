@@ -54,6 +54,20 @@ struct PaletteTests {
     }
 
     @Test
+    func progressCardColorsExist() {
+        let dark = UITraitCollection(userInterfaceStyle: .dark)
+
+        #expect(
+            UIColor(Palette.progressCardScrim).resolvedColor(with: dark)
+                == UIColor(hex: 0x0000_00B3)
+        )
+        #expect(
+            UIColor(Palette.progressCardForeground).resolvedColor(with: dark)
+                == UIColor(hex: 0xFFFF_FFFF)
+        )
+    }
+
+    @Test
     func tabBarColorsExist() {
         let dark = UITraitCollection(userInterfaceStyle: .dark)
 
