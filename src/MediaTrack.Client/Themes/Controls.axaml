@@ -172,6 +172,39 @@
     <Setter Property="Background" Value="{DynamicResource FillBrush}" />
   </Style>
 
+  <Style Selector="ListBox.sidebar">
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <StackPanel Spacing="{DynamicResource SpacingSidebarItem}" />
+      </ItemsPanelTemplate>
+    </Setter>
+  </Style>
+
+  <!-- Field: larger than the Fluent default, with a visible border and an accent ring on focus. -->
+  <Style Selector="TextBox.field">
+    <Setter Property="Background" Value="{DynamicResource FillBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusCell}" />
+    <Setter Property="Padding" Value="14,10" />
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource SecondaryLabelBrush}" />
+  </Style>
+  <Style Selector="TextBox.field:focus /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
+  <!-- Status dot: colour plus the text beside it, so state never reads by colour alone. -->
+  <Style Selector="Ellipse.statusDot">
+    <Setter Property="Fill" Value="{DynamicResource SecondaryLabelBrush}" />
+  </Style>
+  <Style Selector="Ellipse.statusDot.connected">
+    <Setter Property="Fill" Value="{DynamicResource StatusOnlineBrush}" />
+  </Style>
+  <Style Selector="Ellipse.statusDot.unreachable">
+    <Setter Property="Fill" Value="{DynamicResource DestructiveBrush}" />
+  </Style>
+
   <!-- Grouped lists -->
   <Style Selector="Border.group">
     <Setter Property="Background" Value="{DynamicResource SecondaryGroupedBackgroundBrush}" />

@@ -17,6 +17,8 @@ public sealed class StubApi : HttpMessageHandler
 
     public bool IsUnreachable { get; set; }
 
+    public Exception? FailureOnce { get; set; }
+
     public StubApi On(
         string method,
         string pathAndQuery,
@@ -47,6 +49,12 @@ public sealed class StubApi : HttpMessageHandler
         CancellationToken cancellationToken
     )
     {
+        if (FailureOnce is { } failure)
+        {
+            FailureOnce = null;
+            throw failure;
+        }
+
         if (IsUnreachable)
         {
             throw new HttpRequestException("unreachable");

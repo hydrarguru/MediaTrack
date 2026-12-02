@@ -76,6 +76,9 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
 - TV seasons and episodes come live from TMDB through the API; only watch marks are stored (`EpisodeWatches`: entry, season, episode, date, note). Specials (season 0) are listed last.
 - Google Books needs an API key (`GoogleBooks:ApiKey`). Search asks for `printType=books`, 20 results. Titles include the subtitle, the year comes from the first four digits of `publishedDate`, cover thumbnails are switched to https, and HTML is stripped from descriptions.
 - Catalog items carry an optional `Creator` (book authors; game developers later).
+- Login text fields use the `TextBox.field` style (fill background, 1 px `FieldBorderColor` border, `RadiusCell`, 14/10 padding, accent border at 2 px on focus) with a `caption` label above each box. The style is scoped to `field` so the search box keeps its Fluent look; `FieldBorderColor` meets 3:1 against `GroupedBackgroundColor` in both themes.
+- The wide-window sidebar footer shows API connectivity: an 8 px dot (`StatusOnlineColor`, `DestructiveColor`, or `SecondaryLabelBrush` while checking) plus a `caption` label reading "Checking…", "Connected", or "API unavailable". `ConnectionStatusViewModel` polls `GET /health` every 30 s while the shell is attached; a 503 counts as unavailable. Status never relies on colour alone, and the label is an ARIA live region.
+- Log out is client-side: it clears the access token in `ApiClient` and returns to the login screen. There is no server-side revoke; that needs an API endpoint (`TODO.md`).
 - Google Books branding: a "Powered by Google" notice next to book results and a link from each result to its Google Books page. The official logo is a TODO.
 
 ## Archive

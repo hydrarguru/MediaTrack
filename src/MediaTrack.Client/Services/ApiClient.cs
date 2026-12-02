@@ -27,6 +27,34 @@ public sealed class ApiClient(HttpClient http)
         );
     }
 
+    public void LogOut()
+    {
+        _baseUrl = null;
+        _accessToken = null;
+    }
+
+    // A hung health check must read as unavailable, not hang the caller's poll loop.
+    private static readonly TimeSpan HealthTimeout = TimeSpan.FromSeconds(5);
+
+    public async Task<bool> CheckHealthAsync(CancellationToken cancellationToken = default)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(HealthTimeout);
+        try
+        {
+            using var _ = await SendAsync(HttpMethod.Get, "health", null, null, timeout.Token);
+            return true;
+        }
+        catch (ApiException)
+        {
+            return false;
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return false;
+        }
+    }
+
     public async Task LoginAsync(
         Uri baseUrl,
         string email,
@@ -177,7 +205,7 @@ public sealed class ApiClient(HttpClient http)
         CancellationToken cancellationToken
     )
     {
-        var root = baseUrl ?? _baseUrl ?? throw new InvalidOperationException("Log in first.");
+        var root = baseUrl ?? _baseUrl ?? throw new ApiException("Log in first.");
         using var request = new HttpRequestMessage(method, new Uri(root, path))
         {
             Content = body is null ? null : JsonContent.Create(body),

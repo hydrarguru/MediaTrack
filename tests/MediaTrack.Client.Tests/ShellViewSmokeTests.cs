@@ -13,12 +13,18 @@ namespace MediaTrack.Client.Tests;
 
 public sealed class ShellViewSmokeTests
 {
+    private static readonly string[] StatusLabels = ["Checking…", "Connected", "API unavailable"];
+
     private static async Task<(Window Window, ShellViewModel Vm)> ShowAsync(
         double width,
-        StubApi? stub = null
+        StubApi? stub = null,
+        Action? onLoggedOut = null
     )
     {
-        var vm = new ShellViewModel(await (stub ?? new StubApi()).LoggedInClientAsync());
+        var vm = new ShellViewModel(
+            await (stub ?? new StubApi()).LoggedInClientAsync(),
+            onLoggedOut ?? (() => { })
+        );
         var window = new Window
         {
             Width = width,
@@ -183,6 +189,66 @@ public sealed class ShellViewSmokeTests
         var tabBar = Named<Border>(window, "TabBar");
         var pillTop = tabBar.TranslatePoint(new Point(0, 0), window)!.Value.Y;
         Assert.True(rowBottom <= pillTop, $"Content ends at {rowBottom}, pill starts at {pillTop}");
+    }
+
+    [AvaloniaFact]
+    public async Task LogOutButtonIsInTheSidebar()
+    {
+        var loggedOut = false;
+        var (window, _) = await ShowAsync(1024, onLoggedOut: () => loggedOut = true);
+
+        var button = Named<Button>(window, "LogOutButton");
+
+        Assert.True(button.IsEffectivelyVisible);
+        Assert.Equal("Log out", AutomationProperties.GetName(button));
+        Assert.True(button.Bounds.Height >= 44, $"Button is {button.Bounds.Height} tall");
+        button.Command!.Execute(null);
+        Assert.True(loggedOut);
+    }
+
+    [AvaloniaFact]
+    public async Task WideWindowShowsConnectionStatus()
+    {
+        var (window, _) = await ShowAsync(1024, new StubApi().On("GET", "/health", "Healthy"));
+
+        var label = Named<TextBlock>(window, "ConnectionLabel");
+        var deadline = DateTime.UtcNow.AddSeconds(2);
+        while (label.Text != "Connected" && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+
+        Assert.True(label.IsEffectivelyVisible);
+        Assert.Contains(label.Text, StatusLabels);
+        Assert.Equal("Connected", label.Text);
+    }
+
+    [AvaloniaFact]
+    public async Task CompactWindowHidesSidebarStatus()
+    {
+        var (window, _) = await ShowAsync(400);
+
+        Assert.False(Named<TextBlock>(window, "ConnectionLabel").IsEffectivelyVisible);
+    }
+
+    [AvaloniaFact]
+    public async Task SidebarItemsAreSpacedApart()
+    {
+        var (window, _) = await ShowAsync(1024);
+
+        var items = Named<DockPanel>(window, "Sidebar")
+            .GetVisualDescendants()
+            .OfType<ListBoxItem>()
+            .OrderBy(i => i.Bounds.Top)
+            .ToList();
+
+        Assert.Equal(6, items.Count);
+        Assert.All(items, i => Assert.True(i.Bounds.Height >= 44, $"Item is {i.Bounds.Height}"));
+        for (var i = 1; i < items.Count; i++)
+        {
+            var gap = items[i].Bounds.Top - items[i - 1].Bounds.Bottom;
+            Assert.True(gap >= 4, $"Gap before item {i} is {gap}");
+        }
     }
 
     [AvaloniaFact]

@@ -7,6 +7,9 @@
 
 ## Later
 
+- Log out on narrow windows: below the 700 breakpoint the sidebar (and so the status and Log out button) is hidden
+- Log out automatically when the API returns 401 instead of showing an error on the page
+- Server-side token revocation if the API adds a logout or revoke endpoint for bearer tokens
 - Wide TMDB backdrops for heroes
 - Next-episode action on the Home hero
 - Native SwiftUI iOS app: finish log editing, episode tracking, iPad sidebar and reselect-tab-to-root (scaffold in `apple/`, see docs/apple.md)

@@ -8,6 +8,7 @@ namespace MediaTrack.Client.Views;
 public partial class ShellView : UserControl
 {
     private IInsetsManager? _insets;
+    private bool _isAttached;
 
     public ShellView() => InitializeComponent();
 
@@ -23,9 +24,18 @@ public partial class ShellView : UserControl
         }
     }
 
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        StartConnectionPolling();
+    }
+
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        _isAttached = true;
+        StartConnectionPolling();
+
         _insets = TopLevel.GetTopLevel(this)?.InsetsManager;
         if (_insets is null)
         {
@@ -39,10 +49,23 @@ public partial class ShellView : UserControl
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
+        _isAttached = false;
+        if (DataContext is ShellViewModel vm)
+        {
+            vm.Connection.Stop();
+        }
         if (_insets is not null)
         {
             _insets.SafeAreaChanged -= OnSafeAreaChanged;
             _insets = null;
+        }
+    }
+
+    private void StartConnectionPolling()
+    {
+        if (_isAttached && DataContext is ShellViewModel vm)
+        {
+            vm.Connection.Start();
         }
     }
 

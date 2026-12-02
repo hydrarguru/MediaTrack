@@ -148,7 +148,10 @@ public sealed class AccessibilityTests
             case "ShellCompact":
                 var shell = new ShellView
                 {
-                    DataContext = new ShellViewModel(await HomeStub().LoggedInClientAsync()),
+                    DataContext = new ShellViewModel(
+                        await HomeStub().LoggedInClientAsync(),
+                        () => { }
+                    ),
                 };
                 return page == "ShellWide" ? shell : new Border { Width = 390, Child = shell };
             case "Home":
