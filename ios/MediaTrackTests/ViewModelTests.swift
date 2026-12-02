@@ -21,6 +21,46 @@ struct ViewModelTests {
     }
 
     @Test
+    func heroIsFirstInProgress() async {
+        let heat = Fixtures.libraryEntry(item: Fixtures.catalogItem(title: "Heat"))
+        let alien = Fixtures.libraryEntry(
+            item: Fixtures.catalogItem(title: "Alien", externalId: "348"))
+        let model = HomeModel()
+
+        await model.load(
+            api: StubAPI(home: HomeResponse(inProgress: [heat, alien], recentLogs: [])))
+
+        #expect(model.hero == heat)
+        #expect(model.otherInProgress == [alien])
+    }
+
+    @Test
+    func noHeroWhenNothingInProgress() async {
+        let model = HomeModel()
+
+        await model.load(api: StubAPI(home: HomeResponse(inProgress: [], recentLogs: [])))
+
+        #expect(model.hero == nil)
+        #expect(model.otherInProgress.isEmpty)
+    }
+
+    @Test(arguments: [
+        (MediaType.movie, "CONTINUE WATCHING"),
+        (MediaType.tvShow, "CONTINUE WATCHING"),
+        (MediaType.book, "CONTINUE READING"),
+        (MediaType.game, "CONTINUE PLAYING"),
+    ])
+    func heroEyebrowPerType(type: MediaType, expected: String) {
+        #expect(type.heroEyebrow == expected)
+    }
+
+    @Test
+    func detailEyebrowShowsTypeAndYear() {
+        #expect(Fixtures.catalogItem(year: 1995).eyebrow == "MOVIE · 1995")
+        #expect(Fixtures.catalogItem(type: .book, year: nil).eyebrow == "BOOK")
+    }
+
+    @Test
     func homeShowsTheApiError() async {
         let stub = StubAPI(homeError: .unauthorized)
         let model = HomeModel()

@@ -12,6 +12,7 @@ struct MainTabView: View {
     @State private var selectedDestination: Destination = .home
     @State private var homePath = NavigationPath()
     @State private var libraryPath = NavigationPath()
+    @State private var searchPath = NavigationPath()
     @State private var libraryType: MediaType = .movie
 
     var body: some View {
@@ -22,9 +23,7 @@ struct MainTabView: View {
                         ItemDetailView(api: api, entry: entry)
                     }
             }
-            .tabItem {
-                Label("Home", systemImage: "house")
-            }
+            .toolbar(.hidden, for: .tabBar)
             .tag(Destination.home)
 
             NavigationStack(path: $libraryPath) {
@@ -33,18 +32,26 @@ struct MainTabView: View {
                         ItemDetailView(api: api, entry: entry)
                     }
             }
-            .tabItem {
-                Label("Library", systemImage: "books.vertical")
-            }
+            .toolbar(.hidden, for: .tabBar)
             .tag(Destination.library)
 
-            NavigationStack {
+            NavigationStack(path: $searchPath) {
                 SearchView(api: api)
             }
-            .tabItem {
-                Label("Search", systemImage: "magnifyingglass")
-            }
+            .toolbar(.hidden, for: .tabBar)
             .tag(Destination.search)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            PillTabBar(selection: $selectedDestination, onReselect: popToRoot)
+                .padding(.bottom, Metrics.tabBarOffset)
+        }
+    }
+
+    private func popToRoot(_ destination: Destination) {
+        switch destination {
+        case .home: homePath = NavigationPath()
+        case .library: libraryPath = NavigationPath()
+        case .search: searchPath = NavigationPath()
         }
     }
 }
