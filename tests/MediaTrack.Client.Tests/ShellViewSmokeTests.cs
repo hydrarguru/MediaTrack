@@ -209,12 +209,18 @@ public sealed class ShellViewSmokeTests
     [AvaloniaFact]
     public async Task WideWindowShowsConnectionStatus()
     {
-        var (window, _) = await ShowAsync(1024);
+        var (window, _) = await ShowAsync(1024, new StubApi().On("GET", "/health", "Healthy"));
 
         var label = Named<TextBlock>(window, "ConnectionLabel");
+        var deadline = DateTime.UtcNow.AddSeconds(2);
+        while (label.Text != "Connected" && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
 
         Assert.True(label.IsEffectivelyVisible);
         Assert.Contains(label.Text, StatusLabels);
+        Assert.Equal("Connected", label.Text);
     }
 
     [AvaloniaFact]

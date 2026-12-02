@@ -33,14 +33,23 @@ public sealed class ApiClient(HttpClient http)
         _accessToken = null;
     }
 
+    // A hung health check must read as unavailable, not hang the caller's poll loop.
+    private static readonly TimeSpan HealthTimeout = TimeSpan.FromSeconds(5);
+
     public async Task<bool> CheckHealthAsync(CancellationToken cancellationToken = default)
     {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(HealthTimeout);
         try
         {
-            using var _ = await SendAsync(HttpMethod.Get, "health", null, null, cancellationToken);
+            using var _ = await SendAsync(HttpMethod.Get, "health", null, null, timeout.Token);
             return true;
         }
         catch (ApiException)
+        {
+            return false;
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
             return false;
         }

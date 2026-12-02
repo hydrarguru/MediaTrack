@@ -17,7 +17,7 @@
       <Color x:Key="DestructiveColor">#C4001A</Color>
       <Color x:Key="DestructiveTextColor">#C4001A</Color>
       <Color x:Key="FillColor">#EFEFF2</Color>
-      <Color x:Key="FieldBorderColor">#8A8A94</Color>
+      <Color x:Key="FieldBorderColor">#82828C</Color>
       <Color x:Key="StatusOnlineColor">#1B7F3B</Color>
       <Color x:Key="TabBarBackgroundColor">#EBFFFFFF</Color>
       <Color x:Key="TabBarSelectedColor">#F6ECE3</Color>
@@ -37,7 +37,7 @@
       <Color x:Key="DestructiveColor">#FF453A</Color>
       <Color x:Key="DestructiveTextColor">#FF6961</Color>
       <Color x:Key="FillColor">#2A2A30</Color>
-      <Color x:Key="FieldBorderColor">#6E6E78</Color>
+      <Color x:Key="FieldBorderColor">#7A7A84</Color>
       <Color x:Key="StatusOnlineColor">#34C759</Color>
       <Color x:Key="TabBarBackgroundColor">#EB1E1E24</Color>
       <Color x:Key="TabBarSelectedColor">#29FFB36B</Color>

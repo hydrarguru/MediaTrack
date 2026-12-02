@@ -123,7 +123,17 @@ public sealed class LoginViewSmokeTests
             .Single(b => b.Classes.Contains("banner"));
         var message = banner.GetVisualDescendants().OfType<TextBlock>().Single();
 
+        var room = banner.Bounds.Width - banner.Padding.Left - banner.Padding.Right;
+
         Assert.True(banner.Bounds.Width <= 360, $"Banner is {banner.Bounds.Width} wide");
-        Assert.Equal(TextWrapping.Wrap, message.TextWrapping);
+        Assert.True(room > 0, $"Banner has {room} of room");
+        Assert.True(
+            message.Bounds.Width <= room,
+            $"Message is {message.Bounds.Width} wide, room is {room}"
+        );
+        Assert.True(
+            message.Bounds.Height > 40,
+            $"Message is {message.Bounds.Height} tall, so it did not wrap"
+        );
     }
 }

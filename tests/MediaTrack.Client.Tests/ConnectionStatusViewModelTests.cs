@@ -78,6 +78,45 @@ public sealed class ConnectionStatusViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task TimeoutIsUnavailableInsteadOfStoppingTheWatch()
+    {
+        _stub.On("GET", "/health", "Healthy");
+        var vm = await CreateAsync();
+        _stub.FailureOnce = new TaskCanceledException();
+
+        await vm.RefreshCommand.ExecuteAsync(null);
+
+        Assert.Equal(ConnectionState.Unreachable, vm.State);
+    }
+
+    [Fact]
+    public async Task PollingRecoversAfterATimeout()
+    {
+        _stub.On("GET", "/health", "Healthy");
+        var vm = new ConnectionStatusViewModel(
+            await _stub.LoggedInClientAsync(),
+            TimeSpan.FromMilliseconds(10)
+        );
+        _stub.FailureOnce = new TaskCanceledException();
+
+        try
+        {
+            vm.Start();
+            var deadline = DateTime.UtcNow.AddSeconds(2);
+            while (vm.State != ConnectionState.Connected && DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(10, TestContext.Current.CancellationToken);
+            }
+        }
+        finally
+        {
+            vm.Stop();
+        }
+
+        Assert.Equal(ConnectionState.Connected, vm.State);
+    }
+
+    [Fact]
     public async Task StartPollsRepeatedly()
     {
         _stub.On("GET", "/health", "Healthy");
