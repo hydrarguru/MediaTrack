@@ -9,12 +9,12 @@ These are scaffolds, not feature parity yet.
 ## What works
 
 - Sign in against the existing API, with the API address remembered between launches and the bearer token kept in memory.
-- Home: in-progress items and the ten most recent log entries.
+- Home: in-progress items and the ten most recent log entries. On macOS the in-progress items are cover cards and search lives at the top of Home.
 - Library: Movies, TV, Books and Games, with a status filter and sorting.
-- Search: TMDB, Google Books and IGDB results, with an "Add as" status.
+- Search: TMDB, Google Books and IGDB results, with an "Add as" status. iOS has a Search tab; macOS searches from Home.
 - Item detail: cover, metadata, status changes, logs with scores and spoiler-hidden reviews.
 - iOS: floating pill tab bar (Home, Library, Search), one navigation stack per tab, segmented media-type picker.
-- macOS: `NavigationSplitView` sidebar (Home, Movies, TV, Books, Games, Search), sign-out under the sidebar, traffic lights integrated into a transparent title bar, window at 1100×760 by default (860×560 minimum).
+- macOS: `NavigationSplitView` sidebar (Home, Movies, TV, Books, Games), API connection status and an Account menu (About MediaTrack, Sign out) under the sidebar, an About window in the app menu, traffic lights integrated into a transparent title bar with no unified toolbar, window at 1100×760 by default (860×560 minimum).
 
 ## Not in the scaffold
 
@@ -22,7 +22,7 @@ These are scaffolds, not feature parity yet.
 - iPad sidebar and reselect-tab-to-pop.
 - Keychain token storage and a refresh flow.
 - Offline support; sign-out lives on Home (iOS) and in the sidebar (macOS); lists refresh on pull instead of after every edit.
-- macOS: app icon, menu-bar commands and keyboard shortcuts, a settings window for the API address, sandbox entitlements, and a test target.
+- macOS: app icon, further menu-bar commands and keyboard shortcuts, a settings window for the API address, sandbox entitlements, and a test target.
 - Swift build and test jobs in CI.
 
 ## Requirements
@@ -66,7 +66,7 @@ Use a simulator that is installed on your machine. The tests cover request and e
 - `apple/MediaTrack/Networking`: bearer-token API client, errors and JSON decoding.
 - `apple/MediaTrack/Features`: Login, Home, Library, Search and Item detail, shared by both apps.
 - `apple/MediaTrack/Resources/Assets.xcassets`: app icon, accent color and attribution images.
-- `apple/MediaTrackMac`: the macOS sidebar shell and the transparent-title-bar window chrome.
+- `apple/MediaTrackMac`: the macOS sidebar shell, the transparent-title-bar window chrome and the About window.
 - `apple/MediaTrackTests`: unit tests.
 - `apple/Config/Info.plist`, `apple/Config/Info-macOS.plist`: per-platform bundle metadata and the local-network exception.
 
@@ -77,7 +77,7 @@ Use a simulator that is installed on your machine. The tests cover request and e
 - Semantic system fonts (SF Pro) and native text styles, so Dynamic Type works. The Avalonia client uses Inter because SF Pro is licensed for Apple platforms only.
 - Color, spacing and radius tokens mirror `src/MediaTrack.Client/Themes/Tokens.axaml`. Changing a token means changing both clients.
 - Native controls: grouped `Form` and `List`, segmented `Picker`, menus, one `NavigationStack` per iOS tab, a `NavigationSplitView` on macOS.
-- The macOS window uses a transparent title bar with the title text and separator hidden, so the window controls sit on the app's content instead of a separate bar. The iOS target sets `SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO`; the Mac gets the native target, not the iPad build.
+- The macOS window uses a transparent title bar with the title text and separator hidden, so the window controls sit on the app's content instead of a separate bar; the unified toolbar and the sidebar toggle are removed. The iOS target sets `SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO`; the Mac gets the native target, not the iPad build.
 - Adaptive colors resolve through `UIColor` on iOS and `NSColor` on macOS, so both apps get light and dark mode from one token set.
 - The bearer token is not persisted, matching the Avalonia v1 behavior.
 - Client-generated IDs use UUIDv7, matching the shared contract convention.

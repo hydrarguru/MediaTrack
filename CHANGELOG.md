@@ -9,17 +9,24 @@ All notable changes to this project are documented here. The format follows [Kee
 - Cinema design: cover-led Home and item detail heroes, dark and light palettes, floating pill tab bar, edge-to-edge on phones.
 - Sidebar sections get a 4 px gap between buttons.
 - Login text fields use a bordered `field` style with a visible label above each box and an accent border on focus; the error banner wraps long messages.
+- Home on both desktop apps now owns search: the separate Search page and tab are gone on desktop (iOS keeps its Search tab).
+- Attributions moved into the About window on desktop; iOS keeps its Home and Search notices.
 
 ### Removed
 
 - Avalonia iOS head (`src/MediaTrack.Client.iOS`); iOS is the native SwiftUI app.
 - Avalonia Android head (`src/MediaTrack.Client.Android`).
 - Android build job from CI.
+- The macOS sidebar toggle and the empty unified toolbar strip.
 
 ### Added
 
 - Sidebar footer shows the API connection status ("Checking…", "Connected", or "API unavailable") from `GET /health`, polled every 30 seconds, with a coloured dot and text.
 - Log out button in the sidebar footer: clears the in-memory token, stops status polling, and returns to the login screen with the saved API address and blank credentials.
+- Sidebar icons and an Account menu (About MediaTrack, Log out) in the Avalonia client.
+- An About window on macOS and Avalonia with the app version, the TMDB and Google Books credits, the IGDB credit and the copyright line.
+- API connection status in the macOS sidebar, polled from `GET /health` every 30 seconds.
+- Home in-progress cover cards: blurred cover backdrop, sharp thumbnail, title, type/year/status and an Open affordance.
 - Solution scaffold: API, contracts, Avalonia client (Desktop, Android, iOS), tests, CI.
 - Owner account via ASP.NET Core Identity; registration closes after the first account.
 - Movie search through TMDB, add to library with a status, and a Movies grid with status filter and sort.
@@ -29,11 +36,11 @@ All notable changes to this project are documented here. The format follows [Kee
 - TV: search TMDB shows, TV library page, seasons with watched progress, per-episode watched marks with an optional note, "mark season watched".
 - Books: search Google Books, Books library page, authors shown on results and detail pages, link to each book's Google Books page.
 - Games: search IGDB (main games, expansions, remakes, remasters and ports; no editions, bundles, mods or small DLC), Games library page, developers shown on results and detail pages.
-- Official TMDB logo in the sidebar and the "powered by Google" image next to book search results.
+- TMDB logo and notice plus the "powered by Google" image: in the About window on desktop, under Home and next to book results on iOS.
 - Home page (the app's start page): in-progress items across all types and the 10 most recently saved log entries, with spoiler reviews hidden.
 - Daily background refresh of TMDB metadata older than 150 days, to stay within TMDB's 6-month caching limit.
 - iOS-style design system on every platform: color, type and spacing tokens (WCAG 2.2 AA contrast checked in tests), 44pt touch targets, visible focus ring, light and dark mode.
-- Responsive shell: sidebar on wide windows, bottom tab bar (Home, Library, Search) on phones, with a navigation stack per tab.
+- Responsive shell: sidebar on wide windows, a bottom pill tab bar (Home, Library) on narrow windows, with a navigation stack per tab.
 - Item detail: log editor and episode notes open in sheets, half-step star ratings, delete asks for confirmation (also from a left swipe), Escape closes sheets.
 - Native SwiftUI iOS app scaffold in `apple/`: Xcode 16 project and shared scheme, design-system tokens, contract models, bearer-token API client, sign-in, Home, Library, Search and item detail. Swift Testing unit tests cover view-model flows, date and UUIDv7 handling, criteria presets and JSON decoding.
 - Native SwiftUI macOS app scaffold in `apple/MediaTrackMac`: a second target in the same Xcode project, sharing the models, API client, design system and feature views with the iOS app, with a split-view sidebar shell, a transparent title bar that places the window controls on the app content, and light/dark tokens resolved through `NSColor`.
