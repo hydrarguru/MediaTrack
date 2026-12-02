@@ -10,35 +10,51 @@
   <ScrollViewer>
     <StackPanel MaxWidth="420" Margin="20,48" Spacing="16" VerticalAlignment="Center">
       <TextBlock Classes="largeTitle" Text="MediaTrack" />
-      <Border Classes="group" Padding="16,8">
-        <StackPanel Spacing="8">
+      <StackPanel Spacing="16">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="caption" Text="API address" />
           <TextBox
             Name="ApiUrl"
+            Classes="field"
             Text="{Binding ApiUrl}"
-            PlaceholderText="API address"
+            PlaceholderText="http://localhost:5180"
             AutomationProperties.Name="API address"
           />
+        </StackPanel>
+        <StackPanel Spacing="6">
+          <TextBlock Classes="caption" Text="Email" />
           <TextBox
+            Classes="field"
             Text="{Binding Email}"
-            PlaceholderText="Email"
+            PlaceholderText="you@example.com"
             AutomationProperties.Name="Email"
           />
+        </StackPanel>
+        <StackPanel Spacing="6">
+          <TextBlock Classes="caption" Text="Password" />
           <TextBox
+            Classes="field"
             Text="{Binding Password}"
             PlaceholderText="Password"
             PasswordChar="•"
             AutomationProperties.Name="Password"
           />
         </StackPanel>
-      </Border>
+      </StackPanel>
       <Border
         Classes="banner error"
         IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
       >
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <controls:Icon Data="{StaticResource IconAlert}" />
-          <TextBlock Text="{Binding Error}" VerticalAlignment="Center" />
-        </StackPanel>
+        <Grid ColumnDefinitions="Auto,*">
+          <controls:Icon Data="{StaticResource IconAlert}" VerticalAlignment="Top" />
+          <TextBlock
+            Grid.Column="1"
+            Margin="8,0,0,0"
+            Text="{Binding Error}"
+            TextWrapping="Wrap"
+            VerticalAlignment="Center"
+          />
+        </Grid>
       </Border>
       <Button
         Classes="filled"

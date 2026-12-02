@@ -21,6 +21,7 @@ public sealed class ContrastTests
         ("DestructiveTextColor", "GroupedBackgroundColor", 4.5),
         ("AccentColor", "BackgroundColor", 3.0),
         ("AccentColor", "SecondaryGroupedBackgroundColor", 3.0),
+        ("FieldBorderColor", "GroupedBackgroundColor", 3.0),
     ];
 
     [AvaloniaTheory]
