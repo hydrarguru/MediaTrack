@@ -24,6 +24,7 @@ public partial class ShellViewModel : ViewModelBase
     public ShellViewModel(ApiClient api)
     {
         _api = api;
+        Connection = new ConnectionStatusViewModel(api, TimeSpan.FromSeconds(30));
         _library = new LibraryViewModel(api, MediaType.Movie, OpenFromLibrary);
         _navigators = new()
         {
@@ -87,6 +88,8 @@ public partial class ShellViewModel : ViewModelBase
             SelectedDestination = value.Destination;
         }
     }
+
+    public ConnectionStatusViewModel Connection { get; }
 
     public ViewModelBase CurrentPage => Navigator.Current;
 

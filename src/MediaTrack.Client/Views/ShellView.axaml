@@ -28,6 +28,30 @@
       Background="{DynamicResource SecondaryGroupedBackgroundBrush}"
     >
       <views:TmdbAttribution DockPanel.Dock="Bottom" Margin="16" />
+      <StackPanel
+        DockPanel.Dock="Bottom"
+        Margin="16,0,16,8"
+        Spacing="8"
+        AutomationProperties.Name="Connection status"
+      >
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Ellipse
+            Classes="statusDot"
+            Classes.connected="{Binding Connection.IsConnected}"
+            Classes.unreachable="{Binding Connection.IsUnreachable}"
+            Width="{DynamicResource Space8}"
+            Height="{DynamicResource Space8}"
+            VerticalAlignment="Center"
+          />
+          <TextBlock
+            Name="ConnectionLabel"
+            Classes="caption"
+            Text="{Binding Connection.Label}"
+            AutomationProperties.LiveSetting="Polite"
+            VerticalAlignment="Center"
+          />
+        </StackPanel>
+      </StackPanel>
       <TextBlock DockPanel.Dock="Top" Classes="title2" Text="MediaTrack" Margin="16,20,16,8" />
       <ListBox
         Classes="sidebar"

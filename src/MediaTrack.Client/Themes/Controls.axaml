@@ -194,6 +194,17 @@
     <Setter Property="BorderThickness" Value="2" />
   </Style>
 
+  <!-- Status dot: colour plus the text beside it, so state never reads by colour alone. -->
+  <Style Selector="Ellipse.statusDot">
+    <Setter Property="Fill" Value="{DynamicResource SecondaryLabelBrush}" />
+  </Style>
+  <Style Selector="Ellipse.statusDot.connected">
+    <Setter Property="Fill" Value="{DynamicResource StatusOnlineBrush}" />
+  </Style>
+  <Style Selector="Ellipse.statusDot.unreachable">
+    <Setter Property="Fill" Value="{DynamicResource DestructiveBrush}" />
+  </Style>
+
   <!-- Grouped lists -->
   <Style Selector="Border.group">
     <Setter Property="Background" Value="{DynamicResource SecondaryGroupedBackgroundBrush}" />

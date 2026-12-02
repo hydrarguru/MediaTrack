@@ -13,6 +13,8 @@ namespace MediaTrack.Client.Tests;
 
 public sealed class ShellViewSmokeTests
 {
+    private static readonly string[] StatusLabels = ["Checking…", "Connected", "API unavailable"];
+
     private static async Task<(Window Window, ShellViewModel Vm)> ShowAsync(
         double width,
         StubApi? stub = null
@@ -183,6 +185,25 @@ public sealed class ShellViewSmokeTests
         var tabBar = Named<Border>(window, "TabBar");
         var pillTop = tabBar.TranslatePoint(new Point(0, 0), window)!.Value.Y;
         Assert.True(rowBottom <= pillTop, $"Content ends at {rowBottom}, pill starts at {pillTop}");
+    }
+
+    [AvaloniaFact]
+    public async Task WideWindowShowsConnectionStatus()
+    {
+        var (window, _) = await ShowAsync(1024);
+
+        var label = Named<TextBlock>(window, "ConnectionLabel");
+
+        Assert.True(label.IsEffectivelyVisible);
+        Assert.Contains(label.Text, StatusLabels);
+    }
+
+    [AvaloniaFact]
+    public async Task CompactWindowHidesSidebarStatus()
+    {
+        var (window, _) = await ShowAsync(400);
+
+        Assert.False(Named<TextBlock>(window, "ConnectionLabel").IsEffectivelyVisible);
     }
 
     [AvaloniaFact]

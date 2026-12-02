@@ -27,6 +27,19 @@ public sealed class ApiClient(HttpClient http)
         );
     }
 
+    public async Task<bool> CheckHealthAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            using var _ = await SendAsync(HttpMethod.Get, "health", null, null, cancellationToken);
+            return true;
+        }
+        catch (ApiException)
+        {
+            return false;
+        }
+    }
+
     public async Task LoginAsync(
         Uri baseUrl,
         string email,
