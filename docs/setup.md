@@ -75,3 +75,13 @@ See [apple.md](apple.md) for the apps' scope, tests and layout.
 ### Real phone on Wi-Fi
 
 The API listens on all interfaces in Development. On the phone's login screen, set the API URL to `http://<your-mac-ip>:5180`.
+
+## Archive
+
+Kept for reference only. The Android head (`src/MediaTrack.Client.Android`) no longer exists and is not built anywhere.
+
+### Android (discontinued)
+
+1. Install the workload: `dotnet workload install android`.
+2. Install the Android SDK and a JDK, either through Android Studio or with `dotnet build src/MediaTrack.Client.Android -t:InstallAndroidDependencies -p:AcceptAndroidSDKLicenses=True`.
+3. Build: `dotnet build src/MediaTrack.Client.Android`.
