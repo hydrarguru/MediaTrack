@@ -28,6 +28,7 @@ struct MacShellView: View {
                     .tag(MacDestination.search)
             }
             .listStyle(.sidebar)
+            .toolbar(removing: .sidebarToggle)
             .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 280)
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 0) {
