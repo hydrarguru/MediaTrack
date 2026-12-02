@@ -13,6 +13,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Login text fields use a bordered `field` style with a visible label above each box and an accent border on focus; the error banner wraps long messages.
 - Search is its own page again on every platform, directly under Home in the desktop sidebar, with a separator before the library sections.
 - In-progress cards are narrower, drop the Open label, highlight on hover with a pointer cursor, and show watched episodes (TV) or the last update. `GET /api/home` gains `episodeProgress`.
+- Hovering the connection status shows the server, status and last check time on both desktop apps.
+- macOS: glass previous/next buttons for in-progress cards, a centered login page and an aligned sidebar footer.
 - Attributions moved into the About window on desktop; iOS keeps its Home and Search notices.
 
 ### Removed
