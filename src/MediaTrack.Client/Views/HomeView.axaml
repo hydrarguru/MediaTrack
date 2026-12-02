@@ -3,63 +3,95 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:MediaTrack.Client.ViewModels"
   xmlns:controls="using:MediaTrack.Client.Controls"
+  xmlns:conv="using:MediaTrack.Client.Converters"
   xmlns:views="using:MediaTrack.Client.Views"
   x:Class="MediaTrack.Client.Views.HomeView"
   x:DataType="vm:HomeViewModel"
 >
+  <UserControl.Resources>
+    <DataTemplate x:Key="ProgressCardTemplate" x:DataType="vm:LibraryItemViewModel">
+      <Button
+        Classes="card progress"
+        AutomationProperties.Name="{Binding AccessibleName}"
+        Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).OpenCommand}"
+        CommandParameter="{Binding Entry}"
+      >
+        <views:ProgressCard />
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+
   <UserControl.Styles>
-    <Style Selector="Panel.bleed StackPanel#Sections">
-      <Setter Property="Margin" Value="{DynamicResource ScreenMarginWide}" />
-    </Style>
-    <Style Selector="Panel.bleed.compact StackPanel#Sections">
-      <Setter Property="Margin" Value="{DynamicResource ScreenMarginCompact}" />
-    </Style>
-    <Style Selector="controls|Hero">
-      <Setter Property="Padding" Value="{DynamicResource ScreenMarginWide}" />
-    </Style>
-    <Style Selector="Panel.compact controls|Hero">
-      <Setter Property="Padding" Value="{DynamicResource ScreenMarginCompact}" />
+    <Style Selector="ScrollViewer#ProgressScroller Button.progress">
+      <Setter Property="Width" Value="{DynamicResource ProgressCardWidth}" />
+      <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
   </UserControl.Styles>
 
-  <Panel
-    x:Name="Root"
-    Classes.bleed="{Binding ExtendsUnderStatusBar}"
-    Classes.compact="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).IsCompact, FallbackValue=True}"
-  >
-    <ScrollViewer Padding="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).ScrollPadding, FallbackValue=0}">
-      <StackPanel>
-        <controls:Hero
-          Source="{Binding Hero.Cover, FallbackValue={x:Null}}"
-          IsVisible="{Binding Hero, Converter={x:Static ObjectConverters.IsNotNull}}"
-        >
-          <StackPanel Spacing="6">
-            <TextBlock Classes="eyebrow" Text="{Binding Hero.HeroEyebrow, FallbackValue=''}" />
-            <TextBlock
-              Classes="largeTitle"
-              Text="{Binding Hero.Entry.Item.Title, FallbackValue=''}"
-              MaxLines="3"
-              TextTrimming="CharacterEllipsis"
-            />
-            <TextBlock Classes="footnote secondary" Text="{Binding Hero.Meta, FallbackValue=''}" />
-            <Button
-              Classes="filled"
-              Content="Open"
-              HorizontalAlignment="Left"
-              Margin="0,6,0,0"
-              AutomationProperties.Name="{Binding Hero.OpenName, FallbackValue=''}"
-              Command="{Binding OpenCommand}"
-              CommandParameter="{Binding Hero.Entry, FallbackValue={x:Null}}"
-            />
-          </StackPanel>
-        </controls:Hero>
-
-        <StackPanel x:Name="Sections" Spacing="12">
-          <TextBlock
-            Classes="largeTitle"
-            Text="Home"
-            IsVisible="{Binding Hero, Converter={x:Static ObjectConverters.IsNull}}"
+  <ScrollViewer Padding="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).ScrollPadding, FallbackValue=0}">
+    <StackPanel>
+      <StackPanel Spacing="12">
+        <TextBlock Classes="largeTitle" Text="Home" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBox
+            Classes="clearButton"
+            Text="{Binding Search.Query, UpdateSourceTrigger=PropertyChanged}"
+            PlaceholderText="Search by title"
+            AutomationProperties.Name="Search by title"
+            CornerRadius="{DynamicResource RadiusCell}"
+            VerticalContentAlignment="Center"
+          >
+            <TextBox.InnerLeftContent>
+              <controls:Icon
+                Width="18"
+                Height="18"
+                Margin="10,0,0,0"
+                Foreground="{DynamicResource SecondaryLabelBrush}"
+                Data="{StaticResource IconSearch}"
+              />
+            </TextBox.InnerLeftContent>
+            <TextBox.KeyBindings>
+              <KeyBinding Gesture="Enter" Command="{Binding Search.SearchCommand}" />
+            </TextBox.KeyBindings>
+          </TextBox>
+          <Button
+            Grid.Column="1"
+            Classes="filled"
+            Content="Search"
+            Command="{Binding Search.SearchCommand}"
+            AutomationProperties.Name="Search"
           />
+        </Grid>
+
+        <ListBox
+          Classes="segmented"
+          ItemsSource="{x:Static vm:SearchViewModel.SearchTypes}"
+          SelectedItem="{Binding Search.SearchType}"
+          AutomationProperties.Name="Media type"
+          IsVisible="{Binding Search.IsActive}"
+        >
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:SearchTypeOption">
+              <TextBlock Classes="subheadline" Text="{Binding Label}" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Search.IsActive}">
+          <TextBlock Classes="subheadline secondary" Text="Add as" VerticalAlignment="Center" />
+          <ComboBox
+            ItemsSource="{x:Static vm:SearchViewModel.Statuses}"
+            SelectedItem="{Binding Search.AddAs}"
+            AutomationProperties.Name="Status for added items"
+          >
+            <ComboBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding Converter={x:Static conv:Labels.Humanize}}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+
+        <StackPanel Spacing="12" IsVisible="{Binding !Search.IsActive}">
           <Border
             Classes="banner error"
             IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -70,41 +102,39 @@
             </StackPanel>
           </Border>
 
-          <StackPanel
-            Classes="emptyState"
-            IsVisible="{Binding Hero, Converter={x:Static ObjectConverters.IsNull}}"
-          >
-            <TextBlock Text="Nothing in progress. Set an item's status to In progress to see it here." />
-          </StackPanel>
           <TextBlock Classes="title3" Text="In progress" IsVisible="{Binding !!InProgress.Count}" />
           <ScrollViewer
+            x:Name="ProgressScroller"
             HorizontalScrollBarVisibility="Auto"
             VerticalScrollBarVisibility="Disabled"
-            IsVisible="{Binding !!InProgress.Count}"
+            IsVisible="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).IsCompact, Converter={x:Static BoolConverters.Not}, FallbackValue=True}"
           >
-            <ItemsControl ItemsSource="{Binding InProgress}">
+            <ItemsControl
+              ItemsSource="{Binding InProgress}"
+              ItemTemplate="{StaticResource ProgressCardTemplate}"
+            >
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                   <StackPanel Orientation="Horizontal" Spacing="12" />
                 </ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:LibraryItemViewModel">
-                  <Button
-                    Classes="card"
-                    Width="110"
-                    VerticalAlignment="Top"
-                    HorizontalContentAlignment="Stretch"
-                    AutomationProperties.Name="{Binding AccessibleName}"
-                    Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).OpenCommand}"
-                    CommandParameter="{Binding Entry}"
-                  >
-                    <views:CoverCard />
-                  </Button>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
             </ItemsControl>
           </ScrollViewer>
+          <ItemsControl
+            ItemsSource="{Binding InProgress}"
+            ItemTemplate="{StaticResource ProgressCardTemplate}"
+            IsVisible="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).IsCompact, FallbackValue=False}"
+          >
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="12" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+
+          <StackPanel Classes="emptyState" IsVisible="{Binding !InProgress.Count}">
+            <TextBlock Text="Nothing in progress. Set an item's status to In progress to see it here." />
+          </StackPanel>
 
           <TextBlock Classes="title3" Text="Recently logged" Margin="0,12,0,0" />
           <StackPanel Classes="emptyState" IsVisible="{Binding !RecentLogs.Count}">
@@ -154,13 +184,23 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </Border>
-
-          <views:TmdbAttribution
-            Margin="0,24,0,0"
-            IsVisible="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).IsCompact, FallbackValue=False}"
-          />
         </StackPanel>
+
+        <Panel IsVisible="{Binding Search.IsActive}">
+          <views:SearchView DataContext="{Binding Search}" />
+        </Panel>
+
+        <Button
+          Name="CompactAboutButton"
+          Classes="plain"
+          Content="About MediaTrack"
+          HorizontalAlignment="Center"
+          Margin="0,24,0,0"
+          IsVisible="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).IsCompact, FallbackValue=True}"
+          AutomationProperties.Name="About MediaTrack"
+          Click="OnAboutClicked"
+        />
       </StackPanel>
-    </ScrollViewer>
-  </Panel>
+    </StackPanel>
+  </ScrollViewer>
 </UserControl>

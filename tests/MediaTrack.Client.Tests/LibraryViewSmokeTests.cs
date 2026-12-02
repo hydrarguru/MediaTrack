@@ -38,30 +38,4 @@ public sealed class LibraryViewSmokeTests
         Assert.Equal(tops[0], tops[1]);
         Assert.True(tops[2] > tops[0]);
     }
-
-    [AvaloniaFact]
-    public async Task CompactHomeShowsTmdbAttribution()
-    {
-        using var stub = new StubApi().On(
-            "GET",
-            "/api/home",
-            """{"inProgress":[],"recentLogs":[]}"""
-        );
-        var window = new Window
-        {
-            Width = 390,
-            Height = 800,
-            Content = new ShellView
-            {
-                DataContext = new ShellViewModel(await stub.LoggedInClientAsync(), () => { }),
-            },
-        };
-
-        window.Show();
-
-        var home = window.GetVisualDescendants().OfType<HomeView>().Single();
-        Assert.Contains(home.GetVisualDescendants().OfType<Image>(), i =>
-            i.Name == "TmdbLogo" && i.IsEffectivelyVisible
-        );
-    }
 }

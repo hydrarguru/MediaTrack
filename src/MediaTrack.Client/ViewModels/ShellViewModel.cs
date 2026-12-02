@@ -10,10 +10,14 @@ public enum Destination
 {
     Home,
     Library,
-    Search,
 }
 
-public sealed record SidebarItem(string Name, Destination Destination, MediaType? LibraryType);
+public sealed record SidebarItem(
+    string Name,
+    Destination Destination,
+    MediaType? LibraryType,
+    string IconKey
+);
 
 public partial class ShellViewModel : ViewModelBase
 {
@@ -32,7 +36,6 @@ public partial class ShellViewModel : ViewModelBase
         {
             [Destination.Home] = new Navigator(new HomeViewModel(api, OpenFromHome)),
             [Destination.Library] = new Navigator(_library),
-            [Destination.Search] = new Navigator(new SearchViewModel(api)),
         };
         foreach (var navigator in _navigators.Values)
         {
@@ -50,12 +53,11 @@ public partial class ShellViewModel : ViewModelBase
 
     public static IReadOnlyList<SidebarItem> SidebarItems { get; } =
     [
-        new("Home", Destination.Home, null),
-        new("Movies", Destination.Library, MediaType.Movie),
-        new("TV", Destination.Library, MediaType.TvShow),
-        new("Books", Destination.Library, MediaType.Book),
-        new("Games", Destination.Library, MediaType.Game),
-        new("Search", Destination.Search, null),
+        new("Home", Destination.Home, null, "Home"),
+        new("Movies", Destination.Library, MediaType.Movie, "Movie"),
+        new("TV", Destination.Library, MediaType.TvShow, "Tv"),
+        new("Books", Destination.Library, MediaType.Book, "Book"),
+        new("Games", Destination.Library, MediaType.Game, "Game"),
     ];
 
     public static IReadOnlyList<SidebarItem> LibraryTypes { get; } =
@@ -104,19 +106,13 @@ public partial class ShellViewModel : ViewModelBase
     private const double TabBarOffset = 16;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(
-        nameof(PageMargin),
-        nameof(ScrollPadding),
-        nameof(AttributionMargin),
-        nameof(ShowsTabBar)
-    )]
+    [NotifyPropertyChangedFor(nameof(PageMargin), nameof(ScrollPadding), nameof(ShowsTabBar))]
     public partial bool IsCompact { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(
         nameof(PageMargin),
         nameof(ScrollPadding),
-        nameof(AttributionMargin),
         nameof(SheetInset),
         nameof(SidebarMargin),
         nameof(TabBarMargin),
@@ -142,8 +138,6 @@ public partial class ShellViewModel : ViewModelBase
     // Content scrolls under the pill, so the clearance is padding inside each page's scroller.
     public Thickness ScrollPadding =>
         IsCompact ? new Thickness(0, 0, 0, TabBarClearance + SafeArea.Bottom) : default;
-
-    public Thickness AttributionMargin => new(0, 8, 0, ScrollPadding.Bottom);
 
     public Thickness SheetInset => new(0, SafeArea.Top, 0, SafeArea.Bottom);
 

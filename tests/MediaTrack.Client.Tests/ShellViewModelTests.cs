@@ -26,7 +26,7 @@ public sealed class ShellViewModelTests
     {
         var vm = await ShellAsync();
         vm.IsCompact = true;
-        vm.Select(Destination.Search);
+        vm.Select(Destination.Library);
 
         vm.SafeArea = new Thickness(0, 47, 0, 34);
 
@@ -110,19 +110,6 @@ public sealed class ShellViewModelTests
     }
 
     [Fact]
-    public async Task GoogleAttributionClearsThePill()
-    {
-        var vm = await ShellAsync();
-        vm.SafeArea = new Thickness(0, 47, 0, 34);
-
-        vm.IsCompact = true;
-        Assert.Equal(new Thickness(0, 8, 0, 86 + 34), vm.AttributionMargin);
-
-        vm.IsCompact = false;
-        Assert.Equal(new Thickness(0, 8, 0, 0), vm.AttributionMargin);
-    }
-
-    [Fact]
     public async Task TabBarSitsAboveTheBottomInset()
     {
         var vm = await ShellAsync();
@@ -138,9 +125,15 @@ public sealed class ShellViewModelTests
         var vm = await ShellAsync();
 
         Assert.Equal(
-            ["Home", "Movies", "TV", "Books", "Games", "Search"],
+            ["Home", "Movies", "TV", "Books", "Games"],
             ShellViewModel.SidebarItems.Select(s => s.Name)
         );
+    }
+
+    [Fact]
+    public void DestinationHasNoSearchPage()
+    {
+        Assert.DoesNotContain(Enum.GetNames<Destination>(), n => n == "Search");
     }
 
     [Fact]
@@ -188,8 +181,8 @@ public sealed class ShellViewModelTests
         var vm = await ShellAsync(WithHeat());
         var detail = await OpenHeatInLibraryAsync(vm);
 
-        vm.Select(Destination.Search);
-        Assert.IsType<SearchViewModel>(vm.CurrentPage);
+        vm.Select(Destination.Home);
+        Assert.IsType<HomeViewModel>(vm.CurrentPage);
         vm.Select(Destination.Library);
 
         Assert.Same(detail, vm.CurrentPage);
@@ -212,7 +205,7 @@ public sealed class ShellViewModelTests
         var vm = await ShellAsync(WithHeat());
         var detail = await OpenHeatInLibraryAsync(vm);
         vm.LibraryType = MediaType.Book;
-        vm.Select(Destination.Search);
+        vm.Select(Destination.Home);
         vm.Select(Destination.Library);
         var page = vm.CurrentPage;
 
@@ -260,7 +253,7 @@ public sealed class ShellViewModelTests
         var home = Assert.IsType<HomeViewModel>(vm.CurrentPage);
         await home.LoadCommand.ExecuteAsync(null);
 
-        home.OpenCommand.Execute(home.Hero!.Entry);
+        home.OpenCommand.Execute(home.InProgress[0].Entry);
         var detail = Assert.IsType<ItemDetailViewModel>(vm.CurrentPage);
         Assert.Equal("Heat", detail.Entry.Item.Title);
 

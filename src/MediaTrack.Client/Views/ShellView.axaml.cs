@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Platform;
+using Avalonia.Interactivity;
 using MediaTrack.Client.ViewModels;
 
 namespace MediaTrack.Client.Views;
@@ -60,6 +61,8 @@ public partial class ShellView : UserControl
             _insets = null;
         }
     }
+
+    private void OnAboutClicked(object? sender, RoutedEventArgs e) => AboutWindow.ShowFor(this);
 
     private void StartConnectionPolling()
     {

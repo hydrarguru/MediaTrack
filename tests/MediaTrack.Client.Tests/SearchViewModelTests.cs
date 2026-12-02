@@ -92,7 +92,7 @@ public sealed class SearchViewModelTests
     }
 
     [Fact]
-    public async Task BookSearchLinksEachResultToGoogleBooksWithAttribution()
+    public async Task BookSearchLinksEachResultToGoogleBooks()
     {
         _stub.On(
             "GET",
@@ -110,7 +110,6 @@ public sealed class SearchViewModelTests
         var result = Assert.Single(vm.Results);
         Assert.Equal(new Uri("https://books.google.com/books?id=dune1"), result.InfoUrl);
         Assert.Equal("by Frank Herbert", result.Byline);
-        Assert.True(vm.ShowsGoogleAttribution);
     }
 
     [Fact]
@@ -142,7 +141,36 @@ public sealed class SearchViewModelTests
         await vm.SearchCommand.ExecuteAsync(null);
 
         Assert.Null(Assert.Single(vm.Results).InfoUrl);
-        Assert.False(vm.ShowsGoogleAttribution);
+    }
+
+    [Fact]
+    public async Task ClearingTheQueryDropsAnInFlightSearch()
+    {
+        var hold = _stub.Hold("GET", "/api/catalog/movies?query=heat");
+        var vm = new SearchViewModel(await _stub.LoggedInClientAsync()) { Query = "heat" };
+        var search = vm.SearchCommand.ExecuteAsync(null);
+
+        vm.Query = "";
+        hold.SetResult();
+        await search;
+
+        Assert.Empty(vm.Results);
+        Assert.False(vm.HasSearched);
+        Assert.False(vm.IsActive);
+    }
+
+    [Fact]
+    public async Task ChangingMediaTypeClearsTheResults()
+    {
+        var vm = new SearchViewModel(await _stub.LoggedInClientAsync()) { Query = "heat" };
+        await vm.SearchCommand.ExecuteAsync(null);
+        Assert.Single(vm.Results);
+
+        vm.SearchType = SearchViewModel.SearchTypes.Single(t => t.Type == MediaType.Book);
+
+        Assert.Empty(vm.Results);
+        Assert.False(vm.HasSearched);
+        Assert.True(vm.IsActive);
     }
 
     [Fact]

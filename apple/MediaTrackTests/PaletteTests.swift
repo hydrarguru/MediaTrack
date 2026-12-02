@@ -42,6 +42,31 @@ struct PaletteTests {
         #expect(resolved == UIColor(hex: expected))
     }
 
+    @Test(arguments: [
+        (UIUserInterfaceStyle.dark, UInt32(0x34C7_59FF)),
+        (UIUserInterfaceStyle.light, UInt32(0x1B7F_3BFF)),
+    ])
+    func statusOnlineResolvesPerMode(style: UIUserInterfaceStyle, expected: UInt32) {
+        let resolved = UIColor(Palette.statusOnline)
+            .resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
+
+        #expect(resolved == UIColor(hex: expected))
+    }
+
+    @Test
+    func progressCardColorsExist() {
+        let dark = UITraitCollection(userInterfaceStyle: .dark)
+
+        #expect(
+            UIColor(Palette.progressCardScrim).resolvedColor(with: dark)
+                == UIColor(hex: 0x0000_00B3)
+        )
+        #expect(
+            UIColor(Palette.progressCardForeground).resolvedColor(with: dark)
+                == UIColor(hex: 0xFFFF_FFFF)
+        )
+    }
+
     @Test
     func tabBarColorsExist() {
         let dark = UITraitCollection(userInterfaceStyle: .dark)

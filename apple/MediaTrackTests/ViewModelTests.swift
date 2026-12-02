@@ -35,6 +35,21 @@ struct ViewModelTests {
     }
 
     @Test
+    func homeExposesAllInProgressForTheCardSection() async {
+        let heat = Fixtures.libraryEntry(item: Fixtures.catalogItem(title: "Heat"))
+        let alien = Fixtures.libraryEntry(
+            item: Fixtures.catalogItem(title: "Alien", externalId: "348"))
+        let model = HomeModel()
+
+        await model.load(
+            api: StubAPI(home: HomeResponse(inProgress: [heat, alien], recentLogs: [])))
+
+        #expect(model.inProgress == [heat, alien])
+        #expect(model.hero == heat)
+        #expect(model.otherInProgress == [alien])
+    }
+
+    @Test
     func noHeroWhenNothingInProgress() async {
         let model = HomeModel()
 
@@ -158,5 +173,107 @@ struct ViewModelTests {
 
         #expect(model.status == .inProgress)
         #expect(model.errorMessage == "Try again.")
+    }
+}
+
+@MainActor
+struct ConnectionModelTests {
+    @Test
+    func startsChecking() {
+        let model = ConnectionModel()
+
+        #expect(model.state == .checking)
+        #expect(model.label == "Checking…")
+    }
+
+    @Test
+    func healthyApiConnects() async {
+        let model = ConnectionModel()
+
+        await model.refresh(api: StubAPI(health: [.success(true)]))
+
+        #expect(model.state == .connected)
+        #expect(model.label == "Connected")
+    }
+
+    @Test
+    func unhealthyApiIsUnreachable() async {
+        let model = ConnectionModel()
+
+        await model.refresh(api: StubAPI(health: [.success(false)]))
+
+        #expect(model.state == .unreachable)
+        #expect(model.label == "API unavailable")
+    }
+
+    @Test
+    func threwErrorIsUnreachable() async {
+        let model = ConnectionModel()
+
+        await model.refresh(api: StubAPI(health: [.failure(.unauthorized)]))
+
+        #expect(model.state == .unreachable)
+        #expect(model.label == "API unavailable")
+    }
+
+    @Test
+    func recoversOnTheNextRefresh() async {
+        let model = ConnectionModel()
+        let stub = StubAPI(health: [.success(false), .success(true)])
+
+        await model.refresh(api: stub)
+        #expect(model.state == .unreachable)
+
+        await model.refresh(api: stub)
+        #expect(model.state == .connected)
+    }
+}
+
+@MainActor
+struct HomeSearchTests {
+    @Test
+    func homeStartsWithoutSearchResults() {
+        let model = HomeModel()
+
+        #expect(!model.showsSearchResults)
+        #expect(model.searchQuery.isEmpty)
+    }
+
+    @Test
+    func typingAQueryActivatesHomeSearch() {
+        let model = HomeModel()
+
+        model.updateSearchQuery("heat")
+
+        #expect(model.showsSearchResults)
+    }
+
+    @Test
+    func clearingTheQueryClearsTheResultsAndRestoresHome() async {
+        let item = Fixtures.catalogItem()
+        let model = HomeModel()
+        model.updateSearchQuery("heat")
+        await model.performSearch(api: StubAPI(search: [item]))
+        #expect(model.search.results == [item])
+        #expect(model.showsSearchResults)
+
+        model.updateSearchQuery("")
+
+        #expect(!model.showsSearchResults)
+        #expect(model.search.results.isEmpty)
+    }
+
+    @Test
+    func changingTheSearchTypeClearsResultsAndKeepsTheQuery() async {
+        let model = HomeModel()
+        model.updateSearchQuery("heat")
+        await model.performSearch(api: StubAPI(search: [Fixtures.catalogItem()]))
+        #expect(model.hasSearched)
+
+        model.searchType = .book
+
+        #expect(model.search.results.isEmpty)
+        #expect(!model.hasSearched)
+        #expect(model.searchQuery == "heat")
     }
 }

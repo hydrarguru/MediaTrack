@@ -19,6 +19,8 @@
       <Color x:Key="FillColor">#EFEFF2</Color>
       <Color x:Key="FieldBorderColor">#82828C</Color>
       <Color x:Key="StatusOnlineColor">#1B7F3B</Color>
+      <Color x:Key="ProgressCardScrimColor">#B3000000</Color>
+      <Color x:Key="ProgressCardForegroundColor">#FFFFFF</Color>
       <Color x:Key="TabBarBackgroundColor">#EBFFFFFF</Color>
       <Color x:Key="TabBarSelectedColor">#F6ECE3</Color>
       <Color x:Key="TabBarEdgeColor">#0F000000</Color>
@@ -39,6 +41,8 @@
       <Color x:Key="FillColor">#2A2A30</Color>
       <Color x:Key="FieldBorderColor">#7A7A84</Color>
       <Color x:Key="StatusOnlineColor">#34C759</Color>
+      <Color x:Key="ProgressCardScrimColor">#B3000000</Color>
+      <Color x:Key="ProgressCardForegroundColor">#FFFFFF</Color>
       <Color x:Key="TabBarBackgroundColor">#EB1E1E24</Color>
       <Color x:Key="TabBarSelectedColor">#29FFB36B</Color>
       <Color x:Key="TabBarEdgeColor">#14FFFFFF</Color>
@@ -66,6 +70,14 @@
   <SolidColorBrush x:Key="FillBrush" Color="{DynamicResource FillColor}" />
   <SolidColorBrush x:Key="FieldBorderBrush" Color="{DynamicResource FieldBorderColor}" />
   <SolidColorBrush x:Key="StatusOnlineBrush" Color="{DynamicResource StatusOnlineColor}" />
+  <SolidColorBrush
+    x:Key="ProgressCardScrimBrush"
+    Color="{DynamicResource ProgressCardScrimColor}"
+  />
+  <SolidColorBrush
+    x:Key="ProgressCardForegroundBrush"
+    Color="{DynamicResource ProgressCardForegroundColor}"
+  />
   <SolidColorBrush x:Key="TabBarBackgroundBrush" Color="{DynamicResource TabBarBackgroundColor}" />
   <SolidColorBrush x:Key="TabBarSelectedBrush" Color="{DynamicResource TabBarSelectedColor}" />
   <SolidColorBrush x:Key="TabBarEdgeBrush" Color="{DynamicResource TabBarEdgeColor}" />
@@ -85,6 +97,10 @@
   <CornerRadius x:Key="RadiusPill">999</CornerRadius>
   <sys:Double x:Key="MinHitTarget">44</sys:Double>
   <sys:Double x:Key="SpacingSidebarItem">4</sys:Double>
+  <sys:Double x:Key="ProgressCardHeight">140</sys:Double>
+  <sys:Double x:Key="ProgressCardWidth">380</sys:Double>
+  <sys:Double x:Key="ProgressCardCoverWidth">72</sys:Double>
+  <sys:Double x:Key="ProgressCardCoverHeight">108</sys:Double>
   <GridLength x:Key="SidebarWidth">240</GridLength>
   <sys:Double x:Key="CompactBreakpoint">700</sys:Double>
   <sys:Double x:Key="TabBarHeight">54</sys:Double>

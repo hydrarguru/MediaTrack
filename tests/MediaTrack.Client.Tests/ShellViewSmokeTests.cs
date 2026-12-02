@@ -6,6 +6,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
+using MediaTrack.Client.Controls;
 using MediaTrack.Client.ViewModels;
 using MediaTrack.Client.Views;
 
@@ -39,18 +40,31 @@ public sealed class ShellViewSmokeTests
         where T : Control => window.GetVisualDescendants().OfType<T>().First(c => c.Name == name);
 
     [AvaloniaFact]
-    public async Task WideWindowShowsSidebarWithTmdbLogo()
+    public async Task WideWindowShowsSidebarWithoutAttribution()
     {
         var (window, vm) = await ShowAsync(1024);
 
         Assert.False(vm.IsCompact);
         Assert.True(Named<Control>(window, "Sidebar").IsEffectivelyVisible);
         Assert.False(Named<Control>(window, "TabBar").IsEffectivelyVisible);
-        var logo = window
-            .GetVisualDescendants()
-            .OfType<Image>()
-            .Single(i => i.Name == "TmdbLogo" && i.IsEffectivelyVisible);
-        Assert.NotNull(logo.Source);
+        Assert.DoesNotContain(window.GetVisualDescendants().OfType<Image>(), i =>
+            i.Name == "TmdbLogo"
+        );
+    }
+
+    [AvaloniaFact]
+    public async Task SidebarItemsHaveIcons()
+    {
+        var (window, _) = await ShowAsync(1024);
+
+        var items = window.GetVisualDescendants().OfType<ListBoxItem>().ToList();
+        Assert.Equal(5, items.Count);
+        Assert.All(items, item =>
+        {
+            var icon = Assert.Single(item.GetVisualDescendants().OfType<Icon>());
+            Assert.NotNull(icon.Data);
+            Assert.True(item.Bounds.Height >= 44, $"Item is {item.Bounds.Height} tall");
+        });
     }
 
     [AvaloniaFact]
@@ -85,7 +99,7 @@ public sealed class ShellViewSmokeTests
         var tabBar = Named<Control>(window, "TabBar");
         Assert.True(tabBar.IsEffectivelyVisible);
         Assert.Equal(
-            ["Home", "Library", "Search"],
+            ["Home", "Library"],
             tabBar.GetVisualDescendants().OfType<RadioButton>().Select(AutomationProperties.GetName)
         );
     }
@@ -192,17 +206,26 @@ public sealed class ShellViewSmokeTests
     }
 
     [AvaloniaFact]
-    public async Task LogOutButtonIsInTheSidebar()
+    public async Task AccountMenuOffersAboutAndLogOut()
     {
         var loggedOut = false;
         var (window, _) = await ShowAsync(1024, onLoggedOut: () => loggedOut = true);
 
-        var button = Named<Button>(window, "LogOutButton");
-
+        var button = Assert.Single(window.GetVisualDescendants().OfType<Button>(), b =>
+            b.Name == "AccountButton"
+        );
         Assert.True(button.IsEffectivelyVisible);
-        Assert.Equal("Log out", AutomationProperties.GetName(button));
+        Assert.Equal("Account", AutomationProperties.GetName(button));
         Assert.True(button.Bounds.Height >= 44, $"Button is {button.Bounds.Height} tall");
-        button.Command!.Execute(null);
+
+        var flyout = Assert.IsType<MenuFlyout>(button.Flyout);
+        flyout.ShowAt(button);
+        window.UpdateLayout();
+
+        var items = flyout.Items.OfType<MenuItem>().ToList();
+        Assert.Contains(items, i => (string?)i.Header == "About MediaTrack");
+        var logOut = Assert.Single(items, i => (string?)i.Header == "Log out");
+        logOut.Command!.Execute(null);
         Assert.True(loggedOut);
     }
 
@@ -242,7 +265,7 @@ public sealed class ShellViewSmokeTests
             .OrderBy(i => i.Bounds.Top)
             .ToList();
 
-        Assert.Equal(6, items.Count);
+        Assert.Equal(5, items.Count);
         Assert.All(items, i => Assert.True(i.Bounds.Height >= 44, $"Item is {i.Bounds.Height}"));
         for (var i = 1; i < items.Count; i++)
         {

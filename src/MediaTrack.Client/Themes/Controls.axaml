@@ -153,6 +153,11 @@
     <Setter Property="Foreground" Value="{DynamicResource LabelBrush}" />
     <Setter Property="Padding" Value="0" />
   </Style>
+  <Style Selector="Button.progress">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusCell}" />
+  </Style>
   <Style Selector="Button.card:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.card:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource LabelBrush}" />

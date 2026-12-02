@@ -9,38 +9,30 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                if let hero = model.hero {
-                    HeroSection(entry: hero)
-                }
+                #if os(macOS)
+                    searchBar
 
-                VStack(alignment: .leading, spacing: Metrics.space24) {
-                    if let errorMessage = model.errorMessage {
-                        ErrorBanner(message: errorMessage)
+                    if model.showsSearchResults {
+                        searchResults
+                    } else {
+                        homeSections
                     }
-
-                    if let home = model.home {
-                        if model.hero == nil {
-                            inProgressSection(home.inProgress)
-                        } else if !model.otherInProgress.isEmpty {
-                            inProgressSection(model.otherInProgress)
-                        }
-                        recentLogsSection(home.recentLogs)
-                    } else if model.isLoading {
-                        ProgressView()
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, Metrics.space32)
-                    }
-
-                    TmdbAttribution()
-                        .padding(.top, Metrics.space8)
-                }
-                .padding(.horizontal, Metrics.screenMargin)
-                .padding(.vertical, Metrics.space16)
+                #else
+                    homeSections
+                #endif
             }
         }
-        .ignoresSafeArea(edges: model.hero == nil ? [] : .top)
+        #if os(macOS)
+            .ignoresSafeArea(edges: [])
+        #else
+            .ignoresSafeArea(edges: model.hero == nil ? [] : .top)
+        #endif
         .background(Palette.groupedBackground)
-        .navigationTitle(model.hero == nil ? "Home" : "")
+        #if os(macOS)
+            .navigationTitle("Home")
+        #else
+            .navigationTitle(model.hero == nil ? "Home" : "")
+        #endif
         .heroToolbarBackground(hidden: model.hero != nil)
         .refreshable {
             await model.load(api: api)
@@ -63,6 +55,188 @@ struct HomeView: View {
             }
         #endif
     }
+
+    private var homeSections: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            #if os(iOS)
+                if let hero = model.hero {
+                    HeroSection(entry: hero)
+                }
+            #endif
+
+            VStack(alignment: .leading, spacing: Metrics.space24) {
+                if let errorMessage = model.errorMessage {
+                    ErrorBanner(message: errorMessage)
+                }
+
+                if let home = model.home {
+                    #if os(macOS)
+                        macInProgressSection(home.inProgress)
+                    #else
+                        if model.hero == nil {
+                            inProgressSection(home.inProgress)
+                        } else if !model.otherInProgress.isEmpty {
+                            inProgressSection(model.otherInProgress)
+                        }
+                    #endif
+                    recentLogsSection(home.recentLogs)
+                } else if model.isLoading {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, Metrics.space32)
+                }
+
+                #if os(iOS)
+                    TmdbAttribution()
+                        .padding(.top, Metrics.space8)
+                #endif
+            }
+            .padding(.horizontal, Metrics.screenMargin)
+            .padding(.vertical, Metrics.space16)
+        }
+    }
+
+    #if os(macOS)
+        private var searchBar: some View {
+            VStack(alignment: .leading, spacing: Metrics.space12) {
+                HStack(spacing: Metrics.space8) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(Palette.secondaryLabel)
+                        .accessibilityHidden(true)
+                    TextField(
+                        "Search by title",
+                        text: Binding(
+                            get: { model.searchQuery },
+                            set: { model.updateSearchQuery($0) }
+                        )
+                    )
+                    .textFieldStyle(.plain)
+                    .font(TypeRamp.body)
+                    .onSubmit {
+                        Task { await model.performSearch(api: api) }
+                    }
+                    .accessibilityLabel("Search by title")
+                    if !model.searchQuery.isEmpty {
+                        Button {
+                            model.updateSearchQuery("")
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(Palette.secondaryLabel)
+                        }
+                        .buttonStyle(.plain)
+                        .frame(
+                            minWidth: Metrics.minHitTarget,
+                            minHeight: Metrics.minHitTarget
+                        )
+                        .accessibilityLabel("Clear search")
+                    }
+                }
+                .padding(Metrics.space12)
+                .background(
+                    Palette.fill,
+                    in: RoundedRectangle(
+                        cornerRadius: Metrics.radiusCell,
+                        style: .continuous
+                    )
+                )
+
+                if model.showsSearchResults {
+                    Picker(
+                        "Media type",
+                        selection: Binding(
+                            get: { model.searchType },
+                            set: { model.searchType = $0 }
+                        )
+                    ) {
+                        ForEach(MediaType.allCases) { type in
+                            Text(type.pluralTitle).tag(type)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+
+                    HStack(spacing: Metrics.space8) {
+                        Text("Add as")
+                            .font(TypeRamp.caption)
+                            .foregroundStyle(Palette.secondaryLabel)
+                        Picker(
+                            "Add as",
+                            selection: Binding(
+                                get: { model.searchStatus },
+                                set: { model.searchStatus = $0 }
+                            )
+                        ) {
+                            ForEach(LibraryStatus.allCases) { status in
+                                Text(status.label).tag(status)
+                            }
+                        }
+                        .labelsHidden()
+                    }
+                }
+            }
+            .padding(.horizontal, Metrics.screenMargin)
+            .padding(.top, Metrics.space16)
+        }
+
+        private var searchResults: some View {
+            VStack(alignment: .leading, spacing: Metrics.space12) {
+                if let errorMessage = model.search.errorMessage {
+                    ErrorBanner(message: errorMessage)
+                } else if model.search.isLoading {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, Metrics.space24)
+                } else if model.hasSearched && model.search.results.isEmpty {
+                    EmptyState(message: "No results. Try another title.")
+                } else if !model.search.results.isEmpty {
+                    GroupedCard {
+                        SearchResultsList(
+                            results: model.search.results,
+                            addedIDs: model.search.addedIDs
+                        ) { item in
+                            Task {
+                                await model.search.add(
+                                    api: api,
+                                    item: item,
+                                    status: model.searchStatus
+                                )
+                            }
+                        }
+                        .padding(.horizontal, Metrics.space16)
+                    }
+                } else {
+                    EmptyState(message: "Press Return to search.")
+                }
+            }
+            .padding(.horizontal, Metrics.screenMargin)
+            .padding(.vertical, Metrics.space16)
+        }
+    #endif
+
+    #if os(macOS)
+        private func macInProgressSection(_ entries: [LibraryEntry]) -> some View {
+            VStack(alignment: .leading, spacing: Metrics.space12) {
+                SectionHeader(title: "In progress")
+                if entries.isEmpty {
+                    EmptyState(
+                        message:
+                            "Nothing in progress. Set an item's status to In progress to see it here."
+                    )
+                } else {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        LazyHStack(spacing: Metrics.space12) {
+                            ForEach(entries) { entry in
+                                NavigationLink(value: entry) {
+                                    ProgressCard(entry: entry)
+                                        .frame(width: Metrics.progressCardWidth)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    #endif
 
     private func inProgressSection(_ entries: [LibraryEntry]) -> some View {
         VStack(alignment: .leading, spacing: Metrics.space12) {
@@ -166,40 +340,42 @@ private struct RecentLogRow: View {
     }
 }
 
-private struct HeroSection: View {
-    let entry: LibraryEntry
+#if os(iOS)
+    private struct HeroSection: View {
+        let entry: LibraryEntry
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: Metrics.space8) {
-            HeroBackdrop(url: entry.item.coverUrl)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(entry.item.type.heroEyebrow).eyebrow()
-                Text(entry.item.title)
-                    .font(TypeRamp.largeTitle)
-                    .foregroundStyle(Palette.label)
-                    .lineLimit(3)
-                Text(meta)
-                    .font(TypeRamp.footnote)
-                    .foregroundStyle(Palette.secondaryLabel)
-                NavigationLink(value: entry) {
-                    Text("Open")
-                        .font(TypeRamp.headline)
-                        .foregroundStyle(Palette.onAccent)
-                        .padding(.horizontal, Metrics.space20)
-                        .frame(minHeight: Metrics.minHitTarget)
-                        .background(Palette.accent, in: Capsule())
+        var body: some View {
+            VStack(alignment: .leading, spacing: Metrics.space8) {
+                HeroBackdrop(url: entry.item.coverUrl)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(entry.item.type.heroEyebrow).eyebrow()
+                    Text(entry.item.title)
+                        .font(TypeRamp.largeTitle)
+                        .foregroundStyle(Palette.label)
+                        .lineLimit(3)
+                    Text(meta)
+                        .font(TypeRamp.footnote)
+                        .foregroundStyle(Palette.secondaryLabel)
+                    NavigationLink(value: entry) {
+                        Text("Open")
+                            .font(TypeRamp.headline)
+                            .foregroundStyle(Palette.onAccent)
+                            .padding(.horizontal, Metrics.space20)
+                            .frame(minHeight: Metrics.minHitTarget)
+                            .background(Palette.accent, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 6)
+                    .accessibilityLabel("Open \(entry.item.title)")
                 }
-                .buttonStyle(.plain)
-                .padding(.top, 6)
-                .accessibilityLabel("Open \(entry.item.title)")
+                .padding(.horizontal, Metrics.screenMargin)
             }
-            .padding(.horizontal, Metrics.screenMargin)
+        }
+
+        private var meta: String {
+            [entry.item.year.map(String.init), entry.status.label]
+                .compactMap { $0 }
+                .joined(separator: " · ")
         }
     }
-
-    private var meta: String {
-        [entry.item.year.map(String.init), entry.status.label]
-            .compactMap { $0 }
-            .joined(separator: " · ")
-    }
-}
+#endif

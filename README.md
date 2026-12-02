@@ -4,7 +4,7 @@ Track and review the movies, TV shows, books and games you consume, in one cross
 
 ## Status
 
-Early development (0.1.0). See [docs/design.md](docs/design.md) for the design and [TODO.md](TODO.md) for the roadmap.
+Early development (0.4.0). See [docs/design.md](docs/design.md) for the design and [TODO.md](TODO.md) for the roadmap.
 
 ## Getting started
 

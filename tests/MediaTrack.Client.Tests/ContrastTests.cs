@@ -79,6 +79,19 @@ public sealed class ContrastTests
     }
 
     [AvaloniaTheory]
+    [InlineData("Light")]
+    [InlineData("Dark")]
+    public void ProgressCardTextMeetsAaOverAWorstCaseBrightCover(string variantName)
+    {
+        var variant = variantName == "Light" ? ThemeVariant.Light : ThemeVariant.Dark;
+        var scrim = Over(Resolve("ProgressCardScrimColor", variant), Color.Parse("#FFFFFF"));
+
+        var ratio = Ratio(Resolve("ProgressCardForegroundColor", variant), scrim);
+
+        Assert.True(ratio >= 4.5, $"Progress card text ({variantName}) is {ratio:0.00}:1");
+    }
+
+    [AvaloniaTheory]
     [InlineData("Light", "#000000")]
     [InlineData("Dark", "#FFFFFF")]
     public void TabBarTextMeetsAaOverWorstCaseBackdrop(string variantName, string backdrop)

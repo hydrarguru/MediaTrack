@@ -15,14 +15,12 @@ public partial class HomeViewModel(ApiClient api, Action<LibraryEntryResponse>? 
     public ObservableCollection<LibraryItemViewModel> InProgress { get; } = [];
     public ObservableCollection<RecentLogViewModel> RecentLogs { get; } = [];
 
+    public SearchViewModel Search { get; } = new(api);
+
     [ObservableProperty]
     public partial string? Error { get; set; }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ExtendsUnderStatusBar))]
-    public partial LibraryItemViewModel? Hero { get; private set; }
-
-    public override bool ExtendsUnderStatusBar => Hero is not null;
+    public override bool ExtendsUnderStatusBar => false;
 
     [RelayCommand]
     private async Task LoadAsync()
@@ -44,9 +42,8 @@ public partial class HomeViewModel(ApiClient api, Action<LibraryEntryResponse>? 
         {
             item.LoadCoverCommand.Execute(null);
         }
-        Hero = inProgress.FirstOrDefault();
         InProgress.Clear();
-        foreach (var item in inProgress.Skip(1))
+        foreach (var item in inProgress)
         {
             InProgress.Add(item);
         }

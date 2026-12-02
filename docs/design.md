@@ -22,7 +22,7 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
 - Reviews: Markdown + spoiler flag.
 - TV: per-episode watched mark with date + optional short note. Show-level log entries carry scores/reviews.
 
-**UI**: one Cinema look on every platform, defined in [the Cinema design spec](superpowers/specs/2026-12-01-cinema-design-system-design.md): dark-first with a light mode, cover-led heroes on Home and Item detail, and a floating pill tab bar on phones. Layout and navigation rules come from [the iOS design system spec](superpowers/specs/2026-12-01-ios-design-system-design.md), built as a MediaTrack theme (`Themes/Tokens.axaml`, `Themes/Controls.axaml`) on top of FluentTheme. Wide windows get a sidebar (Home, Movies, TV, Books, Games, Search); below 700pt it becomes the pill tab bar (Home, Library with a media-type segmented control, Search). Each tab keeps its own navigation stack. Phones draw edge to edge. Home = "in progress" across types + recent log entries. Item detail edits logs and episode notes in sheets. Native SwiftUI iOS and macOS clients in `apple/` follow the same tokens with Apple's controls; they are scaffolded and documented in [apple.md](apple.md).
+**UI**: one Cinema look on every platform, defined in [the Cinema design spec](superpowers/specs/2026-12-01-cinema-design-system-design.md): dark-first with a light mode, a cover-led hero on Item detail and the iOS Home, and a floating pill tab bar on phones. Layout and navigation rules come from [the iOS design system spec](superpowers/specs/2026-12-01-ios-design-system-design.md), built as a MediaTrack theme (`Themes/Tokens.axaml`, `Themes/Controls.axaml`) on top of FluentTheme. Wide windows get a sidebar (Home, Movies, TV, Books, Games); below 700pt it becomes the pill tab bar (Home, Library with a media-type segmented control). Search lives on Home on desktop; iOS keeps its Search tab. Each tab keeps its own navigation stack. Phones draw edge to edge. Home = "in progress" across types + recent log entries. Item detail edits logs and episode notes in sheets. Native SwiftUI iOS and macOS clients in `apple/` follow the same tokens with Apple's controls; they are scaffolded and documented in [apple.md](apple.md).
 
 **Future-proofing built in now** (cheap now, expensive later):
 - Every user-owned row has `UserId`; real login via ASP.NET Core Identity.
@@ -31,7 +31,7 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
 
 **Non-goals v1 (go to TODO.md)**: stats page, tags/custom lists, import from other sites, type-specific fields (platform, hours, page progress), offline/sync, multiple users, Browser/WASM target, secure persistent token storage.
 
-**TMDB terms** ([terms of use](https://www.themoviedb.org/api-terms-of-use)): the app shows the TMDB logo and the notice "This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB." Cached TMDB metadata must be refreshed within 6 months. Commercial use needs a separate agreement.
+**TMDB terms** ([terms of use](https://www.themoviedb.org/api-terms-of-use)): the app shows the TMDB logo and the notice "This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB." It sits in the About window on desktop and under Home on iOS. Cached TMDB metadata must be refreshed within 6 months. Commercial use needs a separate agreement.
 
 ## Architecture
 
@@ -79,7 +79,7 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
 - Login text fields use the `TextBox.field` style (fill background, 1 px `FieldBorderColor` border, `RadiusCell`, 14/10 padding, accent border at 2 px on focus) with a `caption` label above each box. The style is scoped to `field` so the search box keeps its Fluent look; `FieldBorderColor` meets 3:1 against `GroupedBackgroundColor` in both themes.
 - The wide-window sidebar footer shows API connectivity: an 8 px dot (`StatusOnlineColor`, `DestructiveColor`, or `SecondaryLabelBrush` while checking) plus a `caption` label reading "Checking…", "Connected", or "API unavailable". `ConnectionStatusViewModel` polls `GET /health` every 30 s while the shell is attached; a 503 counts as unavailable. Status never relies on colour alone, and the label is an ARIA live region.
 - Log out is client-side: it clears the access token in `ApiClient` and returns to the login screen. There is no server-side revoke; that needs an API endpoint (`TODO.md`).
-- Google Books branding: a "Powered by Google" notice next to book results and a link from each result to its Google Books page. The official logo is a TODO.
+- Google Books branding: on iOS the "Powered by Google" notice sits next to book results; on desktop it moved into the About window (the user accepted the deviation from Google's next-to-results guidance). Each result still links to its Google Books page. The official logo is a TODO.
 
 ## Archive
 
