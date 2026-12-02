@@ -8,7 +8,7 @@
   x:Class="MediaTrack.Client.Views.LibraryView"
   x:DataType="vm:LibraryViewModel"
 >
-  <ScrollViewer>
+  <ScrollViewer Padding="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).ScrollPadding, FallbackValue=0}">
     <StackPanel Spacing="12">
       <TextBlock Classes="largeTitle" Text="{Binding Title}" />
       <ListBox

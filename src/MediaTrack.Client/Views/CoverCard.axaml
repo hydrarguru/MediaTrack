@@ -6,13 +6,10 @@
   x:DataType="vm:LibraryItemViewModel"
 >
   <StackPanel Spacing="6">
-    <Border
-      x:Name="CoverFrame"
-      CornerRadius="{DynamicResource RadiusCover}"
-      ClipToBounds="True"
-      Background="{DynamicResource FillBrush}"
-    >
-      <Image Source="{Binding Cover}" Stretch="UniformToFill" />
+    <Border x:Name="CoverFrame" Classes="cover">
+      <Border>
+        <Image Source="{Binding Cover}" Stretch="UniformToFill" />
+      </Border>
     </Border>
     <TextBlock
       Classes="headline"

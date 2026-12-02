@@ -1,6 +1,9 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MediaTrack.Client.Converters;
 using MediaTrack.Client.Services;
 using MediaTrack.Contracts;
 
@@ -14,6 +17,12 @@ public partial class HomeViewModel(ApiClient api, Action<LibraryEntryResponse>? 
 
     [ObservableProperty]
     public partial string? Error { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ExtendsUnderStatusBar))]
+    public partial LibraryItemViewModel? Hero { get; private set; }
+
+    public override bool ExtendsUnderStatusBar => Hero is not null;
 
     [RelayCommand]
     private async Task LoadAsync()
@@ -30,17 +39,23 @@ public partial class HomeViewModel(ApiClient api, Action<LibraryEntryResponse>? 
             return;
         }
 
-        InProgress.Clear();
-        foreach (var entry in home.InProgress)
+        var inProgress = home.InProgress.Select(e => new LibraryItemViewModel(e)).ToList();
+        foreach (var item in inProgress)
         {
-            var item = new LibraryItemViewModel(entry);
-            InProgress.Add(item);
             item.LoadCoverCommand.Execute(null);
+        }
+        Hero = inProgress.FirstOrDefault();
+        InProgress.Clear();
+        foreach (var item in inProgress.Skip(1))
+        {
+            InProgress.Add(item);
         }
         RecentLogs.Clear();
         foreach (var recent in home.RecentLogs)
         {
-            RecentLogs.Add(new RecentLogViewModel(recent));
+            var row = new RecentLogViewModel(recent);
+            RecentLogs.Add(row);
+            row.LoadCoverCommand.Execute(null);
         }
     }
 
@@ -48,10 +63,29 @@ public partial class HomeViewModel(ApiClient api, Action<LibraryEntryResponse>? 
     private void Open(LibraryEntryResponse entry) => open?.Invoke(entry);
 }
 
-public sealed class RecentLogViewModel(RecentLogResponse recent)
+public sealed partial class RecentLogViewModel(RecentLogResponse recent) : ViewModelBase
 {
     public LibraryEntryResponse Entry { get; } = recent.Entry;
     public LogEntryResponse Log { get; } = recent.Log;
+
+    public string Meta =>
+        string.Join(
+            " · ",
+            new[]
+            {
+                Labels.For(Entry.Item.Type),
+                Log.OverallStars is { } stars
+                    ? string.Create(CultureInfo.InvariantCulture, $"★ {stars:0.0}")
+                    : null,
+                Log.FinishedOn?.ToString("MMM d", CultureInfo.InvariantCulture),
+            }.OfType<string>()
+        );
+
+    [ObservableProperty]
+    public partial Bitmap? Cover { get; set; }
+
+    [RelayCommand]
+    private async Task LoadCoverAsync() => Cover = await CoverLoader.LoadAsync(Entry.Item.CoverUrl);
 
     public string? ReviewPreview =>
         Log.ContainsSpoilers && Log.Review is not null

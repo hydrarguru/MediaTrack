@@ -22,6 +22,19 @@ public sealed class ItemDetailViewModelTests : IDisposable
         DateTimeOffset.UnixEpoch
     );
 
+    [Theory]
+    [InlineData(MediaType.Movie, 1995, "MOVIE · 1995")]
+    [InlineData(MediaType.TvShow, 2008, "TV SHOW · 2008")]
+    [InlineData(MediaType.Book, null, "BOOK")]
+    public async Task EyebrowShowsTypeAndYear(MediaType type, int? year, string expected)
+    {
+        var entry = Heat with { Item = Heat.Item with { Type = type, Year = year } };
+
+        var vm = new ItemDetailViewModel(await _stub.LoggedInClientAsync(), entry, () => { });
+
+        Assert.Equal(expected, vm.Eyebrow);
+    }
+
     private static string LogJson(bool spoilers = false) => $$"""
         [{"id":"{{LogId}}","libraryEntryId":"{{EntryId}}","startedOn":"2026-11-01","finishedOn":"2026-11-02",
           "scores":{"story":9,"acting":10},"overallStars":4.8,"review":"**Great**","containsSpoilers":{{spoilers.ToString().ToLowerInvariant()}},

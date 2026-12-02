@@ -1,3 +1,4 @@
+using Avalonia;
 using MediaTrack.Client.ViewModels;
 using MediaTrack.Contracts;
 
@@ -18,6 +19,117 @@ public sealed class ShellViewModelTests
         await library.LoadCommand.ExecuteAsync(null);
         library.OpenCommand.Execute(library.Visible[0]);
         return Assert.IsType<ItemDetailViewModel>(vm.CurrentPage);
+    }
+
+    [Fact]
+    public async Task PageMarginAddsTopInsetForOrdinaryPages()
+    {
+        var vm = await ShellAsync();
+        vm.IsCompact = true;
+        vm.Select(Destination.Search);
+
+        vm.SafeArea = new Thickness(0, 47, 0, 34);
+
+        Assert.Equal(16 + 47, vm.PageMargin.Top);
+        Assert.Equal(0, vm.PageMargin.Bottom);
+        Assert.Equal(86 + 34, vm.ScrollPadding.Bottom);
+        Assert.Equal(16, vm.PageMargin.Left);
+    }
+
+    [Fact]
+    public async Task PageMarginSkipsTopInsetUnderAHero()
+    {
+        var vm = await ShellAsync(WithHeat());
+        vm.IsCompact = true;
+        vm.SafeArea = new Thickness(0, 47, 0, 34);
+
+        await OpenHeatInLibraryAsync(vm);
+
+        Assert.Equal(0, vm.PageMargin.Top);
+        Assert.Equal(0, vm.PageMargin.Left);
+        Assert.Equal(0, vm.PageMargin.Right);
+    }
+
+    [Fact]
+    public async Task WidePageMarginHasNoTabBarClearance()
+    {
+        var vm = await ShellAsync();
+        vm.IsCompact = false;
+
+        Assert.Equal(20, vm.PageMargin.Bottom);
+        Assert.Equal(20, vm.PageMargin.Top);
+        Assert.Equal(default, vm.ScrollPadding);
+    }
+
+    [Fact]
+    public async Task SafeAreaChangeRefreshesInsetDependentMargins()
+    {
+        var vm = await ShellAsync();
+        vm.IsCompact = true;
+        var changed = new List<string?>();
+        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        vm.SafeArea = new Thickness(0, 47, 0, 34);
+
+        Assert.Contains(nameof(ShellViewModel.ScrollPadding), changed);
+        Assert.Contains(nameof(ShellViewModel.SheetInset), changed);
+        Assert.Contains(nameof(ShellViewModel.SidebarMargin), changed);
+        Assert.Equal(new Thickness(0, 47, 0, 34), vm.SheetInset);
+    }
+
+    [Fact]
+    public async Task OpenSheetHidesTabBarAndBackButton()
+    {
+        var vm = await ShellAsync(WithHeat());
+        vm.IsCompact = true;
+        var detail = await OpenHeatInLibraryAsync(vm);
+        Assert.True(vm.ShowsTabBar);
+        Assert.True(vm.ShowsNavigationBar);
+        var changed = new List<string?>();
+        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        detail.AddLogCommand.Execute(null);
+
+        Assert.False(vm.ShowsTabBar);
+        Assert.False(vm.ShowsNavigationBar);
+        Assert.Contains(nameof(ShellViewModel.ShowsTabBar), changed);
+        Assert.Contains(nameof(ShellViewModel.ShowsNavigationBar), changed);
+    }
+
+    [Fact]
+    public async Task WideLayoutRespectsSafeArea()
+    {
+        var vm = await ShellAsync();
+        vm.IsCompact = false;
+
+        vm.SafeArea = new Thickness(47, 20, 47, 21);
+
+        Assert.Equal(new Thickness(47, 20, 0, 21), vm.SidebarMargin);
+        Assert.Equal(new Thickness(20, 40, 20 + 47, 20 + 21), vm.PageMargin);
+        Assert.False(vm.ShowsTabBar);
+    }
+
+    [Fact]
+    public async Task GoogleAttributionClearsThePill()
+    {
+        var vm = await ShellAsync();
+        vm.SafeArea = new Thickness(0, 47, 0, 34);
+
+        vm.IsCompact = true;
+        Assert.Equal(new Thickness(0, 8, 0, 86 + 34), vm.AttributionMargin);
+
+        vm.IsCompact = false;
+        Assert.Equal(new Thickness(0, 8, 0, 0), vm.AttributionMargin);
+    }
+
+    [Fact]
+    public async Task TabBarSitsAboveTheBottomInset()
+    {
+        var vm = await ShellAsync();
+
+        vm.SafeArea = new Thickness(0, 47, 0, 34);
+
+        Assert.Equal(16 + 34, vm.TabBarMargin.Bottom);
     }
 
     [Fact]
@@ -148,7 +260,7 @@ public sealed class ShellViewModelTests
         var home = Assert.IsType<HomeViewModel>(vm.CurrentPage);
         await home.LoadCommand.ExecuteAsync(null);
 
-        home.OpenCommand.Execute(home.InProgress[0].Entry);
+        home.OpenCommand.Execute(home.Hero!.Entry);
         var detail = Assert.IsType<ItemDetailViewModel>(vm.CurrentPage);
         Assert.Equal("Heat", detail.Entry.Item.Title);
 

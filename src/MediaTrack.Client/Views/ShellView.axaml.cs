@@ -1,10 +1,14 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Platform;
 using MediaTrack.Client.ViewModels;
 
 namespace MediaTrack.Client.Views;
 
 public partial class ShellView : UserControl
 {
+    private IInsetsManager? _insets;
+
     public ShellView() => InitializeComponent();
 
     protected override void OnSizeChanged(SizeChangedEventArgs e)
@@ -16,6 +20,40 @@ public partial class ShellView : UserControl
         )
         {
             vm.IsCompact = e.NewSize.Width < (double)breakpoint!;
+        }
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _insets = TopLevel.GetTopLevel(this)?.InsetsManager;
+        if (_insets is null)
+        {
+            return;
+        }
+        _insets.DisplayEdgeToEdgePreference = true;
+        _insets.SafeAreaChanged += OnSafeAreaChanged;
+        ApplySafeArea(_insets.SafeAreaPadding);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        if (_insets is not null)
+        {
+            _insets.SafeAreaChanged -= OnSafeAreaChanged;
+            _insets = null;
+        }
+    }
+
+    private void OnSafeAreaChanged(object? sender, SafeAreaChangedArgs e) =>
+        ApplySafeArea(e.SafeAreaPadding);
+
+    private void ApplySafeArea(Thickness padding)
+    {
+        if (DataContext is ShellViewModel vm)
+        {
+            vm.SafeArea = padding;
         }
     }
 }

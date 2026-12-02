@@ -24,16 +24,18 @@
     <Setter Property="FontSize" Value="34" />
     <Setter Property="LineHeight" Value="41" />
     <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="-0.68" />
   </Style>
   <Style Selector="TextBlock.title2">
     <Setter Property="FontSize" Value="22" />
     <Setter Property="LineHeight" Value="28" />
     <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="-0.44" />
   </Style>
   <Style Selector="TextBlock.title3">
     <Setter Property="FontSize" Value="20" />
     <Setter Property="LineHeight" Value="25" />
-    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontWeight" Value="Bold" />
   </Style>
   <Style Selector="TextBlock.headline">
     <Setter Property="FontSize" Value="17" />
@@ -55,6 +57,13 @@
   <Style Selector="TextBlock.caption">
     <Setter Property="FontSize" Value="12" />
     <Setter Property="LineHeight" Value="16" />
+  </Style>
+  <Style Selector="TextBlock.eyebrow">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="LineHeight" Value="16" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="1.44" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
   </Style>
   <Style Selector="TextBlock.secondary">
     <Setter Property="Foreground" Value="{DynamicResource SecondaryLabelBrush}" />
@@ -95,6 +104,9 @@
     <Setter Property="RenderTransform" Value="none" />
   </Style>
 
+  <Style Selector="Button.filled, Button.tinted">
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
+  </Style>
   <Style Selector="Button.filled">
     <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
@@ -149,6 +161,17 @@
     <Setter Property="Opacity" Value="0.7" />
   </Style>
 
+  <!-- Covers: the outer border casts the shadow, an inner border clips the image. -->
+  <Style Selector="Border.cover">
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusCover}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource CoverShadow}" />
+  </Style>
+  <Style Selector="Border.cover > Border">
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusCover}" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="Background" Value="{DynamicResource FillBrush}" />
+  </Style>
+
   <!-- Grouped lists -->
   <Style Selector="Border.group">
     <Setter Property="Background" Value="{DynamicResource SecondaryGroupedBackgroundBrush}" />
@@ -171,7 +194,7 @@
   <!-- Segmented control: a ListBox, so arrow keys move the selection. -->
   <Style Selector="ListBox.segmented">
     <Setter Property="Background" Value="{DynamicResource FillBrush}" />
-    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
     <Setter Property="Padding" Value="2" />
     <Setter Property="ItemsPanel">
       <ItemsPanelTemplate>
@@ -183,7 +206,7 @@
     <Setter Property="MinHeight" Value="{DynamicResource MinHitTarget}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
     <Setter Property="Padding" Value="8,0" />
   </Style>
   <Style Selector="ListBox.segmented ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
@@ -215,25 +238,94 @@
     <Setter Property="TextAlignment" Value="Center" />
     <Setter Property="Foreground" Value="{DynamicResource SecondaryLabelBrush}" />
   </Style>
-  <!-- Tab bar -->
+  <Style Selector="ComboBox.pill">
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
+  </Style>
+
+  <!-- Hero: blurred cover fading into the page; content sits on the opaque part below it. -->
+  <Style Selector="controls|Hero">
+    <Setter Property="Background" Value="{DynamicResource FillBrush}" />
+    <Setter Property="MinHeight" Value="250" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid RowDefinitions="160,Auto">
+          <Border Background="{TemplateBinding Background}" ClipToBounds="True">
+            <Panel>
+              <Image
+                Source="{TemplateBinding Source}"
+                Stretch="UniformToFill"
+                AutomationProperties.AccessibilityView="Raw"
+              >
+                <Image.Effect>
+                  <BlurEffect Radius="30" />
+                </Image.Effect>
+              </Image>
+              <Border>
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Offset="0.2" Color="Transparent" />
+                    <GradientStop Offset="1" Color="{DynamicResource BackgroundColor}" />
+                  </LinearGradientBrush>
+                </Border.Background>
+              </Border>
+              <Border Height="100" VerticalAlignment="Top">
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Offset="0" Color="#66000000" />
+                    <GradientStop Offset="1" Color="#00000000" />
+                  </LinearGradientBrush>
+                </Border.Background>
+              </Border>
+            </Panel>
+          </Border>
+          <ContentPresenter
+            Grid.Row="1"
+            Name="PART_ContentPresenter"
+            Background="{DynamicResource BackgroundBrush}"
+            Content="{TemplateBinding Content}"
+            Padding="{TemplateBinding Padding}"
+          />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- Floating pill tab bar -->
+  <Style Selector="Border.tabBar">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="Margin" Value="{DynamicResource TabBarMargin}" />
+    <Setter Property="Height" Value="{DynamicResource TabBarHeight}" />
+    <Setter Property="Padding" Value="5" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
+    <Setter Property="Background" Value="{DynamicResource TabBarBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource TabBarEdgeBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BoxShadow" Value="0 8 24 0 #38000000" />
+  </Style>
   <Style Selector="RadioButton.tab">
     <Setter Property="Foreground" Value="{DynamicResource SecondaryLabelBrush}" />
-    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="MinWidth" Value="70" />
+    <Setter Property="MinHeight" Value="{DynamicResource MinHitTarget}" />
     <Setter Property="Template">
       <ControlTemplate>
         <ContentPresenter
           Name="PART_ContentPresenter"
           Background="Transparent"
+          CornerRadius="{DynamicResource RadiusPill}"
           Content="{TemplateBinding Content}"
           Foreground="{TemplateBinding Foreground}"
           HorizontalContentAlignment="Center"
           VerticalContentAlignment="Center"
-          Padding="0,6"
+          Padding="12,2"
         />
       </ControlTemplate>
     </Setter>
   </Style>
   <Style Selector="RadioButton.tab:checked">
     <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+  </Style>
+  <Style Selector="RadioButton.tab:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource TabBarSelectedBrush}" />
   </Style>
 </Styles>

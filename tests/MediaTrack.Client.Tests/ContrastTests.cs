@@ -20,6 +20,7 @@ public sealed class ContrastTests
         ("DestructiveTextColor", "SecondaryGroupedBackgroundColor", 4.5),
         ("DestructiveTextColor", "GroupedBackgroundColor", 4.5),
         ("AccentColor", "BackgroundColor", 3.0),
+        ("AccentColor", "SecondaryGroupedBackgroundColor", 3.0),
     ];
 
     [AvaloniaTheory]
@@ -53,6 +54,39 @@ public sealed class ContrastTests
 
             Assert.True(ratio >= 4.5, $"Tinted text on {page} ({variantName}) is {ratio:0.00}:1");
         }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Light", "#FFFFFF", "#111114", "#B24A00")]
+    [InlineData("Dark", "#0E0E11", "#F2EFE9", "#FFB36B")]
+    public void PaletteMatchesCinemaSpec(
+        string variantName,
+        string background,
+        string label,
+        string accentText
+    )
+    {
+        var variant = variantName == "Light" ? ThemeVariant.Light : ThemeVariant.Dark;
+
+        Assert.Equal(Color.Parse(background), Resolve("BackgroundColor", variant));
+        Assert.Equal(Color.Parse(label), Resolve("LabelColor", variant));
+        Assert.Equal(Color.Parse(accentText), Resolve("AccentTextColor", variant));
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Light", "#000000")]
+    [InlineData("Dark", "#FFFFFF")]
+    public void TabBarTextMeetsAaOverWorstCaseBackdrop(string variantName, string backdrop)
+    {
+        var variant = variantName == "Light" ? ThemeVariant.Light : ThemeVariant.Dark;
+        var bar = Over(Resolve("TabBarBackgroundColor", variant), Color.Parse(backdrop));
+        var selected = Over(Resolve("TabBarSelectedColor", variant), bar);
+
+        var unselectedRatio = Ratio(Resolve("SecondaryLabelColor", variant), bar);
+        var selectedRatio = Ratio(Resolve("AccentTextColor", variant), selected);
+
+        Assert.True(unselectedRatio >= 4.5, $"Unselected tab is {unselectedRatio:0.00}:1");
+        Assert.True(selectedRatio >= 4.5, $"Selected tab is {selectedRatio:0.00}:1");
     }
 
     private static Color Over(Color top, Color bottom)

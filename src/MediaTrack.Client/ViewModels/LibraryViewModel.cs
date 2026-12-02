@@ -112,6 +112,16 @@ public partial class LibraryItemViewModel(LibraryEntryResponse entry) : ViewMode
     public string AccessibleName =>
         $"{Entry.Item.Title}, {Meta.Replace(" · ", ", ", StringComparison.Ordinal)}";
 
+    public string HeroEyebrow =>
+        Entry.Item.Type switch
+        {
+            MediaType.Book => "CONTINUE READING",
+            MediaType.Game => "CONTINUE PLAYING",
+            _ => "CONTINUE WATCHING",
+        };
+
+    public string OpenName => $"Open {Entry.Item.Title}";
+
     private string Status => Labels.For(Entry.Status);
 
     [ObservableProperty]

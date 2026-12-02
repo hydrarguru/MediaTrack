@@ -1,5 +1,7 @@
 # MediaTrack design system (iOS style)
 
+> Visual sections (colors, typography, tab bar, Home and Item detail) are replaced by the [Cinema spec](2026-12-01-cinema-design-system-design.md). Layout, navigation, interaction and accessibility rules still apply.
+
 ## Intent
 
 Give MediaTrack one consistent, accessible, responsive look that reads as a proper iOS app, on every platform the Avalonia client runs on (iOS, Android, macOS, Windows, Linux). The design system is written as a platform-neutral spec first, so a later native SwiftUI iOS app can follow the same tokens and rules with Apple's own controls.
