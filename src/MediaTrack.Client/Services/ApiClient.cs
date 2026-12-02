@@ -9,6 +9,8 @@ namespace MediaTrack.Client.Services;
 public sealed class ApiClient(HttpClient http)
 {
     private Uri? _baseUrl;
+
+    public Uri? BaseUrl => _baseUrl;
     private string? _accessToken;
 
     public async Task RegisterAsync(

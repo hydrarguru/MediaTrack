@@ -9,12 +9,12 @@ These are scaffolds, not feature parity yet.
 ## What works
 
 - Sign in against the existing API, with the API address remembered between launches and the bearer token kept in memory.
-- Home: in-progress items and the ten most recent log entries. On macOS the in-progress items are cover cards and search lives at the top of Home.
+- Home: in-progress items and the ten most recent log entries. On macOS the in-progress items are cover cards with watched-episode progress.
 - Library: Movies, TV, Books and Games, with a status filter and sorting.
-- Search: TMDB, Google Books and IGDB results, with an "Add as" status. iOS has a Search tab; macOS searches from Home.
+- Search: TMDB, Google Books and IGDB results, with an "Add as" status. iOS has a Search tab; macOS has a Search sidebar item.
 - Item detail: cover, metadata, status changes, logs with scores and spoiler-hidden reviews.
 - iOS: floating pill tab bar (Home, Library, Search), one navigation stack per tab, segmented media-type picker.
-- macOS: `NavigationSplitView` sidebar (Home, Movies, TV, Books, Games), API connection status and an Account menu (About MediaTrack, Sign out) under the sidebar, an About window in the app menu, traffic lights integrated into a transparent title bar with no unified toolbar, window at 1100×760 by default (860×560 minimum).
+- macOS: `NavigationSplitView` sidebar (Home, Search, separator, Movies, TV, Books, Games), API connection status and an Account menu (About MediaTrack, Sign out) under the sidebar, an About window in the app menu, traffic lights integrated into a transparent title bar with no unified toolbar, window at 1100×760 by default (860×560 minimum).
 
 ## Not in the scaffold
 

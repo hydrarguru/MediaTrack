@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import MediaTrack
@@ -187,6 +188,21 @@ struct ConnectionModelTests {
     }
 
     @Test
+    func detailsListServerStatusAndLastCheck() async {
+        let model = ConnectionModel()
+        let server = URL(string: "http://localhost:5180/")!
+
+        #expect(!model.details(server: server).contains("Last checked"))
+
+        await model.refresh(api: StubAPI(health: [.success(true)]))
+        let details = model.details(server: server)
+
+        #expect(details.contains("Server: http://localhost:5180/"))
+        #expect(details.contains("Status: Connected"))
+        #expect(details.contains("Last checked: "))
+    }
+
+    @Test
     func healthyApiConnects() async {
         let model = ConnectionModel()
 
@@ -230,50 +246,29 @@ struct ConnectionModelTests {
 }
 
 @MainActor
-struct HomeSearchTests {
+struct ProgressCardTests {
     @Test
-    func homeStartsWithoutSearchResults() {
-        let model = HomeModel()
+    func tvCardShowsWatchedEpisodesAndTheLastOne() {
+        let show = Fixtures.libraryEntry(item: Fixtures.catalogItem(type: .tvShow))
+        let card = ProgressCard(
+            entry: show,
+            progress: EpisodeProgress(entryId: show.id, watchedCount: 7, lastSeason: 2, lastEpisode: 5)
+        )
 
-        #expect(!model.showsSearchResults)
-        #expect(model.searchQuery.isEmpty)
+        #expect(card.progressText == "7 episodes watched · last S2E5")
     }
 
     @Test
-    func typingAQueryActivatesHomeSearch() {
-        let model = HomeModel()
+    func tvCardWithoutWatchesSaysSo() {
+        let card = ProgressCard(entry: Fixtures.libraryEntry(item: Fixtures.catalogItem(type: .tvShow)))
 
-        model.updateSearchQuery("heat")
-
-        #expect(model.showsSearchResults)
+        #expect(card.progressText == "No episodes watched yet")
     }
 
     @Test
-    func clearingTheQueryClearsTheResultsAndRestoresHome() async {
-        let item = Fixtures.catalogItem()
-        let model = HomeModel()
-        model.updateSearchQuery("heat")
-        await model.performSearch(api: StubAPI(search: [item]))
-        #expect(model.search.results == [item])
-        #expect(model.showsSearchResults)
+    func otherTypesShowTheLastUpdate() {
+        let card = ProgressCard(entry: Fixtures.libraryEntry(item: Fixtures.catalogItem(type: .movie)))
 
-        model.updateSearchQuery("")
-
-        #expect(!model.showsSearchResults)
-        #expect(model.search.results.isEmpty)
-    }
-
-    @Test
-    func changingTheSearchTypeClearsResultsAndKeepsTheQuery() async {
-        let model = HomeModel()
-        model.updateSearchQuery("heat")
-        await model.performSearch(api: StubAPI(search: [Fixtures.catalogItem()]))
-        #expect(model.hasSearched)
-
-        model.searchType = .book
-
-        #expect(model.search.results.isEmpty)
-        #expect(!model.hasSearched)
-        #expect(model.searchQuery == "heat")
+        #expect(card.progressText.hasPrefix("Updated "))
     }
 }

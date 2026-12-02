@@ -1,7 +1,7 @@
 import Foundation
 
 actor APIClient: MediaTrackAPI {
-    private let baseURL: URL
+    let baseURL: URL
     private let token: String
     private let session: URLSession
     private let decoder = JSONDecoder.mediaTrack()

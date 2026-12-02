@@ -4,12 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-02
+
 ### Changed
 
 - Cinema design: cover-led Home and item detail heroes, dark and light palettes, floating pill tab bar, edge-to-edge on phones.
 - Sidebar sections get a 4 px gap between buttons.
 - Login text fields use a bordered `field` style with a visible label above each box and an accent border on focus; the error banner wraps long messages.
-- Home on both desktop apps now owns search: the separate Search page and tab are gone on desktop (iOS keeps its Search tab).
+- Search is its own page again on every platform, directly under Home in the desktop sidebar, with a separator before the library sections.
+- In-progress cards are narrower, drop the Open label, highlight on hover with a pointer cursor, and show watched episodes (TV) or the last update. `GET /api/home` gains `episodeProgress`.
 - Attributions moved into the About window on desktop; iOS keeps its Home and Search notices.
 
 ### Removed
@@ -17,7 +20,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Avalonia iOS head (`src/MediaTrack.Client.iOS`); iOS is the native SwiftUI app.
 - Avalonia Android head (`src/MediaTrack.Client.Android`).
 - Android build job from CI.
-- The macOS sidebar toggle and the empty unified toolbar strip.
+- The macOS sidebar toggle, the empty unified toolbar strip and the window toolbar on top-level pages.
 
 ### Added
 

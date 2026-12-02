@@ -29,6 +29,30 @@ public static class HomeEndpoints
             .Take(InProgressLimit)
             .ToListAsync(cancellationToken);
 
+        var showIds = inProgress
+            .Where(e => e.MediaItem.Type == MediaType.TvShow)
+            .Select(e => e.Id)
+            .ToList();
+        var watches = await db
+            .EpisodeWatches.Where(w => showIds.Contains(w.LibraryEntryId))
+            .Select(w => new
+            {
+                w.LibraryEntryId,
+                w.SeasonNumber,
+                w.EpisodeNumber,
+            })
+            .ToListAsync(cancellationToken);
+        var episodeProgress = watches
+            .GroupBy(w => w.LibraryEntryId)
+            .Select(g =>
+            {
+                var last = g.OrderByDescending(w => w.SeasonNumber)
+                    .ThenByDescending(w => w.EpisodeNumber)
+                    .First();
+                return new EpisodeProgress(g.Key, g.Count(), last.SeasonNumber, last.EpisodeNumber);
+            })
+            .ToList();
+
         var recentLogs = await db
             .LogEntries.Join(entries, l => l.LibraryEntryId, e => e.Id, (l, e) => new { l, e })
             .OrderByDescending(x => x.l.UpdatedAt)
@@ -40,7 +64,8 @@ public static class HomeEndpoints
                 inProgress.Select(e => e.ToResponse()).ToList(),
                 recentLogs
                     .Select(x => new RecentLogResponse(x.e.ToResponse(), x.l.ToResponse()))
-                    .ToList()
+                    .ToList(),
+                episodeProgress
             )
         );
     }

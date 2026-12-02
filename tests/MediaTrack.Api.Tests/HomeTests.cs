@@ -71,6 +71,35 @@ public sealed class HomeTests(ApiFactory api)
     }
 
     [Fact]
+    public async Task InProgressShowsWatchedEpisodeCountAndLastEpisode()
+    {
+        using var client = await api.CreateOwnerClientAsync();
+        var show = await AddAsync(
+            client,
+            CatalogSource.Tmdb,
+            "641",
+            MediaType.TvShow,
+            LibraryStatus.InProgress
+        );
+        var mark = new MarkEpisodeRequest(new DateOnly(2026, 11, 30), null);
+        foreach (var (season, episode) in new[] { (1, 1), (1, 2), (2, 1) })
+        {
+            await client.PutAsJsonAsync(
+                $"/api/library/{show.Id}/episodes/{season}/{episode}",
+                mark,
+                _ct
+            );
+        }
+
+        var home = await HomeAsync(client);
+
+        var progress = Assert.Single(home.EpisodeProgress!, p => p.EntryId == show.Id);
+        Assert.Equal(3, progress.WatchedCount);
+        Assert.Equal(2, progress.LastSeason);
+        Assert.Equal(1, progress.LastEpisode);
+    }
+
+    [Fact]
     public async Task RecentLogsShowTheNewestFirstWithTheirEntry()
     {
         using var client = await api.CreateOwnerClientAsync();

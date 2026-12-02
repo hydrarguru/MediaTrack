@@ -10,6 +10,18 @@ struct SearchView: View {
 
     var body: some View {
         List {
+            #if os(macOS)
+                Section {
+                    TextField("Search by title", text: $query)
+                        .textFieldStyle(.roundedBorder)
+                        .onSubmit {
+                            Task { await search() }
+                        }
+                        .accessibilityLabel("Search by title")
+                    addAsPicker
+                }
+            #endif
+
             Section {
                 Picker("Media type", selection: $type) {
                     ForEach(MediaType.allCases) { mediaType in
@@ -65,24 +77,30 @@ struct SearchView: View {
         .scrollContentBackground(.hidden)
         .background(Palette.groupedBackground)
         .navigationTitle("Search")
-        .searchable(text: $query, prompt: "Search by title")
-        .onSubmit(of: .search) {
-            Task { await search() }
-        }
         .onChange(of: type) { _, _ in
             model.clear()
         }
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    Picker("Add as", selection: $addAs) {
-                        ForEach(LibraryStatus.allCases) { status in
-                            Text(status.label).tag(status)
-                        }
+        #if os(iOS)
+            .searchable(text: $query, prompt: "Search by title")
+            .onSubmit(of: .search) {
+                Task { await search() }
+            }
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        addAsPicker
+                    } label: {
+                        Label("Add as", systemImage: "plus.circle")
                     }
-                } label: {
-                    Label("Add as", systemImage: "plus.circle")
                 }
+            }
+        #endif
+    }
+
+    private var addAsPicker: some View {
+        Picker("Add as", selection: $addAs) {
+            ForEach(LibraryStatus.allCases) { status in
+                Text(status.label).tag(status)
             }
         }
     }

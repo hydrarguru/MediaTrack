@@ -125,15 +125,21 @@ public sealed class ShellViewModelTests
         var vm = await ShellAsync();
 
         Assert.Equal(
-            ["Home", "Movies", "TV", "Books", "Games"],
+            ["Home", "Search", "Movies", "TV", "Books", "Games"],
             ShellViewModel.SidebarItems.Select(s => s.Name)
         );
     }
 
     [Fact]
-    public void DestinationHasNoSearchPage()
+    public async Task SelectingTheSearchSidebarItemShowsSearch()
     {
-        Assert.DoesNotContain(Enum.GetNames<Destination>(), n => n == "Search");
+        var vm = await ShellAsync();
+
+        vm.SelectedSidebarItem = ShellViewModel.SidebarItems.Single(s => s.Name == "Search");
+
+        Assert.IsType<SearchViewModel>(vm.CurrentPage);
+        Assert.Equal("Search", vm.SelectedPageItem?.Name);
+        Assert.Null(vm.SelectedLibraryItem);
     }
 
     [Fact]

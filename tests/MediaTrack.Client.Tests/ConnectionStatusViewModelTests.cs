@@ -28,6 +28,20 @@ public sealed class ConnectionStatusViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task DetailsListServerStatusAndLastCheck()
+    {
+        _stub.On("GET", "/health", "Healthy");
+        var vm = await CreateAsync();
+        Assert.DoesNotContain("Last checked", vm.Details);
+
+        await vm.RefreshCommand.ExecuteAsync(null);
+
+        Assert.Contains("Server: http://", vm.Details);
+        Assert.Contains("Status: Connected", vm.Details);
+        Assert.Contains("Last checked: ", vm.Details);
+    }
+
+    [Fact]
     public async Task HealthyApiIsConnected()
     {
         _stub.On("GET", "/health", "Healthy");
