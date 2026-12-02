@@ -18,12 +18,14 @@ public sealed record SidebarItem(string Name, Destination Destination, MediaType
 public partial class ShellViewModel : ViewModelBase
 {
     private readonly ApiClient _api;
+    private readonly Action _onLoggedOut;
     private readonly LibraryViewModel _library;
     private readonly Dictionary<Destination, Navigator> _navigators;
 
-    public ShellViewModel(ApiClient api)
+    public ShellViewModel(ApiClient api, Action onLoggedOut)
     {
         _api = api;
+        _onLoggedOut = onLoggedOut;
         Connection = new ConnectionStatusViewModel(api, TimeSpan.FromSeconds(30));
         _library = new LibraryViewModel(api, MediaType.Movie, OpenFromLibrary);
         _navigators = new()
@@ -171,6 +173,14 @@ public partial class ShellViewModel : ViewModelBase
         {
             SelectedDestination = destination;
         }
+    }
+
+    [RelayCommand]
+    private void LogOut()
+    {
+        Connection.Stop();
+        _api.LogOut();
+        _onLoggedOut();
     }
 
     private bool CanLeavePage =>

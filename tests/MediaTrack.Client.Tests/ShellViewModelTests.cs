@@ -7,7 +7,7 @@ namespace MediaTrack.Client.Tests;
 public sealed class ShellViewModelTests
 {
     private static async Task<ShellViewModel> ShellAsync(StubApi? stub = null) =>
-        new(await (stub ?? new StubApi()).LoggedInClientAsync());
+        new(await (stub ?? new StubApi()).LoggedInClientAsync(), () => { });
 
     private static StubApi WithHeat() =>
         new StubApi().On("GET", "/api/library?type=Movie", $"[{StubApi.Movie("949", "Heat")}]");

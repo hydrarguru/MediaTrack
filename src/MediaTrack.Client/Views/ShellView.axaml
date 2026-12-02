@@ -51,6 +51,15 @@
             VerticalAlignment="Center"
           />
         </StackPanel>
+        <Button
+          Name="LogOutButton"
+          Classes="plain"
+          Content="Log out"
+          Command="{Binding LogOutCommand}"
+          HorizontalAlignment="Stretch"
+          HorizontalContentAlignment="Center"
+          AutomationProperties.Name="Log out"
+        />
       </StackPanel>
       <TextBlock DockPanel.Dock="Top" Classes="title2" Text="MediaTrack" Margin="16,20,16,8" />
       <ListBox

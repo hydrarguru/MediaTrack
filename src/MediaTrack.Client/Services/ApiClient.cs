@@ -27,6 +27,12 @@ public sealed class ApiClient(HttpClient http)
         );
     }
 
+    public void LogOut()
+    {
+        _baseUrl = null;
+        _accessToken = null;
+    }
+
     public async Task<bool> CheckHealthAsync(CancellationToken cancellationToken = default)
     {
         try
@@ -190,7 +196,7 @@ public sealed class ApiClient(HttpClient http)
         CancellationToken cancellationToken
     )
     {
-        var root = baseUrl ?? _baseUrl ?? throw new InvalidOperationException("Log in first.");
+        var root = baseUrl ?? _baseUrl ?? throw new ApiException("Log in first.");
         using var request = new HttpRequestMessage(method, new Uri(root, path))
         {
             Content = body is null ? null : JsonContent.Create(body),

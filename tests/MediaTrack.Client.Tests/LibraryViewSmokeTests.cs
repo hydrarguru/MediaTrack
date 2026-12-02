@@ -53,7 +53,7 @@ public sealed class LibraryViewSmokeTests
             Height = 800,
             Content = new ShellView
             {
-                DataContext = new ShellViewModel(await stub.LoggedInClientAsync()),
+                DataContext = new ShellViewModel(await stub.LoggedInClientAsync(), () => { }),
             },
         };
 

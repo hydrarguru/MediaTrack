@@ -17,10 +17,14 @@ public sealed class ShellViewSmokeTests
 
     private static async Task<(Window Window, ShellViewModel Vm)> ShowAsync(
         double width,
-        StubApi? stub = null
+        StubApi? stub = null,
+        Action? onLoggedOut = null
     )
     {
-        var vm = new ShellViewModel(await (stub ?? new StubApi()).LoggedInClientAsync());
+        var vm = new ShellViewModel(
+            await (stub ?? new StubApi()).LoggedInClientAsync(),
+            onLoggedOut ?? (() => { })
+        );
         var window = new Window
         {
             Width = width,
@@ -185,6 +189,21 @@ public sealed class ShellViewSmokeTests
         var tabBar = Named<Border>(window, "TabBar");
         var pillTop = tabBar.TranslatePoint(new Point(0, 0), window)!.Value.Y;
         Assert.True(rowBottom <= pillTop, $"Content ends at {rowBottom}, pill starts at {pillTop}");
+    }
+
+    [AvaloniaFact]
+    public async Task LogOutButtonIsInTheSidebar()
+    {
+        var loggedOut = false;
+        var (window, _) = await ShowAsync(1024, onLoggedOut: () => loggedOut = true);
+
+        var button = Named<Button>(window, "LogOutButton");
+
+        Assert.True(button.IsEffectivelyVisible);
+        Assert.Equal("Log out", AutomationProperties.GetName(button));
+        Assert.True(button.Bounds.Height >= 44, $"Button is {button.Bounds.Height} tall");
+        button.Command!.Execute(null);
+        Assert.True(loggedOut);
     }
 
     [AvaloniaFact]
