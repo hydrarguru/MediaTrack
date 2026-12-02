@@ -28,3 +28,26 @@ struct PoweredByGoogle: View {
             .accessibilityLabel("Powered by Google")
     }
 }
+
+struct GoogleBooksAttribution: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: Metrics.space8) {
+            PoweredByGoogle()
+            Text("Book data and cover images come from the Google Books API.")
+                .font(TypeRamp.caption)
+                .foregroundStyle(Palette.secondaryLabel)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct IgdbAttribution: View {
+    var body: some View {
+        Text("Game data comes from IGDB (igdb.com), a Twitch company.")
+            .font(TypeRamp.caption)
+            .foregroundStyle(Palette.secondaryLabel)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
