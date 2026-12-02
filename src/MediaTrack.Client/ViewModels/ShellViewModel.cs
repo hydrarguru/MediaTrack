@@ -1,3 +1,4 @@
+using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MediaTrack.Client.Services;
@@ -32,6 +33,7 @@ public partial class ShellViewModel : ViewModelBase
         };
         foreach (var navigator in _navigators.Values)
         {
+            Watch(navigator.Current);
             navigator.PropertyChanged += (sender, _) =>
             {
                 if (sender == Navigator)
@@ -90,8 +92,68 @@ public partial class ShellViewModel : ViewModelBase
 
     public bool CanGoBack => Navigator.CanGoBack;
 
+    // Mirror ScreenMarginCompact, ScreenMarginWide, TabBarClearance and TabBarMargin in Tokens.axaml.
+    private const double CompactMargin = 16;
+    private const double WideMargin = 20;
+    private const double TabBarClearance = 86;
+    private const double TabBarOffset = 16;
+
     [ObservableProperty]
+    [NotifyPropertyChangedFor(
+        nameof(PageMargin),
+        nameof(ScrollPadding),
+        nameof(AttributionMargin),
+        nameof(ShowsTabBar)
+    )]
     public partial bool IsCompact { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(
+        nameof(PageMargin),
+        nameof(ScrollPadding),
+        nameof(AttributionMargin),
+        nameof(SheetInset),
+        nameof(SidebarMargin),
+        nameof(TabBarMargin),
+        nameof(NavigationBarMargin)
+    )]
+    public partial Thickness SafeArea { get; set; }
+
+    public Thickness PageMargin
+    {
+        get
+        {
+            var bleeds = CurrentPage.ExtendsUnderStatusBar;
+            var side = IsCompact ? CompactMargin : WideMargin;
+            var inset = bleeds ? 0 : side;
+            var top = bleeds ? 0 : side + SafeArea.Top;
+            // On wide windows the sidebar already sits in the left inset.
+            var left = IsCompact ? inset + SafeArea.Left : inset;
+            var bottom = IsCompact ? 0 : WideMargin + SafeArea.Bottom;
+            return new Thickness(left, top, inset + SafeArea.Right, bottom);
+        }
+    }
+
+    // Content scrolls under the pill, so the clearance is padding inside each page's scroller.
+    public Thickness ScrollPadding =>
+        IsCompact ? new Thickness(0, 0, 0, TabBarClearance + SafeArea.Bottom) : default;
+
+    public Thickness AttributionMargin => new(0, 8, 0, ScrollPadding.Bottom);
+
+    public Thickness SheetInset => new(0, SafeArea.Top, 0, SafeArea.Bottom);
+
+    public Thickness SidebarMargin => new(SafeArea.Left, SafeArea.Top, 0, SafeArea.Bottom);
+
+    // Hidden while a sheet is open so neither can take taps meant for the sheet.
+    public bool ShowsTabBar => IsCompact && !IsSheetOpen;
+
+    public bool ShowsNavigationBar => CanGoBack && !IsSheetOpen;
+
+    private bool IsSheetOpen => CurrentPage is ItemDetailViewModel { IsAnySheetOpen: true };
+
+    public Thickness TabBarMargin => new(0, 0, 0, TabBarOffset + SafeArea.Bottom);
+
+    public Thickness NavigationBarMargin => new(SafeArea.Left, SafeArea.Top, 0, 0);
 
     private Navigator Navigator => _navigators[SelectedDestination];
 
@@ -130,10 +192,25 @@ public partial class ShellViewModel : ViewModelBase
 
     partial void OnLibraryTypeChanged(MediaType value) => _library.Type = value;
 
+    private void Watch(ViewModelBase page) =>
+        page.PropertyChanged += (_, e) =>
+        {
+            if (
+                e.PropertyName == nameof(ViewModelBase.ExtendsUnderStatusBar)
+                && page == CurrentPage
+            )
+            {
+                OnPropertyChanged(nameof(PageMargin));
+            }
+        };
+
     private void PageChanged()
     {
         OnPropertyChanged(nameof(CurrentPage));
+        OnPropertyChanged(nameof(PageMargin));
         OnPropertyChanged(nameof(CanGoBack));
+        OnPropertyChanged(nameof(ShowsTabBar));
+        OnPropertyChanged(nameof(ShowsNavigationBar));
         BackCommand.NotifyCanExecuteChanged();
     }
 
@@ -155,8 +232,11 @@ public partial class ShellViewModel : ViewModelBase
             if (e.PropertyName == nameof(ItemDetailViewModel.IsAnySheetOpen))
             {
                 BackCommand.NotifyCanExecuteChanged();
+                OnPropertyChanged(nameof(ShowsTabBar));
+                OnPropertyChanged(nameof(ShowsNavigationBar));
             }
         };
+        Watch(detail);
         navigator.Push(detail);
         detail.LoadCommand.Execute(null);
     }

@@ -2,10 +2,12 @@
 
 ## Roadmap
 
-1. Check the iOS-style design on devices: iOS safe areas under the tab bar, swipe-to-delete direction, VoiceOver and TalkBack passes
+1. Check the Cinema design on devices: safe areas under the pill and hero, light status bar icons over heroes, sheet tops under the status bar, swipe-to-delete direction, VoiceOver and TalkBack passes
 
 ## Later
 
+- Wide TMDB backdrops for heroes
+- Next-episode action on the Home hero
 - Native SwiftUI iOS app: finish log editing, episode tracking, iPad sidebar and reselect-tab-to-root (scaffold in `ios/`, see docs/ios.md)
 - Web client (revisit Avalonia Browser accessibility vs. a separate web client)
 - Follow the system text size (iOS Dynamic Type)
