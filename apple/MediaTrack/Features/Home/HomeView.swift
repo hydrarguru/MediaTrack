@@ -31,8 +31,10 @@ struct HomeView: View {
                             .padding(.top, Metrics.space32)
                     }
 
-                    TmdbAttribution()
-                        .padding(.top, Metrics.space8)
+                    #if os(iOS)
+                        TmdbAttribution()
+                            .padding(.top, Metrics.space8)
+                    #endif
                 }
                 .padding(.horizontal, Metrics.screenMargin)
                 .padding(.vertical, Metrics.space16)

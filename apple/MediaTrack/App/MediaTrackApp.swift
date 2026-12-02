@@ -1,5 +1,19 @@
 import SwiftUI
 
+#if os(macOS)
+    private struct AboutCommands: Commands {
+        @Environment(\.openWindow) private var openWindow
+
+        var body: some Commands {
+            CommandGroup(replacing: .appInfo) {
+                Button("About MediaTrack") {
+                    openWindow(id: "about")
+                }
+            }
+        }
+    }
+#endif
+
 @main
 struct MediaTrackApp: App {
     @State private var app = AppModel()
@@ -17,6 +31,17 @@ struct MediaTrackApp: App {
         #if os(macOS)
             .defaultSize(width: 1100, height: 760)
             .windowResizability(.contentMinSize)
+            .commands {
+                AboutCommands()
+            }
+        #endif
+
+        #if os(macOS)
+            Window("About MediaTrack", id: "about") {
+                AboutView()
+            }
+            .windowStyle(.hiddenTitleBar)
+            .windowResizability(.contentSize)
         #endif
     }
 }

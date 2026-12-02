@@ -20,6 +20,7 @@ enum Palette {
     static let destructive = adaptive(light: 0xC400_1AFF, dark: 0xFF45_3AFF)
     static let destructiveText = adaptive(light: 0xC400_1AFF, dark: 0xFF69_61FF)
     static let fill = adaptive(light: 0xEFEF_F2FF, dark: 0x2A2A_30FF)
+    static let statusOnline = adaptive(light: 0x1B7F_3BFF, dark: 0x34C7_59FF)
     static let tabBarBackground = adaptive(light: 0xFFFF_FFEB, dark: 0x1E1E_24EB)
     static let tabBarSelected = adaptive(light: 0xF6EC_E3FF, dark: 0xFFB3_6B29)
     static let tabBarEdge = adaptive(light: 0x0000_000F, dark: 0xFFFF_FF14)

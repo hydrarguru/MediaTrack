@@ -12,6 +12,7 @@ struct MacShellView: View {
     @Environment(AppModel.self) private var app
     @State private var selection: MacDestination? = .home
     @State private var path = NavigationPath()
+    @State private var connection = ConnectionModel()
 
     var body: some View {
         NavigationSplitView {
@@ -28,12 +29,17 @@ struct MacShellView: View {
                     .tag(MacDestination.search)
             }
             .listStyle(.sidebar)
+            .toolbar(removing: .sidebarToggle)
             .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 280)
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 0) {
                     Divider()
+                    connectionStatus
                     accountMenu
                 }
+            }
+            .task {
+                await connection.poll(api: api, interval: .seconds(30))
             }
         } detail: {
             NavigationStack(path: $path) {
@@ -57,6 +63,31 @@ struct MacShellView: View {
             SearchView(api: api)
         case .home, nil:
             HomeView(api: api)
+        }
+    }
+
+    private var connectionStatus: some View {
+        HStack(spacing: Metrics.space8) {
+            Circle()
+                .fill(connectionColor)
+                .frame(width: 8, height: 8)
+                .accessibilityHidden(true)
+            Text(connection.label)
+                .font(TypeRamp.caption)
+                .foregroundStyle(Palette.secondaryLabel)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Metrics.space16)
+        .padding(.top, Metrics.space8)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("API connection status: \(connection.label)")
+    }
+
+    private var connectionColor: Color {
+        switch connection.state {
+        case .connected: return Palette.statusOnline
+        case .unreachable: return Palette.destructive
+        case .checking: return Palette.secondaryLabel
         }
     }
 

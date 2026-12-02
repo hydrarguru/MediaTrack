@@ -49,13 +49,15 @@ struct SearchView: View {
                         }
                     }
 
-                    if model.showsGoogleBooksFooter {
-                        HStack {
-                            Spacer(minLength: 0)
-                            PoweredByGoogle()
+                    #if os(iOS)
+                        if model.showsGoogleBooksFooter {
+                            HStack {
+                                Spacer(minLength: 0)
+                                PoweredByGoogle()
+                            }
+                            .listRowBackground(Color.clear)
                         }
-                        .listRowBackground(Color.clear)
-                    }
+                    #endif
                 }
             }
         }

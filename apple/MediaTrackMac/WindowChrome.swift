@@ -23,6 +23,5 @@ private final class WindowChromeView: NSView {
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.titlebarSeparatorStyle = .none
-        window.toolbarStyle = .unified
     }
 }
