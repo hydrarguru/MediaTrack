@@ -208,17 +208,26 @@ public sealed class ShellViewSmokeTests
     }
 
     [AvaloniaFact]
-    public async Task LogOutButtonIsInTheSidebar()
+    public async Task AccountMenuOffersAboutAndLogOut()
     {
         var loggedOut = false;
         var (window, _) = await ShowAsync(1024, onLoggedOut: () => loggedOut = true);
 
-        var button = Named<Button>(window, "LogOutButton");
-
+        var button = Assert.Single(window.GetVisualDescendants().OfType<Button>(), b =>
+            b.Name == "AccountButton"
+        );
         Assert.True(button.IsEffectivelyVisible);
-        Assert.Equal("Log out", AutomationProperties.GetName(button));
+        Assert.Equal("Account", AutomationProperties.GetName(button));
         Assert.True(button.Bounds.Height >= 44, $"Button is {button.Bounds.Height} tall");
-        button.Command!.Execute(null);
+
+        var flyout = Assert.IsType<MenuFlyout>(button.Flyout);
+        flyout.ShowAt(button);
+        window.UpdateLayout();
+
+        var items = flyout.Items.OfType<MenuItem>().ToList();
+        Assert.Contains(items, i => (string?)i.Header == "About MediaTrack");
+        var logOut = Assert.Single(items, i => (string?)i.Header == "Log out");
+        logOut.Command!.Execute(null);
         Assert.True(loggedOut);
     }
 

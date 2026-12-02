@@ -34,4 +34,7 @@
   <StreamGeometry x:Key="IconGame">
     M8 9 H16 C19 9 21 11 21 14 C21 16.5 19.5 18 17.5 18 L15.5 16.5 H8.5 L6.5 18 C4.5 18 3 16.5 3 14 C3 11 5 9 8 9 Z M8 12 V15 M6.5 13.5 H9.5 M15.5 12.5 H15.51 M17.5 14.5 H17.51
   </StreamGeometry>
+  <StreamGeometry x:Key="IconUser">
+    M12 12 A4 4 0 1 0 12 4 A4 4 0 1 0 12 12 M4 20 C4 16 7 14 12 14 C17 14 20 16 20 20
+  </StreamGeometry>
 </ResourceDictionary>
