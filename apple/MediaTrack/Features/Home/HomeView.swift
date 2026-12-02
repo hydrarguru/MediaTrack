@@ -153,9 +153,6 @@ struct HomeView: View {
                         }
                     }
                     .pickerStyle(.segmented)
-                    .onChange(of: model.searchType) { _, _ in
-                        model.search.clear()
-                    }
 
                     HStack(spacing: Metrics.space8) {
                         Text("Add as")
@@ -206,6 +203,8 @@ struct HomeView: View {
                         }
                         .padding(.horizontal, Metrics.space16)
                     }
+                } else {
+                    EmptyState(message: "Press Return to search.")
                 }
             }
             .padding(.horizontal, Metrics.screenMargin)
@@ -228,7 +227,7 @@ struct HomeView: View {
                             ForEach(entries) { entry in
                                 NavigationLink(value: entry) {
                                     ProgressCard(entry: entry)
-                                        .frame(width: Metrics.progressCardCardWidth)
+                                        .frame(width: Metrics.progressCardWidth)
                                 }
                                 .buttonStyle(.plain)
                             }

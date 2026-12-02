@@ -262,4 +262,18 @@ struct HomeSearchTests {
         #expect(!model.showsSearchResults)
         #expect(model.search.results.isEmpty)
     }
+
+    @Test
+    func changingTheSearchTypeClearsResultsAndKeepsTheQuery() async {
+        let model = HomeModel()
+        model.updateSearchQuery("heat")
+        await model.performSearch(api: StubAPI(search: [Fixtures.catalogItem()]))
+        #expect(model.hasSearched)
+
+        model.searchType = .book
+
+        #expect(model.search.results.isEmpty)
+        #expect(!model.hasSearched)
+        #expect(model.searchQuery == "heat")
+    }
 }

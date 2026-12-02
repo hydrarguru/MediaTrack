@@ -23,5 +23,5 @@ enum Metrics {
     static let gridMinimumWidth: CGFloat = 140
     static let progressCardHeight: CGFloat = 140
     static let progressCardCoverWidth: CGFloat = 72
-    static let progressCardCardWidth: CGFloat = 380
+    static let progressCardWidth: CGFloat = 380
 }

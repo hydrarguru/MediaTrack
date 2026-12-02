@@ -9,7 +9,12 @@ final class HomeModel {
     private(set) var errorMessage: String?
 
     var searchQuery = ""
-    var searchType: MediaType = .movie
+    var searchType: MediaType = .movie {
+        didSet {
+            search.clear()
+            hasSearched = false
+        }
+    }
     var searchStatus: LibraryStatus = .planned
     private(set) var hasSearched = false
     let search = SearchModel()
@@ -41,9 +46,10 @@ final class HomeModel {
             hasSearched = false
             return
         }
+        let submitted = searchQuery
         hasSearched = false
-        await search.search(api: api, type: searchType, query: searchQuery)
-        hasSearched = search.errorMessage == nil
+        await search.search(api: api, type: searchType, query: submitted)
+        hasSearched = search.errorMessage == nil && searchQuery == submitted
     }
 
     func load(api: any MediaTrackAPI) async {
