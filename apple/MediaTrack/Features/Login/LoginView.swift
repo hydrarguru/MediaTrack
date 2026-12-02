@@ -10,6 +10,84 @@ struct LoginView: View {
     @State private var isBusy = false
 
     var body: some View {
+        #if os(macOS)
+            macForm
+        #else
+            iosForm
+        #endif
+    }
+
+    #if os(macOS)
+        private var macForm: some View {
+            VStack(alignment: .leading, spacing: Metrics.space16) {
+                Text("MediaTrack")
+                    .font(TypeRamp.largeTitle)
+                    .foregroundStyle(Palette.label)
+
+                field("API address") {
+                    TextField("http://localhost:5180", text: $apiAddress)
+                        .autocorrectionDisabled()
+                }
+                field("Email") {
+                    TextField("Email", text: $email)
+                        .autocorrectionDisabled()
+                }
+                field("Password") {
+                    SecureField("Password", text: $password)
+                        .onSubmit {
+                            Task { await logIn() }
+                        }
+                }
+
+                if let errorMessage {
+                    ErrorBanner(message: errorMessage)
+                }
+
+                Button {
+                    Task { await logIn() }
+                } label: {
+                    HStack(spacing: Metrics.space8) {
+                        if isBusy {
+                            ProgressView().controlSize(.small)
+                        }
+                        Text("Log in")
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .keyboardShortcut(.defaultAction)
+                .disabled(!canSubmit)
+
+                Button("Create account") {
+                    Task { await createAccount() }
+                }
+                .buttonStyle(.link)
+                .disabled(!canSubmit)
+                .frame(maxWidth: .infinity)
+            }
+            .textFieldStyle(.roundedBorder)
+            .frame(width: 340)
+            .padding(Metrics.space32)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Palette.groupedBackground)
+        }
+
+        private func field<Content: View>(
+            _ title: String,
+            @ViewBuilder content: () -> Content
+        ) -> some View {
+            VStack(alignment: .leading, spacing: Metrics.space4) {
+                Text(title)
+                    .font(TypeRamp.caption)
+                    .foregroundStyle(Palette.secondaryLabel)
+                content()
+                    .controlSize(.large)
+            }
+        }
+    #endif
+
+    private var iosForm: some View {
         NavigationStack {
             Form {
                 Section {

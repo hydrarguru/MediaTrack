@@ -1,24 +1,5 @@
 import SwiftUI
 
-struct SearchResultsList: View {
-    let results: [CatalogItem]
-    let addedIDs: Set<String>
-    let onAdd: (CatalogItem) -> Void
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(results.enumerated()), id: \.element.id) { index, item in
-                SearchResultRow(item: item, isAdded: addedIDs.contains(item.id)) {
-                    onAdd(item)
-                }
-                if index < results.count - 1 {
-                    Divider()
-                }
-            }
-        }
-    }
-}
-
 struct SearchResultRow: View {
     let item: CatalogItem
     let isAdded: Bool

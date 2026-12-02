@@ -2,7 +2,6 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:MediaTrack.Client.ViewModels"
-  xmlns:controls="using:MediaTrack.Client.Controls"
   x:Class="MediaTrack.Client.Views.ProgressCard"
   x:DataType="vm:LibraryItemViewModel"
 >
@@ -23,7 +22,8 @@
         </Image.Effect>
       </Image>
       <Border Background="{DynamicResource ProgressCardScrimBrush}" />
-      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" Margin="16">
+      <Border x:Name="Shine" Background="#1AFFFFFF" IsVisible="False" IsHitTestVisible="False" />
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Margin="16">
         <Border
           Classes="cover"
           Width="{DynamicResource ProgressCardCoverWidth}"
@@ -52,19 +52,12 @@
             Opacity="0.85"
             Text="{Binding CardMeta}"
           />
-        </StackPanel>
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
           <TextBlock
-            Classes="headline"
+            Classes="footnote"
             Foreground="{DynamicResource ProgressCardForegroundBrush}"
-            Text="Open"
-          />
-          <controls:Icon
-            Width="16"
-            Height="16"
-            Foreground="{DynamicResource ProgressCardForegroundBrush}"
-            Data="{StaticResource IconChevronRight}"
-            AutomationProperties.AccessibilityView="Raw"
+            Text="{Binding ProgressText}"
+            FontWeight="SemiBold"
+            TextWrapping="Wrap"
           />
         </StackPanel>
       </Grid>

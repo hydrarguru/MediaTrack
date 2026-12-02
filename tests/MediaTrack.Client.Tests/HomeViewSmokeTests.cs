@@ -98,88 +98,26 @@ public sealed class HomeViewSmokeTests
     }
 
     [AvaloniaFact]
-    public async Task HomeShowsASearchBox()
+    public async Task NextButtonScrollsTheInProgressCards()
     {
-        var window = await ShowHomeAsync("");
-
-        var box = Assert.Single(window.GetVisualDescendants().OfType<TextBox>(), t =>
-            AutomationProperties.GetName(t) == "Search by title"
+        var movies = string.Join(
+            ",",
+            Enumerable.Range(1, 8).Select(i => StubApi.Movie($"{i}", $"Movie {i}", "InProgress"))
         );
-        Assert.True(box.IsEffectivelyVisible);
-    }
-
-    [AvaloniaFact]
-    public async Task SearchingOnHomeHidesTheSectionsAndShowsResults()
-    {
-        using var stub = new StubApi()
-            .On("GET", "/api/home", HomeWithHeat)
-            .On(
-                "GET",
-                "/api/catalog/movies?query=alien",
-                $$"""[{{StubApi.CatalogMovie("2", "Alien", 1979)}}]"""
-            );
-        var vm = new HomeViewModel(await stub.LoggedInClientAsync());
-        await vm.LoadCommand.ExecuteAsync(null);
-        var window = ShowHome(vm);
-
-        vm.Search.Query = "alien";
-        await vm.Search.SearchCommand.ExecuteAsync(null);
+        var window = await ShowHomeAsync(movies, 800);
         window.UpdateLayout();
+        var scroller = window
+            .GetVisualDescendants()
+            .OfType<ScrollViewer>()
+            .Single(v => v.Name == "ProgressScroller");
+        var next = window
+            .GetVisualDescendants()
+            .OfType<Button>()
+            .Single(b => AutomationProperties.GetName(b) == "Next in progress item");
+        Assert.Equal(0, scroller.Offset.X);
 
-        var texts = VisibleTexts(window);
-        Assert.Contains(window.GetVisualDescendants().OfType<Button>(), b =>
-            b.IsEffectivelyVisible && AutomationProperties.GetName(b) == "Add Alien"
-        );
-        Assert.DoesNotContain("Recently logged", texts);
-    }
+        next.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
 
-    [AvaloniaFact]
-    public async Task ClearingTheSearchRestoresTheHomeSections()
-    {
-        using var stub = new StubApi()
-            .On("GET", "/api/home", HomeWithHeat)
-            .On(
-                "GET",
-                "/api/catalog/movies?query=alien",
-                $$"""[{{StubApi.CatalogMovie("2", "Alien", 1979)}}]"""
-            );
-        var vm = new HomeViewModel(await stub.LoggedInClientAsync());
-        await vm.LoadCommand.ExecuteAsync(null);
-        var window = ShowHome(vm);
-        vm.Search.Query = "alien";
-        await vm.Search.SearchCommand.ExecuteAsync(null);
-
-        vm.Search.Query = "";
-        window.UpdateLayout();
-
-        var texts = VisibleTexts(window);
-        Assert.Contains("Recently logged", texts);
-        Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(), b =>
-            b.IsEffectivelyVisible && AutomationProperties.GetName(b) == "Add Alien"
-        );
-    }
-
-    [AvaloniaFact]
-    public async Task FailedSearchShowsItsErrorInTheSearchArea()
-    {
-        using var stub = new StubApi()
-            .On("GET", "/api/home", """{"inProgress":[],"recentLogs":[]}""")
-            .On(
-                "GET",
-                "/api/catalog/movies?query=heat",
-                """{"title":"The movie catalog is unavailable. Try again later."}""",
-                HttpStatusCode.BadGateway
-            );
-        var vm = new HomeViewModel(await stub.LoggedInClientAsync());
-        await vm.LoadCommand.ExecuteAsync(null);
-        var window = ShowHome(vm);
-
-        vm.Search.Query = "heat";
-        await vm.Search.SearchCommand.ExecuteAsync(null);
-        window.UpdateLayout();
-
-        Assert.Null(vm.Error);
-        Assert.Equal("The movie catalog is unavailable. Try again later.", vm.Search.Error);
-        Assert.Contains(VisibleTexts(window), t => t == vm.Search.Error);
+        Assert.True(scroller.Offset.X > 0);
     }
 }

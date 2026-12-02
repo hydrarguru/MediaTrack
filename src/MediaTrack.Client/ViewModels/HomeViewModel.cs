@@ -15,8 +15,6 @@ public partial class HomeViewModel(ApiClient api, Action<LibraryEntryResponse>? 
     public ObservableCollection<LibraryItemViewModel> InProgress { get; } = [];
     public ObservableCollection<RecentLogViewModel> RecentLogs { get; } = [];
 
-    public SearchViewModel Search { get; } = new(api);
-
     [ObservableProperty]
     public partial string? Error { get; set; }
 
@@ -37,7 +35,10 @@ public partial class HomeViewModel(ApiClient api, Action<LibraryEntryResponse>? 
             return;
         }
 
-        var inProgress = home.InProgress.Select(e => new LibraryItemViewModel(e)).ToList();
+        var progress = (home.EpisodeProgress ?? []).ToDictionary(p => p.EntryId);
+        var inProgress = home
+            .InProgress.Select(e => new LibraryItemViewModel(e, progress.GetValueOrDefault(e.Id)))
+            .ToList();
         foreach (var item in inProgress)
         {
             item.LoadCoverCommand.Execute(null);

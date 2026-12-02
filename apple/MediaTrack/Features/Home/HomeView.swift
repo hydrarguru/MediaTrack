@@ -5,21 +5,12 @@ struct HomeView: View {
 
     @Environment(AppModel.self) private var app
     @State private var model = HomeModel()
+    @State private var progressPosition: LibraryEntry.ID?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                #if os(macOS)
-                    searchBar
-
-                    if model.showsSearchResults {
-                        searchResults
-                    } else {
-                        homeSections
-                    }
-                #else
-                    homeSections
-                #endif
+                homeSections
             }
         }
         #if os(macOS)
@@ -97,125 +88,19 @@ struct HomeView: View {
     }
 
     #if os(macOS)
-        private var searchBar: some View {
-            VStack(alignment: .leading, spacing: Metrics.space12) {
-                HStack(spacing: Metrics.space8) {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundStyle(Palette.secondaryLabel)
-                        .accessibilityHidden(true)
-                    TextField(
-                        "Search by title",
-                        text: Binding(
-                            get: { model.searchQuery },
-                            set: { model.updateSearchQuery($0) }
-                        )
-                    )
-                    .textFieldStyle(.plain)
-                    .font(TypeRamp.body)
-                    .onSubmit {
-                        Task { await model.performSearch(api: api) }
-                    }
-                    .accessibilityLabel("Search by title")
-                    if !model.searchQuery.isEmpty {
-                        Button {
-                            model.updateSearchQuery("")
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(Palette.secondaryLabel)
-                        }
-                        .buttonStyle(.plain)
-                        .frame(
-                            minWidth: Metrics.minHitTarget,
-                            minHeight: Metrics.minHitTarget
-                        )
-                        .accessibilityLabel("Clear search")
-                    }
-                }
-                .padding(Metrics.space12)
-                .background(
-                    Palette.fill,
-                    in: RoundedRectangle(
-                        cornerRadius: Metrics.radiusCell,
-                        style: .continuous
-                    )
-                )
-
-                if model.showsSearchResults {
-                    Picker(
-                        "Media type",
-                        selection: Binding(
-                            get: { model.searchType },
-                            set: { model.searchType = $0 }
-                        )
-                    ) {
-                        ForEach(MediaType.allCases) { type in
-                            Text(type.pluralTitle).tag(type)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-
-                    HStack(spacing: Metrics.space8) {
-                        Text("Add as")
-                            .font(TypeRamp.caption)
-                            .foregroundStyle(Palette.secondaryLabel)
-                        Picker(
-                            "Add as",
-                            selection: Binding(
-                                get: { model.searchStatus },
-                                set: { model.searchStatus = $0 }
-                            )
-                        ) {
-                            ForEach(LibraryStatus.allCases) { status in
-                                Text(status.label).tag(status)
-                            }
-                        }
-                        .labelsHidden()
-                    }
-                }
-            }
-            .padding(.horizontal, Metrics.screenMargin)
-            .padding(.top, Metrics.space16)
+        private func progress(for entry: LibraryEntry) -> EpisodeProgress? {
+            model.home?.progress(for: entry)
         }
 
-        private var searchResults: some View {
-            VStack(alignment: .leading, spacing: Metrics.space12) {
-                if let errorMessage = model.search.errorMessage {
-                    ErrorBanner(message: errorMessage)
-                } else if model.search.isLoading {
-                    ProgressView()
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, Metrics.space24)
-                } else if model.hasSearched && model.search.results.isEmpty {
-                    EmptyState(message: "No results. Try another title.")
-                } else if !model.search.results.isEmpty {
-                    GroupedCard {
-                        SearchResultsList(
-                            results: model.search.results,
-                            addedIDs: model.search.addedIDs
-                        ) { item in
-                            Task {
-                                await model.search.add(
-                                    api: api,
-                                    item: item,
-                                    status: model.searchStatus
-                                )
-                            }
-                        }
-                        .padding(.horizontal, Metrics.space16)
-                    }
-                } else {
-                    EmptyState(message: "Press Return to search.")
-                }
-            }
-            .padding(.horizontal, Metrics.screenMargin)
-            .padding(.vertical, Metrics.space16)
-        }
-    #endif
-
-    #if os(macOS)
         private func macInProgressSection(_ entries: [LibraryEntry]) -> some View {
             VStack(alignment: .leading, spacing: Metrics.space12) {
-                SectionHeader(title: "In progress")
+                HStack {
+                    SectionHeader(title: "In progress")
+                    Spacer(minLength: 0)
+                    if entries.count > 1 {
+                        progressNavigation(entries)
+                    }
+                }
                 if entries.isEmpty {
                     EmptyState(
                         message:
@@ -226,14 +111,54 @@ struct HomeView: View {
                         LazyHStack(spacing: Metrics.space12) {
                             ForEach(entries) { entry in
                                 NavigationLink(value: entry) {
-                                    ProgressCard(entry: entry)
+                                    ProgressCard(entry: entry, progress: progress(for: entry))
                                         .frame(width: Metrics.progressCardWidth)
                                 }
                                 .buttonStyle(.plain)
                             }
                         }
+                        .scrollTargetLayout()
                     }
+                    .scrollPosition(id: $progressPosition, anchor: .leading)
                 }
+            }
+        }
+
+        private func progressNavigation(_ entries: [LibraryEntry]) -> some View {
+            let index = entries.firstIndex { $0.id == progressPosition } ?? 0
+            return HStack(spacing: 0) {
+                Button {
+                    stepProgress(by: -1, in: entries)
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .frame(width: 40, height: 30)
+                        .contentShape(Rectangle())
+                }
+                .disabled(index == 0)
+                .accessibilityLabel("Previous in progress item")
+                Divider()
+                    .frame(height: 18)
+                Button {
+                    stepProgress(by: 1, in: entries)
+                } label: {
+                    Image(systemName: "chevron.right")
+                        .frame(width: 40, height: 30)
+                        .contentShape(Rectangle())
+                }
+                .disabled(index == entries.count - 1)
+                .accessibilityLabel("Next in progress item")
+            }
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Palette.label)
+            .buttonStyle(.plain)
+            .modifier(GlassCapsuleStyle())
+        }
+
+        private func stepProgress(by offset: Int, in entries: [LibraryEntry]) {
+            let current = entries.firstIndex { $0.id == progressPosition } ?? 0
+            let target = min(max(current + offset, 0), entries.count - 1)
+            withAnimation {
+                progressPosition = entries[target].id
             }
         }
     #endif
@@ -376,6 +301,18 @@ private struct RecentLogRow: View {
             [entry.item.year.map(String.init), entry.status.label]
                 .compactMap { $0 }
                 .joined(separator: " · ")
+        }
+    }
+#endif
+
+#if os(macOS)
+    private struct GlassCapsuleStyle: ViewModifier {
+        func body(content: Content) -> some View {
+            if #available(macOS 26, *) {
+                content.glassEffect(.regular, in: .capsule)
+            } else {
+                content.background(.regularMaterial, in: Capsule())
+            }
         }
     }
 #endif

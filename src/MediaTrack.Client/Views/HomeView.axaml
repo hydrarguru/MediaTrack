@@ -32,66 +32,7 @@
     <StackPanel>
       <StackPanel Spacing="12">
         <TextBlock Classes="largeTitle" Text="Home" />
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-          <TextBox
-            Classes="clearButton"
-            Text="{Binding Search.Query, UpdateSourceTrigger=PropertyChanged}"
-            PlaceholderText="Search by title"
-            AutomationProperties.Name="Search by title"
-            CornerRadius="{DynamicResource RadiusCell}"
-            VerticalContentAlignment="Center"
-          >
-            <TextBox.InnerLeftContent>
-              <controls:Icon
-                Width="18"
-                Height="18"
-                Margin="10,0,0,0"
-                Foreground="{DynamicResource SecondaryLabelBrush}"
-                Data="{StaticResource IconSearch}"
-              />
-            </TextBox.InnerLeftContent>
-            <TextBox.KeyBindings>
-              <KeyBinding Gesture="Enter" Command="{Binding Search.SearchCommand}" />
-            </TextBox.KeyBindings>
-          </TextBox>
-          <Button
-            Grid.Column="1"
-            Classes="filled"
-            Content="Search"
-            Command="{Binding Search.SearchCommand}"
-            AutomationProperties.Name="Search"
-          />
-        </Grid>
-
-        <ListBox
-          Classes="segmented"
-          ItemsSource="{x:Static vm:SearchViewModel.SearchTypes}"
-          SelectedItem="{Binding Search.SearchType}"
-          AutomationProperties.Name="Media type"
-          IsVisible="{Binding Search.IsActive}"
-        >
-          <ListBox.ItemTemplate>
-            <DataTemplate x:DataType="vm:SearchTypeOption">
-              <TextBlock Classes="subheadline" Text="{Binding Label}" />
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
-        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Search.IsActive}">
-          <TextBlock Classes="subheadline secondary" Text="Add as" VerticalAlignment="Center" />
-          <ComboBox
-            ItemsSource="{x:Static vm:SearchViewModel.Statuses}"
-            SelectedItem="{Binding Search.AddAs}"
-            AutomationProperties.Name="Status for added items"
-          >
-            <ComboBox.ItemTemplate>
-              <DataTemplate>
-                <TextBlock Text="{Binding Converter={x:Static conv:Labels.Humanize}}" />
-              </DataTemplate>
-            </ComboBox.ItemTemplate>
-          </ComboBox>
-        </StackPanel>
-
-        <StackPanel Spacing="12" IsVisible="{Binding !Search.IsActive}">
+        <StackPanel Spacing="12">
           <Border
             Classes="banner error"
             IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -102,7 +43,32 @@
             </StackPanel>
           </Border>
 
-          <TextBlock Classes="title3" Text="In progress" IsVisible="{Binding !!InProgress.Count}" />
+          <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding !!InProgress.Count}">
+            <TextBlock Classes="title3" Text="In progress" VerticalAlignment="Center" />
+            <StackPanel
+              Grid.Column="1"
+              Orientation="Horizontal"
+              Spacing="4"
+              IsVisible="{Binding #ProgressScroller.IsVisible}"
+            >
+              <Button
+                Name="ProgressPreviousButton"
+                Classes="icon"
+                Click="OnProgressPrevious"
+                AutomationProperties.Name="Previous in progress item"
+              >
+                <controls:Icon Data="{StaticResource IconChevronLeft}" />
+              </Button>
+              <Button
+                Name="ProgressNextButton"
+                Classes="icon"
+                Click="OnProgressNext"
+                AutomationProperties.Name="Next in progress item"
+              >
+                <controls:Icon Data="{StaticResource IconChevronRight}" />
+              </Button>
+            </StackPanel>
+          </Grid>
           <ScrollViewer
             x:Name="ProgressScroller"
             HorizontalScrollBarVisibility="Auto"
@@ -185,10 +151,6 @@
             </ItemsControl>
           </Border>
         </StackPanel>
-
-        <Panel IsVisible="{Binding Search.IsActive}">
-          <views:SearchView DataContext="{Binding Search}" />
-        </Panel>
 
         <Button
           Name="CompactAboutButton"

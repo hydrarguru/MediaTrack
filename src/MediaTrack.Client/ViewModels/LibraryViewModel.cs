@@ -104,7 +104,10 @@ public partial class LibraryViewModel(
     }
 }
 
-public partial class LibraryItemViewModel(LibraryEntryResponse entry) : ViewModelBase
+public partial class LibraryItemViewModel(
+    LibraryEntryResponse entry,
+    EpisodeProgress? episodeProgress = null
+) : ViewModelBase
 {
     public LibraryEntryResponse Entry { get; } = entry;
 
@@ -122,6 +125,15 @@ public partial class LibraryItemViewModel(LibraryEntryResponse entry) : ViewMode
                 Entry.Item.Year?.ToString(CultureInfo.InvariantCulture),
                 Status,
             }.OfType<string>()
+        );
+
+    public string ProgressText =>
+        Entry.Item.Type != MediaType.TvShow
+            ? $"Updated {Entry.UpdatedAt.ToLocalTime().ToString("MMM d", CultureInfo.InvariantCulture)}"
+        : episodeProgress is null ? "No episodes watched yet"
+        : string.Create(
+            CultureInfo.InvariantCulture,
+            $"{episodeProgress.WatchedCount} {(episodeProgress.WatchedCount == 1 ? "episode" : "episodes")} watched · last S{episodeProgress.LastSeason}E{episodeProgress.LastEpisode}"
         );
 
     private string Status => Labels.For(Entry.Status);

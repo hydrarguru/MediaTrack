@@ -10,6 +10,7 @@ public enum Destination
 {
     Home,
     Library,
+    Search,
 }
 
 public sealed record SidebarItem(
@@ -36,6 +37,7 @@ public partial class ShellViewModel : ViewModelBase
         {
             [Destination.Home] = new Navigator(new HomeViewModel(api, OpenFromHome)),
             [Destination.Library] = new Navigator(_library),
+            [Destination.Search] = new Navigator(new SearchViewModel(api)),
         };
         foreach (var navigator in _navigators.Values)
         {
@@ -54,6 +56,7 @@ public partial class ShellViewModel : ViewModelBase
     public static IReadOnlyList<SidebarItem> SidebarItems { get; } =
     [
         new("Home", Destination.Home, null, "Home"),
+        new("Search", Destination.Search, null, "Search"),
         new("Movies", Destination.Library, MediaType.Movie, "Movie"),
         new("TV", Destination.Library, MediaType.TvShow, "Tv"),
         new("Books", Destination.Library, MediaType.Book, "Book"),
@@ -63,12 +66,35 @@ public partial class ShellViewModel : ViewModelBase
     public static IReadOnlyList<SidebarItem> LibraryTypes { get; } =
     [.. SidebarItems.Where(i => i.LibraryType is not null)];
 
+    public static IReadOnlyList<SidebarItem> PageItems { get; } =
+    [.. SidebarItems.Where(i => i.LibraryType is null)];
+
+    public SidebarItem? SelectedPageItem
+    {
+        get => PageItems.Contains(SelectedSidebarItem) ? SelectedSidebarItem : null;
+        set => SelectedSidebarItem = value;
+    }
+
+    public SidebarItem? SelectedLibraryItem
+    {
+        get => LibraryTypes.Contains(SelectedSidebarItem) ? SelectedSidebarItem : null;
+        set => SelectedSidebarItem = value;
+    }
+
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SelectedSidebarItem))]
+    [NotifyPropertyChangedFor(
+        nameof(SelectedSidebarItem),
+        nameof(SelectedPageItem),
+        nameof(SelectedLibraryItem)
+    )]
     public partial Destination SelectedDestination { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SelectedSidebarItem))]
+    [NotifyPropertyChangedFor(
+        nameof(SelectedSidebarItem),
+        nameof(SelectedPageItem),
+        nameof(SelectedLibraryItem)
+    )]
     public partial MediaType LibraryType { get; set; } = MediaType.Movie;
 
     public SidebarItem? SelectedSidebarItem

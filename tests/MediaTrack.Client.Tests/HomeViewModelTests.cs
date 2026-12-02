@@ -40,6 +40,56 @@ public sealed class HomeViewModelTests
         Assert.Equal(4.0, vm.RecentLogs[0].Log.OverallStars);
     }
 
+    [Theory]
+    [InlineData(1, 1, 3, "1 episode watched · last S1E3")]
+    [InlineData(7, 2, 5, "7 episodes watched · last S2E5")]
+    public void TvCardShowsWatchedEpisodes(int watched, int season, int episode, string expected)
+    {
+        var entry = TvEntry();
+
+        var item = new LibraryItemViewModel(
+            entry,
+            new EpisodeProgress(entry.Id, watched, season, episode)
+        );
+
+        Assert.Equal(expected, item.ProgressText);
+    }
+
+    [Fact]
+    public void TvCardWithoutWatchesSaysSo()
+    {
+        Assert.Equal("No episodes watched yet", new LibraryItemViewModel(TvEntry()).ProgressText);
+    }
+
+    [Fact]
+    public void NonTvCardShowsLastUpdate()
+    {
+        var movie = new LibraryEntryResponse(
+            Guid.CreateVersion7(),
+            new CatalogItem(CatalogSource.Tmdb, "1", MediaType.Movie, "Heat", 1995, null, null),
+            LibraryStatus.InProgress,
+            new DateTimeOffset(2026, 11, 28, 12, 0, 0, TimeSpan.Zero)
+        );
+
+        Assert.Equal("Updated Nov 28", new LibraryItemViewModel(movie).ProgressText);
+    }
+
+    private static LibraryEntryResponse TvEntry() =>
+        new(
+            Guid.CreateVersion7(),
+            new CatalogItem(
+                CatalogSource.Tmdb,
+                "9",
+                MediaType.TvShow,
+                "Severance",
+                2022,
+                null,
+                null
+            ),
+            LibraryStatus.InProgress,
+            DateTimeOffset.UtcNow
+        );
+
     [Fact]
     public async Task NoInProgressWhenNothingIsInProgress()
     {

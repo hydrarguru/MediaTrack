@@ -58,7 +58,7 @@ public sealed class ShellViewSmokeTests
         var (window, _) = await ShowAsync(1024);
 
         var items = window.GetVisualDescendants().OfType<ListBoxItem>().ToList();
-        Assert.Equal(5, items.Count);
+        Assert.Equal(6, items.Count);
         Assert.All(items, item =>
         {
             var icon = Assert.Single(item.GetVisualDescendants().OfType<Icon>());
@@ -99,7 +99,7 @@ public sealed class ShellViewSmokeTests
         var tabBar = Named<Control>(window, "TabBar");
         Assert.True(tabBar.IsEffectivelyVisible);
         Assert.Equal(
-            ["Home", "Library"],
+            ["Home", "Library", "Search"],
             tabBar.GetVisualDescendants().OfType<RadioButton>().Select(AutomationProperties.GetName)
         );
     }
@@ -262,16 +262,38 @@ public sealed class ShellViewSmokeTests
         var items = Named<DockPanel>(window, "Sidebar")
             .GetVisualDescendants()
             .OfType<ListBoxItem>()
-            .OrderBy(i => i.Bounds.Top)
+            .OrderBy(i => i.TranslatePoint(default, window)!.Value.Y)
             .ToList();
 
-        Assert.Equal(5, items.Count);
+        Assert.Equal(6, items.Count);
         Assert.All(items, i => Assert.True(i.Bounds.Height >= 44, $"Item is {i.Bounds.Height}"));
         for (var i = 1; i < items.Count; i++)
         {
-            var gap = items[i].Bounds.Top - items[i - 1].Bounds.Bottom;
+            var gap =
+                items[i].TranslatePoint(default, window)!.Value.Y
+                - items[i - 1].TranslatePoint(default, window)!.Value.Y
+                - items[i - 1].Bounds.Height;
             Assert.True(gap >= 4, $"Gap before item {i} is {gap}");
         }
+    }
+
+    [AvaloniaFact]
+    public async Task SeparatorSitsBetweenPagesAndLibrarySections()
+    {
+        var (window, _) = await ShowAsync(1024);
+
+        var sidebar = Named<DockPanel>(window, "Sidebar");
+        var separator = Assert.Single(sidebar.GetVisualChildren().OfType<Separator>());
+        var items = sidebar.GetVisualDescendants().OfType<ListBoxItem>().ToList();
+        var search = items.Single(i =>
+            i.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Search")
+        );
+        var movies = items.Single(i =>
+            i.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Movies")
+        );
+        var y = separator.TranslatePoint(default, window)!.Value.Y;
+        Assert.True(search.TranslatePoint(default, window)!.Value.Y < y);
+        Assert.True(y < movies.TranslatePoint(default, window)!.Value.Y);
     }
 
     [AvaloniaFact]
