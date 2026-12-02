@@ -27,6 +27,18 @@ public partial class SearchViewModel(ApiClient api) : ViewModelBase
     [ObservableProperty]
     public partial string Query { get; set; } = "";
 
+    public bool IsActive => !string.IsNullOrWhiteSpace(Query) || Results.Count > 0;
+
+    partial void OnQueryChanged(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            Results.Clear();
+            Error = null;
+        }
+        OnPropertyChanged(nameof(IsActive));
+    }
+
     [ObservableProperty]
     public partial LibraryStatus AddAs { get; set; } = LibraryStatus.Planned;
 

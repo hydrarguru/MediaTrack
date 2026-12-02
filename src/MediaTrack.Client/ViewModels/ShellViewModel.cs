@@ -10,7 +10,6 @@ public enum Destination
 {
     Home,
     Library,
-    Search,
 }
 
 public sealed record SidebarItem(
@@ -37,7 +36,6 @@ public partial class ShellViewModel : ViewModelBase
         {
             [Destination.Home] = new Navigator(new HomeViewModel(api, OpenFromHome)),
             [Destination.Library] = new Navigator(_library),
-            [Destination.Search] = new Navigator(new SearchViewModel(api)),
         };
         foreach (var navigator in _navigators.Values)
         {
@@ -60,7 +58,6 @@ public partial class ShellViewModel : ViewModelBase
         new("TV", Destination.Library, MediaType.TvShow, "Tv"),
         new("Books", Destination.Library, MediaType.Book, "Book"),
         new("Games", Destination.Library, MediaType.Game, "Game"),
-        new("Search", Destination.Search, null, "Search"),
     ];
 
     public static IReadOnlyList<SidebarItem> LibraryTypes { get; } =

@@ -213,3 +213,38 @@ struct ConnectionModelTests {
         #expect(model.state == .connected)
     }
 }
+
+@MainActor
+struct HomeSearchTests {
+    @Test
+    func homeStartsWithoutSearchResults() {
+        let model = HomeModel()
+
+        #expect(!model.showsSearchResults)
+        #expect(model.searchQuery.isEmpty)
+    }
+
+    @Test
+    func typingAQueryActivatesHomeSearch() {
+        let model = HomeModel()
+
+        model.updateSearchQuery("heat")
+
+        #expect(model.showsSearchResults)
+    }
+
+    @Test
+    func clearingTheQueryClearsTheResultsAndRestoresHome() async {
+        let item = Fixtures.catalogItem()
+        let model = HomeModel()
+        model.updateSearchQuery("heat")
+        await model.performSearch(api: StubAPI(search: [item]))
+        #expect(model.search.results == [item])
+        #expect(model.showsSearchResults)
+
+        model.updateSearchQuery("")
+
+        #expect(!model.showsSearchResults)
+        #expect(model.search.results.isEmpty)
+    }
+}

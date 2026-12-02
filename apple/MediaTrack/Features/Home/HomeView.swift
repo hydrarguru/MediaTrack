@@ -9,38 +9,24 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                if let hero = model.hero {
-                    HeroSection(entry: hero)
-                }
+                #if os(macOS)
+                    searchBar
 
-                VStack(alignment: .leading, spacing: Metrics.space24) {
-                    if let errorMessage = model.errorMessage {
-                        ErrorBanner(message: errorMessage)
+                    if model.showsSearchResults {
+                        searchResults
+                    } else {
+                        homeSections
                     }
-
-                    if let home = model.home {
-                        if model.hero == nil {
-                            inProgressSection(home.inProgress)
-                        } else if !model.otherInProgress.isEmpty {
-                            inProgressSection(model.otherInProgress)
-                        }
-                        recentLogsSection(home.recentLogs)
-                    } else if model.isLoading {
-                        ProgressView()
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, Metrics.space32)
-                    }
-
-                    #if os(iOS)
-                        TmdbAttribution()
-                            .padding(.top, Metrics.space8)
-                    #endif
-                }
-                .padding(.horizontal, Metrics.screenMargin)
-                .padding(.vertical, Metrics.space16)
+                #else
+                    homeSections
+                #endif
             }
         }
-        .ignoresSafeArea(edges: model.hero == nil ? [] : .top)
+        #if os(macOS)
+            .ignoresSafeArea(edges: [])
+        #else
+            .ignoresSafeArea(edges: model.hero == nil ? [] : .top)
+        #endif
         .background(Palette.groupedBackground)
         .navigationTitle(model.hero == nil ? "Home" : "")
         .heroToolbarBackground(hidden: model.hero != nil)
@@ -65,6 +51,147 @@ struct HomeView: View {
             }
         #endif
     }
+
+    private var homeSections: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let hero = model.hero {
+                HeroSection(entry: hero)
+            }
+
+            VStack(alignment: .leading, spacing: Metrics.space24) {
+                if let errorMessage = model.errorMessage {
+                    ErrorBanner(message: errorMessage)
+                }
+
+                if let home = model.home {
+                    if model.hero == nil {
+                        inProgressSection(home.inProgress)
+                    } else if !model.otherInProgress.isEmpty {
+                        inProgressSection(model.otherInProgress)
+                    }
+                    recentLogsSection(home.recentLogs)
+                } else if model.isLoading {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, Metrics.space32)
+                }
+
+                #if os(iOS)
+                    TmdbAttribution()
+                        .padding(.top, Metrics.space8)
+                #endif
+            }
+            .padding(.horizontal, Metrics.screenMargin)
+            .padding(.vertical, Metrics.space16)
+        }
+    }
+
+    #if os(macOS)
+        private var searchBar: some View {
+            VStack(alignment: .leading, spacing: Metrics.space12) {
+                HStack(spacing: Metrics.space8) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(Palette.secondaryLabel)
+                        .accessibilityHidden(true)
+                    TextField(
+                        "Search by title",
+                        text: Binding(
+                            get: { model.searchQuery },
+                            set: { model.updateSearchQuery($0) }
+                        )
+                    )
+                    .textFieldStyle(.plain)
+                    .font(TypeRamp.body)
+                    .onSubmit {
+                        Task { await model.performSearch(api: api) }
+                    }
+                    .accessibilityLabel("Search by title")
+                    if !model.searchQuery.isEmpty {
+                        Button {
+                            model.updateSearchQuery("")
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(Palette.secondaryLabel)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Clear search")
+                    }
+                }
+                .padding(Metrics.space12)
+                .background(
+                    Palette.fill,
+                    in: RoundedRectangle(
+                        cornerRadius: Metrics.radiusCell,
+                        style: .continuous
+                    )
+                )
+
+                if model.showsSearchResults {
+                    Picker(
+                        "Media type",
+                        selection: Binding(
+                            get: { model.searchType },
+                            set: { model.searchType = $0 }
+                        )
+                    ) {
+                        ForEach(MediaType.allCases) { type in
+                            Text(type.pluralTitle).tag(type)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .onChange(of: model.searchType) { _, _ in
+                        model.search.clear()
+                    }
+
+                    HStack(spacing: Metrics.space8) {
+                        Text("Add as")
+                            .font(TypeRamp.caption)
+                            .foregroundStyle(Palette.secondaryLabel)
+                        Picker(
+                            "Add as",
+                            selection: Binding(
+                                get: { model.searchStatus },
+                                set: { model.searchStatus = $0 }
+                            )
+                        ) {
+                            ForEach(LibraryStatus.allCases) { status in
+                                Text(status.label).tag(status)
+                            }
+                        }
+                        .labelsHidden()
+                    }
+                }
+            }
+            .padding(.horizontal, Metrics.screenMargin)
+            .padding(.top, Metrics.space16)
+        }
+
+        private var searchResults: some View {
+            VStack(alignment: .leading, spacing: Metrics.space12) {
+                if let errorMessage = model.search.errorMessage {
+                    ErrorBanner(message: errorMessage)
+                } else if !model.search.results.isEmpty {
+                    GroupedCard {
+                        SearchResultsList(
+                            results: model.search.results,
+                            addedIDs: model.search.addedIDs
+                        ) { item in
+                            Task {
+                                await model.search.add(
+                                    api: api,
+                                    item: item,
+                                    status: model.searchStatus
+                                )
+                            }
+                        }
+                        .padding(.horizontal, Metrics.space16)
+                    }
+                }
+            }
+            .padding(.horizontal, Metrics.screenMargin)
+            .padding(.vertical, Metrics.space16)
+        }
+    #endif
 
     private func inProgressSection(_ entries: [LibraryEntry]) -> some View {
         VStack(alignment: .leading, spacing: Metrics.space12) {

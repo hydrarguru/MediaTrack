@@ -3,7 +3,6 @@ import SwiftUI
 enum MacDestination: Hashable {
     case home
     case library(MediaType)
-    case search
 }
 
 struct MacShellView: View {
@@ -25,8 +24,6 @@ struct MacShellView: View {
                             .tag(MacDestination.library(type))
                     }
                 }
-                Label("Search", systemImage: "magnifyingglass")
-                    .tag(MacDestination.search)
             }
             .listStyle(.sidebar)
             .toolbar(removing: .sidebarToggle)
@@ -59,8 +56,6 @@ struct MacShellView: View {
         switch selection {
         case .library(let type):
             LibraryView(api: api, type: .constant(type))
-        case .search:
-            SearchView(api: api)
         case .home, nil:
             HomeView(api: api)
         }

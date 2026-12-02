@@ -180,19 +180,6 @@
             <TextBlock Classes="caption" Text="Library" HorizontalAlignment="Center" />
           </StackPanel>
         </RadioButton>
-        <RadioButton
-          Classes="tab"
-          GroupName="Tabs"
-          AutomationProperties.Name="Search"
-          IsChecked="{Binding SelectedDestination, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:Destination.Search}}"
-          Command="{Binding SelectCommand}"
-          CommandParameter="{x:Static vm:Destination.Search}"
-        >
-          <StackPanel Spacing="2">
-            <controls:Icon Data="{StaticResource IconSearch}" HorizontalAlignment="Center" />
-            <TextBlock Classes="caption" Text="Search" HorizontalAlignment="Center" />
-          </StackPanel>
-        </RadioButton>
       </StackPanel>
     </Border>
   </Grid>

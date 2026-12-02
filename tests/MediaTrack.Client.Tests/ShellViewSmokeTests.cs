@@ -58,7 +58,7 @@ public sealed class ShellViewSmokeTests
         var (window, _) = await ShowAsync(1024);
 
         var items = window.GetVisualDescendants().OfType<ListBoxItem>().ToList();
-        Assert.Equal(6, items.Count);
+        Assert.Equal(5, items.Count);
         Assert.All(items, item =>
         {
             var icon = Assert.Single(item.GetVisualDescendants().OfType<Icon>());
@@ -99,7 +99,7 @@ public sealed class ShellViewSmokeTests
         var tabBar = Named<Control>(window, "TabBar");
         Assert.True(tabBar.IsEffectivelyVisible);
         Assert.Equal(
-            ["Home", "Library", "Search"],
+            ["Home", "Library"],
             tabBar.GetVisualDescendants().OfType<RadioButton>().Select(AutomationProperties.GetName)
         );
     }
@@ -265,7 +265,7 @@ public sealed class ShellViewSmokeTests
             .OrderBy(i => i.Bounds.Top)
             .ToList();
 
-        Assert.Equal(6, items.Count);
+        Assert.Equal(5, items.Count);
         Assert.All(items, i => Assert.True(i.Bounds.Height >= 44, $"Item is {i.Bounds.Height}"));
         for (var i = 1; i < items.Count; i++)
         {

@@ -26,7 +26,7 @@ public sealed class ShellViewModelTests
     {
         var vm = await ShellAsync();
         vm.IsCompact = true;
-        vm.Select(Destination.Search);
+        vm.Select(Destination.Library);
 
         vm.SafeArea = new Thickness(0, 47, 0, 34);
 
@@ -125,9 +125,15 @@ public sealed class ShellViewModelTests
         var vm = await ShellAsync();
 
         Assert.Equal(
-            ["Home", "Movies", "TV", "Books", "Games", "Search"],
+            ["Home", "Movies", "TV", "Books", "Games"],
             ShellViewModel.SidebarItems.Select(s => s.Name)
         );
+    }
+
+    [Fact]
+    public void DestinationHasNoSearchPage()
+    {
+        Assert.DoesNotContain(Enum.GetNames<Destination>(), n => n == "Search");
     }
 
     [Fact]
@@ -175,8 +181,8 @@ public sealed class ShellViewModelTests
         var vm = await ShellAsync(WithHeat());
         var detail = await OpenHeatInLibraryAsync(vm);
 
-        vm.Select(Destination.Search);
-        Assert.IsType<SearchViewModel>(vm.CurrentPage);
+        vm.Select(Destination.Home);
+        Assert.IsType<HomeViewModel>(vm.CurrentPage);
         vm.Select(Destination.Library);
 
         Assert.Same(detail, vm.CurrentPage);
@@ -199,7 +205,7 @@ public sealed class ShellViewModelTests
         var vm = await ShellAsync(WithHeat());
         var detail = await OpenHeatInLibraryAsync(vm);
         vm.LibraryType = MediaType.Book;
-        vm.Select(Destination.Search);
+        vm.Select(Destination.Home);
         vm.Select(Destination.Library);
         var page = vm.CurrentPage;
 

@@ -36,7 +36,7 @@ public sealed class HomeViewModelTests
 
         Assert.Equal("Heat", vm.Hero?.Entry.Item.Title);
         Assert.Equal(["Alien"], vm.InProgress.Select(i => i.Entry.Item.Title));
-        Assert.True(vm.ExtendsUnderStatusBar);
+        Assert.False(vm.ExtendsUnderStatusBar);
         Assert.Equal(["Ran", "Fargo"], vm.RecentLogs.Select(r => r.Entry.Item.Title));
         Assert.Equal(4.0, vm.RecentLogs[0].Log.OverallStars);
     }
