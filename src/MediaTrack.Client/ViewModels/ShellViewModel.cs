@@ -13,7 +13,12 @@ public enum Destination
     Search,
 }
 
-public sealed record SidebarItem(string Name, Destination Destination, MediaType? LibraryType);
+public sealed record SidebarItem(
+    string Name,
+    Destination Destination,
+    MediaType? LibraryType,
+    string IconKey
+);
 
 public partial class ShellViewModel : ViewModelBase
 {
@@ -50,12 +55,12 @@ public partial class ShellViewModel : ViewModelBase
 
     public static IReadOnlyList<SidebarItem> SidebarItems { get; } =
     [
-        new("Home", Destination.Home, null),
-        new("Movies", Destination.Library, MediaType.Movie),
-        new("TV", Destination.Library, MediaType.TvShow),
-        new("Books", Destination.Library, MediaType.Book),
-        new("Games", Destination.Library, MediaType.Game),
-        new("Search", Destination.Search, null),
+        new("Home", Destination.Home, null, "Home"),
+        new("Movies", Destination.Library, MediaType.Movie, "Movie"),
+        new("TV", Destination.Library, MediaType.TvShow, "Tv"),
+        new("Books", Destination.Library, MediaType.Book, "Book"),
+        new("Games", Destination.Library, MediaType.Game, "Game"),
+        new("Search", Destination.Search, null, "Search"),
     ];
 
     public static IReadOnlyList<SidebarItem> LibraryTypes { get; } =

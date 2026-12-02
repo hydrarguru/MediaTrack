@@ -6,6 +6,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
+using MediaTrack.Client.Controls;
 using MediaTrack.Client.ViewModels;
 using MediaTrack.Client.Views;
 
@@ -51,6 +52,21 @@ public sealed class ShellViewSmokeTests
             .OfType<Image>()
             .Single(i => i.Name == "TmdbLogo" && i.IsEffectivelyVisible);
         Assert.NotNull(logo.Source);
+    }
+
+    [AvaloniaFact]
+    public async Task SidebarItemsHaveIcons()
+    {
+        var (window, _) = await ShowAsync(1024);
+
+        var items = window.GetVisualDescendants().OfType<ListBoxItem>().ToList();
+        Assert.Equal(6, items.Count);
+        Assert.All(items, item =>
+        {
+            var icon = Assert.Single(item.GetVisualDescendants().OfType<Icon>());
+            Assert.NotNull(icon.Data);
+            Assert.True(item.Bounds.Height >= 44, $"Item is {item.Bounds.Height} tall");
+        });
     }
 
     [AvaloniaFact]
