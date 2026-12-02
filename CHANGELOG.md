@@ -11,6 +11,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Removed
 
 - Avalonia iOS head (`src/MediaTrack.Client.iOS`); iOS is the native SwiftUI app.
+- Avalonia Android head (`src/MediaTrack.Client.Android`).
 - Android build job from CI.
 
 ### Added

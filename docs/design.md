@@ -38,20 +38,20 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
 - **Structure**: shared contracts.
   - `src/MediaTrack.Api`: ASP.NET Core Minimal APIs, features by folder (`Auth/`, `Catalog/`, `Library/`), EF Core + Npgsql.
   - `src/MediaTrack.Contracts`: request/response records shared by API and client.
-  - `src/MediaTrack.Client` (shared Avalonia UI, CommunityToolkit.Mvvm) + `.Desktop`, `.Android` heads (iOS is the native SwiftUI app) from `avalonia.xplat`; Browser head removed.
+  - `src/MediaTrack.Client` (shared Avalonia UI, CommunityToolkit.Mvvm) + `.Desktop` head (mobile is the native SwiftUI app) from `avalonia.xplat`; Browser head removed.
   - `apple/`: native SwiftUI apps (one Xcode 16 project, Swift 6, iOS 17 and macOS 15 targets) with tokens and contracts mirrored from the Avalonia client, plus their own API client; see [apple.md](apple.md).
   - `tests/MediaTrack.Api.Tests`, `tests/MediaTrack.Client.Tests` (xUnit).
 - **Auth**: Identity + `MapIdentityApi` bearer tokens under `/api/auth`. Registration is rejected once any user exists (you create the one account; strangers on the LAN or a future host can't sign up). v1 client keeps tokens in memory (log in per launch); secure storage is a TODO.
 - **IDs from clients**: create requests carry a client-generated `Guid` v7; repeating a request with the same ID returns the existing record (idempotent), so the contracts are sync-ready now.
 - **Re-adding a removed item** restores the soft-deleted `LibraryEntry` with its history (one entry per user + item, ever). `POST` for an item already active in the library updates its status.
-- **Phones on Wi-Fi in v1**: in Development the API listens on all interfaces (plain HTTP); the client's API base URL is editable on the login screen and remembered; Android allows cleartext traffic for debug builds only; iOS gets a local-networking ATS exception for debug builds. Exact platform settings: verify against current Android/Apple docs when building.
+- **Phones on Wi-Fi in v1**: in Development the API listens on all interfaces (plain HTTP); the client's API base URL is editable on the login screen and remembered; iOS gets a local-networking ATS exception for debug builds. Exact platform settings: verify against current Apple docs when building.
 - **DB**: Postgres in OrbStack via `compose.yaml`. EF Core migrations; applied at API startup (single instance only; noted as a shortcut).
 - **Container**: API image from a `Dockerfile`, so `docker compose up` builds and runs the API next to Postgres.
 - **Secrets**: `dotnet user-secrets` locally (`Tmdb:ApiKey`), env vars (`Tmdb__ApiKey`) in compose/CI. Repo is public, so no keys in git.
 - **Testing**: xUnit; API integration tests via `WebApplicationFactory` + Testcontainers Postgres; catalog HTTP faked with a stub handler; ViewModel unit tests; Avalonia.Headless smoke test. TDD per the user's global rules. The native iOS client has Swift Testing unit tests, run from Xcode; they are not in CI.
 - **Style**: CSharpier (local dotnet tool), `.editorconfig`, `Nullable` on, `TreatWarningsAsErrors`, `AnalysisLevel` latest-recommended via `Directory.Build.props`; CPM via `Directory.Packages.props`; `global.json` pins SDK 10.0.403 (`rollForward: latestFeature`).
-- **Repo**: public GitHub, MIT. `main` is protected: both CI jobs must pass, auto-merge is on. GitHub Actions on PR/push: CSharpier check, build, test (ubuntu, Docker available). Android and iOS not in CI.
-- **Local mobile tooling deferred**: a desktop-only solution filter (`MediaTrack.Desktop.slnf`) for daily work; Android/iOS heads build once the user installs the tooling from `docs/setup.md`.
+- **Repo**: public GitHub, MIT. `main` is protected: both CI jobs must pass, auto-merge is on. GitHub Actions on PR/push: CSharpier check, build, test (ubuntu, Docker available).
+- **Local mobile tooling deferred**: a desktop-only solution filter (`MediaTrack.Desktop.slnf`) for daily work; the native apps build with Xcode (see `docs/setup.md`).
 - **Versioning**: SemVer, start `0.1.0` in `Directory.Build.props`, `CHANGELOG.md`. Branches `<type>/<kebab>`.
 
 ## Approaches considered
