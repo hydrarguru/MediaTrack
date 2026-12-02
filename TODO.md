@@ -3,12 +3,14 @@
 ## Roadmap
 
 1. Check the Cinema design on devices: safe areas under the pill and hero, light status bar icons over heroes, sheet tops under the status bar, swipe-to-delete direction, VoiceOver and TalkBack passes
+2. Check the macOS window against the Avalonia wide-window shell: sidebar selection, item detail scrolling under the hero cover, keyboard-only navigation
 
 ## Later
 
 - Wide TMDB backdrops for heroes
 - Next-episode action on the Home hero
-- Native SwiftUI iOS app: finish log editing, episode tracking, iPad sidebar and reselect-tab-to-root (scaffold in `ios/`, see docs/ios.md)
+- Native SwiftUI iOS app: finish log editing, episode tracking, iPad sidebar and reselect-tab-to-root (scaffold in `apple/`, see docs/apple.md)
+- Native SwiftUI macOS app: app icon, menu-bar commands and keyboard shortcuts, a settings window for the API address, sandbox entitlements, and a test target (scaffold in `apple/MediaTrackMac`)
 - Web client (revisit Avalonia Browser accessibility vs. a separate web client)
 - Follow the system text size (iOS Dynamic Type)
 - Respect the OS reduced-motion setting once the app has transitions

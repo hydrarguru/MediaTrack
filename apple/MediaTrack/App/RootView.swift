@@ -5,7 +5,11 @@ struct RootView: View {
 
     var body: some View {
         if let api = app.api {
-            MainTabView(api: api)
+            #if os(macOS)
+                MacShellView(api: api)
+            #else
+                MainTabView(api: api)
+            #endif
         } else {
             LoginView()
         }

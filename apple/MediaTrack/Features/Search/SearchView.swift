@@ -59,7 +59,7 @@ struct SearchView: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
+        .groupedListStyle()
         .scrollContentBackground(.hidden)
         .background(Palette.groupedBackground)
         .navigationTitle("Search")
@@ -71,7 +71,7 @@ struct SearchView: View {
             model.clear()
         }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .primaryAction) {
                 Menu {
                     Picker("Add as", selection: $addAs) {
                         ForEach(LibraryStatus.allCases) { status in

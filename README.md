@@ -1,6 +1,6 @@
 # MediaTrack
 
-Track and review the movies, TV shows, books and games you consume, in one cross-platform app (Windows, macOS, Linux, Android, iOS) built with Avalonia and ASP.NET Core, plus a native SwiftUI iOS client in `ios/`.
+Track and review the movies, TV shows, books and games you consume, in one cross-platform app (Windows, macOS, Linux, Android, iOS) built with Avalonia and ASP.NET Core, plus native SwiftUI iOS and macOS clients in `apple/`.
 
 ## Status
 
@@ -16,7 +16,7 @@ See [docs/setup.md](docs/setup.md).
 - `src/MediaTrack.Contracts`: request/response types shared by API and client
 - `src/MediaTrack.Client`: shared Avalonia UI (MVVM with CommunityToolkit.Mvvm)
 - `src/MediaTrack.Client.{Desktop,Android,iOS}`: platform heads
-- `ios/`: native SwiftUI iOS app (scaffold; see [docs/ios.md](docs/ios.md))
+- `apple/`: native SwiftUI iOS and macOS apps (scaffold; see [docs/apple.md](docs/apple.md))
 - `tests/`: xUnit tests
 
 ## Attribution

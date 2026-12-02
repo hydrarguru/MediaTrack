@@ -1,5 +1,10 @@
 import SwiftUI
-import UIKit
+
+#if os(iOS)
+    import UIKit
+#else
+    import AppKit
+#endif
 
 enum Palette {
     // Values are RRGGBBAA.
@@ -20,21 +25,47 @@ enum Palette {
     static let tabBarEdge = adaptive(light: 0x0000_000F, dark: 0xFFFF_FF14)
 
     private static func adaptive(light: UInt32, dark: UInt32) -> Color {
-        Color(
-            uiColor: UIColor { traits in
-                UIColor(hex: traits.userInterfaceStyle == .dark ? dark : light)
-            }
-        )
+        #if os(iOS)
+            return Color(
+                uiColor: UIColor { traits in
+                    UIColor(hex: traits.userInterfaceStyle == .dark ? dark : light)
+                }
+            )
+        #else
+            return Color(
+                nsColor: NSColor(name: nil) { appearance in
+                    let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+                    return NSColor(hex: isDark ? dark : light)
+                }
+            )
+        #endif
     }
 }
 
-extension UIColor {
-    convenience init(hex: UInt32) {
-        self.init(
-            red: CGFloat((hex >> 24) & 0xFF) / 255,
-            green: CGFloat((hex >> 16) & 0xFF) / 255,
-            blue: CGFloat((hex >> 8) & 0xFF) / 255,
-            alpha: CGFloat(hex & 0xFF) / 255
-        )
-    }
+private func hexChannel(_ hex: UInt32, _ shift: UInt32) -> CGFloat {
+    CGFloat((hex >> shift) & 0xFF) / 255
 }
+
+#if os(iOS)
+    extension UIColor {
+        convenience init(hex: UInt32) {
+            self.init(
+                red: hexChannel(hex, 24),
+                green: hexChannel(hex, 16),
+                blue: hexChannel(hex, 8),
+                alpha: hexChannel(hex, 0)
+            )
+        }
+    }
+#else
+    extension NSColor {
+        convenience init(hex: UInt32) {
+            self.init(
+                srgbRed: hexChannel(hex, 24),
+                green: hexChannel(hex, 16),
+                blue: hexChannel(hex, 8),
+                alpha: hexChannel(hex, 0)
+            )
+        }
+    }
+#endif

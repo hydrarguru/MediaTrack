@@ -47,7 +47,7 @@ struct ItemDetailView: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
+        .groupedListStyle()
         .scrollContentBackground(.hidden)
         .background(alignment: .top) {
             HeroBackdrop(url: entry.item.coverUrl)
@@ -55,8 +55,7 @@ struct ItemDetailView: View {
         }
         .background(Palette.groupedBackground)
         .navigationTitle("")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarColorScheme(.dark, for: .navigationBar)
+        .inlineNavigationBar()
         .task {
             await model.load(api: api, entry: entry)
         }

@@ -14,9 +14,7 @@ struct LoginView: View {
             Form {
                 Section {
                     TextField("API address", text: $apiAddress)
-                        .keyboardType(.URL)
-                        .textContentType(.URL)
-                        .textInputAutocapitalization(.never)
+                        .phoneTextEntry(.url)
                         .autocorrectionDisabled()
                 } header: {
                     Text("Server")
@@ -28,12 +26,10 @@ struct LoginView: View {
 
                 Section("Account") {
                     TextField("Email", text: $email)
-                        .keyboardType(.emailAddress)
-                        .textContentType(.username)
-                        .textInputAutocapitalization(.never)
+                        .phoneTextEntry(.email)
                         .autocorrectionDisabled()
                     SecureField("Password", text: $password)
-                        .textContentType(.password)
+                        .phoneTextEntry(.password)
                         .submitLabel(.go)
                         .onSubmit {
                             Task { await logIn() }
