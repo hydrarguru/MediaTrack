@@ -38,7 +38,7 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
 - **Structure**: shared contracts.
   - `src/MediaTrack.Api`: ASP.NET Core Minimal APIs, features by folder (`Auth/`, `Catalog/`, `Library/`), EF Core + Npgsql.
   - `src/MediaTrack.Contracts`: request/response records shared by API and client.
-  - `src/MediaTrack.Client` (shared Avalonia UI, CommunityToolkit.Mvvm) + `.Desktop`, `.Android`, `.iOS` heads from `avalonia.xplat`; Browser head removed.
+  - `src/MediaTrack.Client` (shared Avalonia UI, CommunityToolkit.Mvvm) + `.Desktop`, `.Android` heads (iOS is the native SwiftUI app) from `avalonia.xplat`; Browser head removed.
   - `apple/`: native SwiftUI apps (one Xcode 16 project, Swift 6, iOS 17 and macOS 15 targets) with tokens and contracts mirrored from the Avalonia client, plus their own API client; see [apple.md](apple.md).
   - `tests/MediaTrack.Api.Tests`, `tests/MediaTrack.Client.Tests` (xUnit).
 - **Auth**: Identity + `MapIdentityApi` bearer tokens under `/api/auth`. Registration is rejected once any user exists (you create the one account; strangers on the LAN or a future host can't sign up). v1 client keeps tokens in memory (log in per launch); secure storage is a TODO.
@@ -50,7 +50,7 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
 - **Secrets**: `dotnet user-secrets` locally (`Tmdb:ApiKey`), env vars (`Tmdb__ApiKey`) in compose/CI. Repo is public, so no keys in git.
 - **Testing**: xUnit; API integration tests via `WebApplicationFactory` + Testcontainers Postgres; catalog HTTP faked with a stub handler; ViewModel unit tests; Avalonia.Headless smoke test. TDD per the user's global rules. The native iOS client has Swift Testing unit tests, run from Xcode; they are not in CI.
 - **Style**: CSharpier (local dotnet tool), `.editorconfig`, `Nullable` on, `TreatWarningsAsErrors`, `AnalysisLevel` latest-recommended via `Directory.Build.props`; CPM via `Directory.Packages.props`; `global.json` pins SDK 10.0.403 (`rollForward: latestFeature`).
-- **Repo**: public GitHub, MIT. `main` is protected: both CI jobs must pass, auto-merge is on. GitHub Actions on PR/push: CSharpier check, build, test (ubuntu, Docker available), separate Android build job. iOS not in CI (macOS runner cost).
+- **Repo**: public GitHub, MIT. `main` is protected: both CI jobs must pass, auto-merge is on. GitHub Actions on PR/push: CSharpier check, build, test (ubuntu, Docker available). Android and iOS not in CI.
 - **Local mobile tooling deferred**: a desktop-only solution filter (`MediaTrack.Desktop.slnf`) for daily work; Android/iOS heads build once the user installs the tooling from `docs/setup.md`.
 - **Versioning**: SemVer, start `0.1.0` in `Directory.Build.props`, `CHANGELOG.md`. Branches `<type>/<kebab>`.
 

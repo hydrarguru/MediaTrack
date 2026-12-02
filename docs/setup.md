@@ -70,12 +70,6 @@ dotnet build MediaTrack.Desktop.slnf
 2. Install the Android SDK and a JDK, either through Android Studio or with `dotnet build src/MediaTrack.Client.Android -t:InstallAndroidDependencies -p:AcceptAndroidSDKLicenses=True`.
 3. Build: `dotnet build src/MediaTrack.Client.Android`.
 
-### iOS
-
-1. Install Xcode from the App Store, then run `sudo xcode-select -s /Applications/Xcode.app`.
-2. The `ios` workload is already installed on this machine; otherwise run `dotnet workload install ios`.
-3. Build: `dotnet build src/MediaTrack.Client.iOS`.
-
 ### Native SwiftUI apps
 
 1. Open `apple/MediaTrack.xcodeproj` in Xcode 16 or newer.
