@@ -8,6 +8,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Cinema design: cover-led Home and item detail heroes, dark and light palettes, floating pill tab bar, edge-to-edge on phones.
 
+### Removed
+
+- Avalonia iOS head (`src/MediaTrack.Client.iOS`); iOS is the native SwiftUI app.
+- Android build job from CI.
+
 ### Added
 
 - Solution scaffold: API, contracts, Avalonia client (Desktop, Android, iOS), tests, CI.
