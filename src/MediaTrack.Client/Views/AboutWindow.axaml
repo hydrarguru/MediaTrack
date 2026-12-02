@@ -1,0 +1,56 @@
+<Window
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:views="using:MediaTrack.Client.Views"
+  x:Class="MediaTrack.Client.Views.AboutWindow"
+  Title="About MediaTrack"
+  Icon="/Assets/Icon.png"
+  Width="360"
+  CanResize="False"
+  CanMinimize="False"
+  CanMaximize="False"
+  WindowStartupLocation="CenterOwner"
+  SizeToContent="Height"
+  Background="{DynamicResource BackgroundBrush}"
+>
+  <StackPanel Margin="24" Spacing="12">
+    <Image
+      Source="/Assets/Icon.png"
+      Width="96"
+      Height="96"
+      HorizontalAlignment="Center"
+      AutomationProperties.AccessibilityView="Raw"
+    />
+    <TextBlock Name="AppName" Classes="title2" Text="MediaTrack" HorizontalAlignment="Center" />
+    <TextBlock Name="VersionText" Classes="caption secondary" HorizontalAlignment="Center" />
+    <ScrollViewer MaxHeight="180">
+      <StackPanel Spacing="16">
+        <views:TmdbAttribution />
+        <StackPanel Spacing="8">
+          <Image
+            Name="PoweredByGoogle"
+            Source="/Assets/powered-by-google.png"
+            Height="15"
+            HorizontalAlignment="Left"
+            AutomationProperties.Name="Powered by Google"
+          />
+          <TextBlock
+            Classes="caption secondary"
+            Text="Book data and cover images come from the Google Books API."
+          />
+        </StackPanel>
+        <TextBlock
+          Name="IgdbAttribution"
+          Classes="caption secondary"
+          Text="Game data comes from IGDB (igdb.com), a Twitch company."
+        />
+      </StackPanel>
+    </ScrollViewer>
+    <TextBlock
+      Name="Copyright"
+      Classes="caption secondary"
+      Text="Copyright (c) 2026 hydrarguru"
+      HorizontalAlignment="Center"
+    />
+  </StackPanel>
+</Window>

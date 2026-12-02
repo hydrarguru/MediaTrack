@@ -3,6 +3,7 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:MediaTrack.Client.ViewModels"
   xmlns:controls="using:MediaTrack.Client.Controls"
+  xmlns:conv="using:MediaTrack.Client.Converters"
   xmlns:views="using:MediaTrack.Client.Views"
   x:Class="MediaTrack.Client.Views.ShellView"
   x:DataType="vm:ShellViewModel"
@@ -27,7 +28,6 @@
       Margin="{Binding SidebarMargin}"
       Background="{DynamicResource SecondaryGroupedBackgroundBrush}"
     >
-      <views:TmdbAttribution DockPanel.Dock="Bottom" Margin="16" />
       <StackPanel
         DockPanel.Dock="Bottom"
         Margin="16,0,16,8"
@@ -52,14 +52,39 @@
           />
         </StackPanel>
         <Button
-          Name="LogOutButton"
+          Name="AccountButton"
           Classes="plain"
-          Content="Log out"
-          Command="{Binding LogOutCommand}"
           HorizontalAlignment="Stretch"
-          HorizontalContentAlignment="Center"
-          AutomationProperties.Name="Log out"
-        />
+          HorizontalContentAlignment="Stretch"
+          AutomationProperties.Name="Account"
+        >
+          <Button.Flyout>
+            <MenuFlyout Placement="Top">
+              <MenuItem Header="About MediaTrack" Click="OnAboutClicked" />
+              <Separator />
+              <MenuItem
+                Header="Log out"
+                Foreground="{DynamicResource DestructiveTextBrush}"
+                Command="{Binding LogOutCommand}"
+              />
+            </MenuFlyout>
+          </Button.Flyout>
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+            <controls:Icon
+              Data="{StaticResource IconUser}"
+              AutomationProperties.AccessibilityView="Raw"
+            />
+            <TextBlock Grid.Column="1" Text="Account" VerticalAlignment="Center" />
+            <controls:Icon
+              Grid.Column="2"
+              Width="14"
+              Height="14"
+              Foreground="{DynamicResource SecondaryLabelBrush}"
+              Data="{StaticResource IconChevronRight}"
+              AutomationProperties.AccessibilityView="Raw"
+            />
+          </Grid>
+        </Button>
       </StackPanel>
       <TextBlock DockPanel.Dock="Top" Classes="title2" Text="MediaTrack" Margin="16,20,16,8" />
       <ListBox
@@ -83,7 +108,13 @@
         </ListBox.Styles>
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:SidebarItem">
-            <TextBlock Text="{Binding Name}" />
+            <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space12}">
+              <controls:Icon
+                Data="{Binding IconKey, Converter={x:Static conv:Icons.ByKey}}"
+                AutomationProperties.AccessibilityView="Raw"
+              />
+              <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+            </StackPanel>
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
