@@ -41,25 +41,27 @@ struct HomeView: View {
         .ignoresSafeArea(edges: model.hero == nil ? [] : .top)
         .background(Palette.groupedBackground)
         .navigationTitle(model.hero == nil ? "Home" : "")
-        .toolbarBackground(model.hero == nil ? .automatic : .hidden, for: .navigationBar)
+        .heroToolbarBackground(hidden: model.hero != nil)
         .refreshable {
             await model.load(api: api)
         }
         .task {
             await model.load(api: api)
         }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button("Sign out", role: .destructive) {
-                        app.logOut()
+        #if os(iOS)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        Button("Sign out", role: .destructive) {
+                            app.logOut()
+                        }
+                    } label: {
+                        Image(systemName: "person.crop.circle")
                     }
-                } label: {
-                    Image(systemName: "person.crop.circle")
+                    .accessibilityLabel("Account")
                 }
-                .accessibilityLabel("Account")
             }
-        }
+        #endif
     }
 
     private func inProgressSection(_ entries: [LibraryEntry]) -> some View {

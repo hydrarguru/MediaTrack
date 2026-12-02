@@ -22,7 +22,7 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
 - Reviews: Markdown + spoiler flag.
 - TV: per-episode watched mark with date + optional short note. Show-level log entries carry scores/reviews.
 
-**UI**: one iOS-style look on every platform, defined in [the design system spec](superpowers/specs/2026-12-01-ios-design-system-design.md) and built as a MediaTrack theme (`Themes/Tokens.axaml`, `Themes/Controls.axaml`) on top of FluentTheme. Wide windows get a sidebar (Home, Movies, TV, Books, Games, Search); below 700pt it becomes a bottom tab bar (Home, Library with a media-type segmented control, Search). Each tab keeps its own navigation stack. Home = "in progress" across types + recent log entries. Item detail edits logs and episode notes in sheets. A native SwiftUI iOS client in `ios/` follows the same tokens with Apple's controls; it is scaffolded and documented in [ios.md](ios.md).
+**UI**: one iOS-style look on every platform, defined in [the design system spec](superpowers/specs/2026-12-01-ios-design-system-design.md) and built as a MediaTrack theme (`Themes/Tokens.axaml`, `Themes/Controls.axaml`) on top of FluentTheme. Wide windows get a sidebar (Home, Movies, TV, Books, Games, Search); below 700pt it becomes a bottom tab bar (Home, Library with a media-type segmented control, Search). Each tab keeps its own navigation stack. Home = "in progress" across types + recent log entries. Item detail edits logs and episode notes in sheets. A native SwiftUI iOS client and macOS client in `apple/` follow the same tokens with Apple's controls; they are scaffolded and documented in [apple.md](apple.md).
 
 **Future-proofing built in now** (cheap now, expensive later):
 - Every user-owned row has `UserId`; real login via ASP.NET Core Identity.
@@ -39,7 +39,7 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
   - `src/MediaTrack.Api`: ASP.NET Core Minimal APIs, features by folder (`Auth/`, `Catalog/`, `Library/`), EF Core + Npgsql.
   - `src/MediaTrack.Contracts`: request/response records shared by API and client.
   - `src/MediaTrack.Client` (shared Avalonia UI, CommunityToolkit.Mvvm) + `.Desktop`, `.Android`, `.iOS` heads from `avalonia.xplat`; Browser head removed.
-  - `ios/`: native SwiftUI iOS client (Xcode 16 project, Swift 6, iOS 17) with tokens and contracts mirrored from the Avalonia client, plus its own API client; see [ios.md](ios.md).
+  - `apple/`: native SwiftUI apps (one Xcode 16 project, Swift 6, iOS 17 and macOS 15 targets) with tokens and contracts mirrored from the Avalonia client, plus their own API client; see [apple.md](apple.md).
   - `tests/MediaTrack.Api.Tests`, `tests/MediaTrack.Client.Tests` (xUnit).
 - **Auth**: Identity + `MapIdentityApi` bearer tokens under `/api/auth`. Registration is rejected once any user exists (you create the one account; strangers on the LAN or a future host can't sign up). v1 client keeps tokens in memory (log in per launch); secure storage is a TODO.
 - **IDs from clients**: create requests carry a client-generated `Guid` v7; repeating a request with the same ID returns the existing record (idempotent), so the contracts are sync-ready now.

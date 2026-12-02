@@ -21,12 +21,14 @@ struct LibraryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Metrics.space16) {
-                Picker("Media type", selection: $type) {
-                    ForEach(MediaType.allCases) { mediaType in
-                        Text(mediaType.pluralTitle).tag(mediaType)
+                #if os(iOS)
+                    Picker("Media type", selection: $type) {
+                        ForEach(MediaType.allCases) { mediaType in
+                            Text(mediaType.pluralTitle).tag(mediaType)
+                        }
                     }
-                }
-                .pickerStyle(.segmented)
+                    .pickerStyle(.segmented)
+                #endif
 
                 HStack(spacing: Metrics.space12) {
                     statusMenu

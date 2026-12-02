@@ -76,13 +76,13 @@ dotnet build MediaTrack.Desktop.slnf
 2. The `ios` workload is already installed on this machine; otherwise run `dotnet workload install ios`.
 3. Build: `dotnet build src/MediaTrack.Client.iOS`.
 
-### Native SwiftUI app
+### Native SwiftUI apps
 
-1. Open `ios/MediaTrack.xcodeproj` in Xcode 16 or newer.
-2. Pick the `MediaTrack` scheme and an iOS 17 simulator, then run.
+1. Open `apple/MediaTrack.xcodeproj` in Xcode 16 or newer.
+2. Pick the `MediaTrack` scheme and an iOS 17 simulator, or `MediaTrackMac` and "My Mac", then run.
 3. The login screen defaults to `http://localhost:5180/`; on a device, use the Mac's LAN address.
 
-See [ios.md](ios.md) for the app's scope, tests and layout.
+See [apple.md](apple.md) for the apps' scope, tests and layout.
 
 ### Real phone on Wi-Fi
 
