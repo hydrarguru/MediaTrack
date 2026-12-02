@@ -77,3 +77,12 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
 - Google Books needs an API key (`GoogleBooks:ApiKey`). Search asks for `printType=books`, 20 results. Titles include the subtitle, the year comes from the first four digits of `publishedDate`, cover thumbnails are switched to https, and HTML is stripped from descriptions.
 - Catalog items carry an optional `Creator` (book authors; game developers later).
 - Google Books branding: a "Powered by Google" notice next to book results and a link from each result to its Google Books page. The official logo is a TODO.
+
+## Archive
+
+Android decisions from before the Avalonia Android head was removed (no Android release is planned). Kept for reference only; none of this applies to the current code.
+
+- **Structure**: the shared Avalonia client had `.Android` and `.iOS` heads alongside `.Desktop`.
+- **Phones on Wi-Fi**: Android allowed cleartext traffic for debug builds only.
+- **CI**: a separate Android build job ran next to `build-test`; both had to pass for `main`.
+- **Tooling**: the Android head built once the tooling from `docs/setup.md` was installed.
