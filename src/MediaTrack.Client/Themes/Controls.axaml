@@ -172,6 +172,14 @@
     <Setter Property="Background" Value="{DynamicResource FillBrush}" />
   </Style>
 
+  <Style Selector="ListBox.sidebar">
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <StackPanel Spacing="{DynamicResource SpacingSidebarItem}" />
+      </ItemsPanelTemplate>
+    </Setter>
+  </Style>
+
   <!-- Grouped lists -->
   <Style Selector="Border.group">
     <Setter Property="Background" Value="{DynamicResource SecondaryGroupedBackgroundBrush}" />

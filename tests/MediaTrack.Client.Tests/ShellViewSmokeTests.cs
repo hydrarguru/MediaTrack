@@ -186,6 +186,26 @@ public sealed class ShellViewSmokeTests
     }
 
     [AvaloniaFact]
+    public async Task SidebarItemsAreSpacedApart()
+    {
+        var (window, _) = await ShowAsync(1024);
+
+        var items = Named<DockPanel>(window, "Sidebar")
+            .GetVisualDescendants()
+            .OfType<ListBoxItem>()
+            .OrderBy(i => i.Bounds.Top)
+            .ToList();
+
+        Assert.Equal(6, items.Count);
+        Assert.All(items, i => Assert.True(i.Bounds.Height >= 44, $"Item is {i.Bounds.Height}"));
+        for (var i = 1; i < items.Count; i++)
+        {
+            var gap = items[i].Bounds.Top - items[i - 1].Bounds.Bottom;
+            Assert.True(gap >= 4, $"Gap before item {i} is {gap}");
+        }
+    }
+
+    [AvaloniaFact]
     public async Task BackButtonStaysReachableAcrossBreakpoint()
     {
         var stub = new StubApi().On(

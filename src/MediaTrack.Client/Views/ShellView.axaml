@@ -30,6 +30,7 @@
       <views:TmdbAttribution DockPanel.Dock="Bottom" Margin="16" />
       <TextBlock DockPanel.Dock="Top" Classes="title2" Text="MediaTrack" Margin="16,20,16,8" />
       <ListBox
+        Classes="sidebar"
         ItemsSource="{x:Static vm:ShellViewModel.SidebarItems}"
         SelectedItem="{Binding SelectedSidebarItem}"
         Background="Transparent"

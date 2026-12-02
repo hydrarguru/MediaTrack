@@ -78,6 +78,7 @@
   <CornerRadius x:Key="RadiusSheet">16</CornerRadius>
   <CornerRadius x:Key="RadiusPill">999</CornerRadius>
   <sys:Double x:Key="MinHitTarget">44</sys:Double>
+  <sys:Double x:Key="SpacingSidebarItem">4</sys:Double>
   <GridLength x:Key="SidebarWidth">240</GridLength>
   <sys:Double x:Key="CompactBreakpoint">700</sys:Double>
   <sys:Double x:Key="TabBarHeight">54</sys:Double>
