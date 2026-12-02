@@ -92,7 +92,7 @@ public sealed class SearchViewModelTests
     }
 
     [Fact]
-    public async Task BookSearchLinksEachResultToGoogleBooksWithAttribution()
+    public async Task BookSearchLinksEachResultToGoogleBooks()
     {
         _stub.On(
             "GET",
@@ -110,7 +110,6 @@ public sealed class SearchViewModelTests
         var result = Assert.Single(vm.Results);
         Assert.Equal(new Uri("https://books.google.com/books?id=dune1"), result.InfoUrl);
         Assert.Equal("by Frank Herbert", result.Byline);
-        Assert.True(vm.ShowsGoogleAttribution);
     }
 
     [Fact]
@@ -142,7 +141,6 @@ public sealed class SearchViewModelTests
         await vm.SearchCommand.ExecuteAsync(null);
 
         Assert.Null(Assert.Single(vm.Results).InfoUrl);
-        Assert.False(vm.ShowsGoogleAttribution);
     }
 
     [Fact]

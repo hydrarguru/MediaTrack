@@ -76,16 +76,6 @@
         </StackPanel>
       </Border>
     </StackPanel>
-    <Image
-      x:Name="PoweredByGoogle"
-      DockPanel.Dock="Bottom"
-      Source="/Assets/powered-by-google.png"
-      Stretch="None"
-      IsVisible="{Binding ShowsGoogleAttribution}"
-      HorizontalAlignment="Right"
-      Margin="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).AttributionMargin, FallbackValue='0,8,0,0'}"
-      AutomationProperties.Name="Powered by Google"
-    />
     <ScrollViewer Padding="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).ScrollPadding, FallbackValue=0}">
       <Border Classes="group" IsVisible="{Binding !!Results.Count}">
         <ItemsControl ItemsSource="{Binding Results}">

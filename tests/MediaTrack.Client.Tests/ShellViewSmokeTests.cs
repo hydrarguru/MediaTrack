@@ -40,18 +40,16 @@ public sealed class ShellViewSmokeTests
         where T : Control => window.GetVisualDescendants().OfType<T>().First(c => c.Name == name);
 
     [AvaloniaFact]
-    public async Task WideWindowShowsSidebarWithTmdbLogo()
+    public async Task WideWindowShowsSidebarWithoutAttribution()
     {
         var (window, vm) = await ShowAsync(1024);
 
         Assert.False(vm.IsCompact);
         Assert.True(Named<Control>(window, "Sidebar").IsEffectivelyVisible);
         Assert.False(Named<Control>(window, "TabBar").IsEffectivelyVisible);
-        var logo = window
-            .GetVisualDescendants()
-            .OfType<Image>()
-            .Single(i => i.Name == "TmdbLogo" && i.IsEffectivelyVisible);
-        Assert.NotNull(logo.Source);
+        Assert.DoesNotContain(window.GetVisualDescendants().OfType<Image>(), i =>
+            i.Name == "TmdbLogo"
+        );
     }
 
     [AvaloniaFact]

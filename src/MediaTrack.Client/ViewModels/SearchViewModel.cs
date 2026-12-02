@@ -21,10 +21,6 @@ public partial class SearchViewModel(ApiClient api) : ViewModelBase
 
     public ObservableCollection<SearchResultViewModel> Results { get; } = [];
 
-    // Google Books branding rules require attribution next to its results.
-    [ObservableProperty]
-    public partial bool ShowsGoogleAttribution { get; set; }
-
     [ObservableProperty]
     public partial SearchTypeOption SearchType { get; set; } = SearchTypes[0];
 
@@ -47,7 +43,6 @@ public partial class SearchViewModel(ApiClient api) : ViewModelBase
 
         Error = null;
         Results.Clear();
-        ShowsGoogleAttribution = false;
         try
         {
             foreach (var item in await api.SearchAsync(SearchType.Type, Query.Trim()))
@@ -56,7 +51,6 @@ public partial class SearchViewModel(ApiClient api) : ViewModelBase
                 Results.Add(result);
                 result.LoadCoverCommand.Execute(null);
             }
-            ShowsGoogleAttribution = Results.Any(r => r.InfoUrl is not null);
         }
         catch (ApiException e)
         {

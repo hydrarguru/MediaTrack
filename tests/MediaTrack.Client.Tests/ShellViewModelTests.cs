@@ -110,19 +110,6 @@ public sealed class ShellViewModelTests
     }
 
     [Fact]
-    public async Task GoogleAttributionClearsThePill()
-    {
-        var vm = await ShellAsync();
-        vm.SafeArea = new Thickness(0, 47, 0, 34);
-
-        vm.IsCompact = true;
-        Assert.Equal(new Thickness(0, 8, 0, 86 + 34), vm.AttributionMargin);
-
-        vm.IsCompact = false;
-        Assert.Equal(new Thickness(0, 8, 0, 0), vm.AttributionMargin);
-    }
-
-    [Fact]
     public async Task TabBarSitsAboveTheBottomInset()
     {
         var vm = await ShellAsync();

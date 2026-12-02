@@ -155,9 +155,15 @@
             </ItemsControl>
           </Border>
 
-          <views:TmdbAttribution
+          <Button
+            Name="CompactAboutButton"
+            Classes="plain"
+            Content="About MediaTrack"
+            HorizontalAlignment="Center"
             Margin="0,24,0,0"
-            IsVisible="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).IsCompact, FallbackValue=False}"
+            IsVisible="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).IsCompact, FallbackValue=True}"
+            AutomationProperties.Name="About MediaTrack"
+            Click="OnAboutClicked"
           />
         </StackPanel>
       </StackPanel>

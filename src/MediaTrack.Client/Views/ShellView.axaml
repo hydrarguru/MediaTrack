@@ -28,7 +28,6 @@
       Margin="{Binding SidebarMargin}"
       Background="{DynamicResource SecondaryGroupedBackgroundBrush}"
     >
-      <views:TmdbAttribution DockPanel.Dock="Bottom" Margin="16" />
       <StackPanel
         DockPanel.Dock="Bottom"
         Margin="16,0,16,8"
@@ -61,7 +60,7 @@
         >
           <Button.Flyout>
             <MenuFlyout Placement="Top">
-              <MenuItem Header="About MediaTrack" />
+              <MenuItem Header="About MediaTrack" Click="OnAboutClicked" />
               <Separator />
               <MenuItem
                 Header="Log out"

@@ -10,7 +10,7 @@ namespace MediaTrack.Client.Tests;
 public sealed class SearchViewSmokeTests
 {
     [AvaloniaFact]
-    public async Task BookResultsShowTheGoogleBooksLinkAndAttribution()
+    public async Task BookResultsShowTheGoogleBooksLink()
     {
         using var stub = new StubApi().On(
             "GET",
@@ -34,9 +34,6 @@ public sealed class SearchViewSmokeTests
             .ToList();
         var link = Assert.Single(visible.OfType<HyperlinkButton>());
         Assert.Equal(new Uri("https://books.google.com/books?id=dune1"), link.NavigateUri);
-        Assert.NotNull(
-            Assert.Single(visible.OfType<Image>(), i => i.Name == "PoweredByGoogle").Source
-        );
         Assert.Contains(visible.OfType<TextBlock>(), t => t.Text == "by Frank Herbert");
     }
 }
