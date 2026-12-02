@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Changed
 
 - Cinema design: cover-led Home and item detail heroes, dark and light palettes, floating pill tab bar, edge-to-edge on phones.
+- Sidebar sections get a 4 px gap between buttons.
+- Login text fields use a bordered `field` style with a visible label above each box and an accent border on focus; the error banner wraps long messages.
 
 ### Removed
 
@@ -16,6 +18,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Sidebar footer shows the API connection status ("Checking…", "Connected", or "API unavailable") from `GET /health`, polled every 30 seconds, with a coloured dot and text.
+- Log out button in the sidebar footer: clears the in-memory token, stops status polling, and returns to the login screen with the saved API address and blank credentials.
 - Solution scaffold: API, contracts, Avalonia client (Desktop, Android, iOS), tests, CI.
 - Owner account via ASP.NET Core Identity; registration closes after the first account.
 - Movie search through TMDB, add to library with a status, and a Movies grid with status filter and sort.
