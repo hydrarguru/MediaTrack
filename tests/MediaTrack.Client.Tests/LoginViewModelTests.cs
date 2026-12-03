@@ -18,7 +18,7 @@ public sealed class LoginViewModelTests : IDisposable
             _loggedIn = true
         )
         {
-            ApiUrl = "http://192.168.1.20:5180",
+            ApiUrl = "http://localhost:5180",
             Email = "me@example.com",
             Password = "Secret-1",
         };
@@ -42,7 +42,7 @@ public sealed class LoginViewModelTests : IDisposable
         Assert.True(_loggedIn);
         Assert.Null(vm.Error);
         Assert.Equal(
-            new Uri("http://192.168.1.20:5180/"),
+            new Uri("http://localhost:5180/"),
             new SettingsStore(_settingsDir).LoadApiUrl()
         );
     }
@@ -68,7 +68,7 @@ public sealed class LoginViewModelTests : IDisposable
         await vm.LoginCommand.ExecuteAsync(null);
 
         Assert.False(_loggedIn);
-        Assert.Equal("Can't reach the API at http://192.168.1.20:5180/.", vm.Error);
+        Assert.Equal("Can't reach the API at http://localhost:5180/.", vm.Error);
     }
 
     [Fact]

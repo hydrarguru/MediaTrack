@@ -16,6 +16,7 @@ public sealed class MediaItem : Entity
     public string? Overview { get; set; }
     public string? Creator { get; set; }
     public DateTimeOffset FetchedAt { get; set; }
+    public DateTimeOffset? RefreshFailedAt { get; set; }
 
     public static MediaItem From(CatalogItem item) =>
         new()
@@ -40,6 +41,7 @@ public sealed class MediaItem : Entity
         Overview = item.Overview;
         Creator = item.Creator;
         FetchedAt = DateTimeOffset.UtcNow;
+        RefreshFailedAt = null;
     }
 
     public CatalogItem ToCatalogItem() =>

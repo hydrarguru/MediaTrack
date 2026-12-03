@@ -5,6 +5,7 @@ using MediaTrack.Api.Catalog;
 using MediaTrack.Api.Data;
 using MediaTrack.Contracts;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace MediaTrack.Api.Library;
 
@@ -46,14 +47,14 @@ public static class LibraryEndpoints
     {
         if (!IsSupported(request.Source, request.Type))
         {
-            return Invalid(
+            return Problems.Invalid(
                 "source",
                 "Supported: TMDB movies and TV shows, Google Books books, IGDB games."
             );
         }
         if (request.Id == Guid.Empty || string.IsNullOrWhiteSpace(request.ExternalId))
         {
-            return Invalid("id", "Id and ExternalId are required.");
+            return Problems.Invalid("id", "Id and ExternalId are required.");
         }
 
         var userId = user.GetUserId();
@@ -77,11 +78,16 @@ public static class LibraryEndpoints
         }
         catch (HttpRequestException e) when (e.StatusCode == HttpStatusCode.NotFound)
         {
-            return Invalid("externalId", "The catalog has no item with this id.");
+            return Problems.Invalid("externalId", "The catalog has no item with this id.");
         }
         catch (HttpRequestException)
         {
             return CatalogEndpoints.CatalogUnavailable();
+        }
+
+        if (sameId is not null && sameId.MediaItemId != item.Id)
+        {
+            return Results.Conflict();
         }
 
         var existing = await db
@@ -107,9 +113,30 @@ public static class LibraryEndpoints
             Status = request.Status,
         };
         db.LibraryEntries.Add(entry);
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException e) when (IsUniqueViolation(e))
+        {
+            db.ChangeTracker.Clear();
+            var winner = await db
+                .LibraryEntries.IgnoreQueryFilters()
+                .Include(x => x.MediaItem)
+                .FirstOrDefaultAsync(
+                    x =>
+                        x.UserId == userId
+                        && x.MediaItem.Source == request.Source
+                        && x.MediaItem.ExternalId == request.ExternalId,
+                    cancellationToken
+                );
+            return winner is null ? Results.Conflict() : Results.Ok(winner.ToResponse());
+        }
         return Results.Created($"/api/library/{entry.Id}", entry.ToResponse());
     }
+
+    internal static bool IsUniqueViolation(DbUpdateException e) =>
+        e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
 
     private static async Task<IResult> RemoveAsync(
         Guid id,
@@ -118,11 +145,7 @@ public static class LibraryEndpoints
         CancellationToken cancellationToken
     )
     {
-        var userId = user.GetUserId();
-        var entry = await db.LibraryEntries.FirstOrDefaultAsync(
-            e => e.Id == id && e.UserId == userId,
-            cancellationToken
-        );
+        var entry = await db.FindOwnEntryAsync(user.GetUserId(), id, cancellationToken);
         if (entry is null)
         {
             return Results.NotFound();
@@ -177,7 +200,4 @@ public static class LibraryEndpoints
                 (CatalogSource.GoogleBooks, MediaType.Book)
                 or
                 (CatalogSource.Igdb, MediaType.Game);
-
-    private static IResult Invalid(string field, string message) =>
-        Results.ValidationProblem(new Dictionary<string, string[]> { [field] = [message] });
 }

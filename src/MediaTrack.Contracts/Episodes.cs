@@ -18,4 +18,4 @@ public sealed record EpisodeResponse(
     string? Note
 );
 
-public sealed record MarkEpisodeRequest(DateOnly WatchedOn, string? Note);
+public sealed record MarkEpisodeRequest(DateOnly? WatchedOn, string? Note);

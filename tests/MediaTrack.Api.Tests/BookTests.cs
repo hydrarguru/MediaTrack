@@ -48,14 +48,15 @@ public sealed class BookTests(ApiFactory api)
     }
 
     [Fact]
-    public async Task SearchSendsTheApiKeyAndAsksForBooksOnly()
+    public async Task SearchSendsTheApiKeyInAHeaderAndAsksForBooksOnly()
     {
         using var client = await api.CreateOwnerClientAsync();
 
         await client.GetAsync("/api/catalog/books?query=dune", _ct);
 
         var query = api.GoogleBooks.Requests[^1].Query;
-        Assert.Contains($"key={ApiFactory.GoogleBooksKey}", query, StringComparison.Ordinal);
+        Assert.Equal(ApiFactory.GoogleBooksKey, api.GoogleBooks.ApiKeys[^1]);
+        Assert.DoesNotContain("key=", query, StringComparison.Ordinal);
         Assert.Contains("printType=books", query, StringComparison.Ordinal);
     }
 

@@ -21,7 +21,9 @@ public sealed partial class TmdbRefresher(
         var cutoff = DateTimeOffset.UtcNow - MaxAge;
         var stale = await db
             .MediaItems.Where(i => i.Source == CatalogSource.Tmdb && i.FetchedAt < cutoff)
-            .OrderBy(i => i.FetchedAt)
+            .OrderBy(i => i.RefreshFailedAt.HasValue)
+            .ThenBy(i => i.RefreshFailedAt)
+            .ThenBy(i => i.FetchedAt)
             .Take(BatchSize)
             .ToListAsync(cancellationToken);
 
@@ -33,15 +35,24 @@ public sealed partial class TmdbRefresher(
                 item.Update(await tmdb.GetItemAsync(item.Type, item.ExternalId, cancellationToken));
                 refreshed++;
             }
-            catch (HttpRequestException e)
+            catch (Exception e) when (IsPerItemFailure(e, cancellationToken))
             {
-                LogRefreshFailed(item.Type, item.ExternalId, e.StatusCode);
+                item.RefreshFailedAt = DateTimeOffset.UtcNow;
+                LogRefreshFailed(
+                    item.Type,
+                    item.ExternalId,
+                    (e as HttpRequestException)?.StatusCode
+                );
             }
         }
 
         await db.SaveChangesAsync(cancellationToken);
         return refreshed;
     }
+
+    private static bool IsPerItemFailure(Exception e, CancellationToken cancellationToken) =>
+        e is HttpRequestException or System.Text.Json.JsonException
+        || (e is TaskCanceledException && !cancellationToken.IsCancellationRequested);
 
     [LoggerMessage(
         Level = LogLevel.Warning,

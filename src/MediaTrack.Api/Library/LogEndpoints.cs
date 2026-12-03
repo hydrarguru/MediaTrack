@@ -23,7 +23,7 @@ public static class LogEndpoints
         CancellationToken cancellationToken
     )
     {
-        if (await FindLibraryEntryAsync(db, user, entryId, cancellationToken) is null)
+        if (await db.FindOwnEntryAsync(user.GetUserId(), entryId, cancellationToken) is null)
         {
             return Results.NotFound();
         }
@@ -36,16 +36,28 @@ public static class LogEndpoints
         return Results.Ok(logs.Select(l => l.ToResponse()));
     }
 
-    private static async Task<IResult> SaveAsync(
+    private const int MaxSaveAttempts = 3;
+
+    private static Task<IResult> SaveAsync(
         Guid entryId,
         Guid logId,
         SaveLogEntryRequest request,
         ClaimsPrincipal user,
         AppDbContext db,
         CancellationToken cancellationToken
+    ) => SaveAttemptAsync(entryId, logId, request, user, db, 1, cancellationToken);
+
+    private static async Task<IResult> SaveAttemptAsync(
+        Guid entryId,
+        Guid logId,
+        SaveLogEntryRequest request,
+        ClaimsPrincipal user,
+        AppDbContext db,
+        int attempt,
+        CancellationToken cancellationToken
     )
     {
-        var entry = await FindLibraryEntryAsync(db, user, entryId, cancellationToken);
+        var entry = await db.FindOwnEntryAsync(user.GetUserId(), entryId, cancellationToken);
         if (entry is null)
         {
             return Results.NotFound();
@@ -69,7 +81,28 @@ public static class LogEndpoints
         var created = log is null;
         log ??= db.LogEntries.Add(new LogEntry { Id = logId, LibraryEntryId = entryId }).Entity;
         log.Apply(request);
-        await db.SaveChangesAsync(cancellationToken);
+        entry.UpdatedAt = DateTimeOffset.UtcNow;
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        // Concurrent saves of one log both replace its owned score rows; the loser deletes rows already gone.
+        catch (DbUpdateException e)
+            when (attempt < MaxSaveAttempts
+                && (e is DbUpdateConcurrencyException || LibraryEndpoints.IsUniqueViolation(e))
+            )
+        {
+            db.ChangeTracker.Clear();
+            return await SaveAttemptAsync(
+                entryId,
+                logId,
+                request,
+                user,
+                db,
+                attempt + 1,
+                cancellationToken
+            );
+        }
 
         return created
             ? Results.Created($"/api/library/{entryId}/logs/{logId}", log.ToResponse())
@@ -84,7 +117,8 @@ public static class LogEndpoints
         CancellationToken cancellationToken
     )
     {
-        if (await FindLibraryEntryAsync(db, user, entryId, cancellationToken) is null)
+        var entry = await db.FindOwnEntryAsync(user.GetUserId(), entryId, cancellationToken);
+        if (entry is null)
         {
             return Results.NotFound();
         }
@@ -99,21 +133,9 @@ public static class LogEndpoints
         }
 
         log.DeletedAt = DateTimeOffset.UtcNow;
+        entry.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         return Results.NoContent();
-    }
-
-    private static Task<LibraryEntry?> FindLibraryEntryAsync(
-        AppDbContext db,
-        ClaimsPrincipal user,
-        Guid entryId,
-        CancellationToken cancellationToken
-    )
-    {
-        var userId = user.GetUserId();
-        return db
-            .LibraryEntries.Include(e => e.MediaItem)
-            .FirstOrDefaultAsync(e => e.Id == entryId && e.UserId == userId, cancellationToken);
     }
 
     private static Dictionary<string, string[]> Validate(

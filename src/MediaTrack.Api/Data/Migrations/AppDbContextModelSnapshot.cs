@@ -218,6 +218,9 @@ namespace MediaTrack.Api.Data.Migrations
                     b.Property<string>("Overview")
                         .HasColumnType("text");
 
+                    b.Property<DateTimeOffset?>("RefreshFailedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Source")
                         .IsRequired()
                         .HasMaxLength(32)

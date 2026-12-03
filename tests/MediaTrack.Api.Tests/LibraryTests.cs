@@ -101,4 +101,43 @@ public sealed class LibraryTests(ApiFactory api)
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task ConcurrentIdenticalAddsCreateOneEntryWithoutErrors()
+    {
+        using var client = await api.CreateOwnerClientAsync();
+        var request = Movie("106", LibraryStatus.Planned);
+
+        var responses = await Task.WhenAll(
+            Enumerable.Range(0, 8).Select(_ => client.PostAsJsonAsync("/api/library", request, _ct))
+        );
+
+        Assert.All(responses, r =>
+            Assert.True(
+                r.StatusCode is HttpStatusCode.Created or HttpStatusCode.OK,
+                $"Unexpected {r.StatusCode}"
+            )
+        );
+        Assert.Single(await MoviesAsync(client), e => e.Item.ExternalId == "106");
+    }
+
+    [Fact]
+    public async Task ReusingARemovedEntryIdForAnotherItemIsConflict()
+    {
+        using var client = await api.CreateOwnerClientAsync();
+        var original = Movie("107", LibraryStatus.Planned);
+        await client.PostAsJsonAsync("/api/library", original, _ct);
+        await client.DeleteAsync($"/api/library/{original.Id}", _ct);
+
+        var response = await client.PostAsJsonAsync(
+            "/api/library",
+            original with
+            {
+                ExternalId = "108",
+            },
+            _ct
+        );
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
 }

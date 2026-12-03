@@ -108,6 +108,74 @@ public sealed class TmdbRefreshTests(ApiFactory api)
         Assert.Equal("Renamed 722", await TitleAsync(client, other.Id, MediaType.Movie));
     }
 
+    [Theory]
+    [InlineData("timeout")]
+    [InlineData("malformed")]
+    public async Task TimeoutOrBadResponseDoesNotLoseOtherRefreshes(string failure)
+    {
+        using var client = await api.CreateOwnerClientAsync();
+        var id = failure == "timeout" ? "731" : "741";
+        var otherId = failure == "timeout" ? "732" : "742";
+        var broken = await AddAsync(client, CatalogSource.Tmdb, id, MediaType.Movie);
+        var other = await AddAsync(client, CatalogSource.Tmdb, otherId, MediaType.Movie);
+        await MakeStaleAsync(CatalogSource.Tmdb, id);
+        await MakeStaleAsync(CatalogSource.Tmdb, otherId);
+        var failing = failure == "timeout" ? api.Tmdb.TimingOutMovies : api.Tmdb.MalformedMovies;
+        failing.Add(id);
+        api.Tmdb.MovieTitles[otherId] = $"Renamed {otherId}";
+        try
+        {
+            await RefreshAsync();
+        }
+        finally
+        {
+            failing.Remove(id);
+        }
+
+        Assert.Equal($"Movie {id}", await TitleAsync(client, broken.Id, MediaType.Movie));
+        Assert.Equal($"Renamed {otherId}", await TitleAsync(client, other.Id, MediaType.Movie));
+    }
+
+    [Fact]
+    public async Task FailedItemsAreRefreshedAfterHealthyStaleOnes()
+    {
+        using var client = await api.CreateOwnerClientAsync();
+        await AddAsync(client, CatalogSource.Tmdb, "751", MediaType.Movie);
+        await AddAsync(client, CatalogSource.Tmdb, "752", MediaType.Movie);
+        await MakeStaleAsync(CatalogSource.Tmdb, "751");
+        await MakeStaleAsync(CatalogSource.Tmdb, "752");
+        api.Tmdb.MissingMovies.Add("751");
+        try
+        {
+            await RefreshAsync();
+        }
+        finally
+        {
+            api.Tmdb.MissingMovies.Remove("751");
+        }
+        await MakeStaleAsync(CatalogSource.Tmdb, "751");
+        await MakeStaleAsync(CatalogSource.Tmdb, "752");
+        using (var scope = api.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await db
+                .MediaItems.Where(i => i.ExternalId == "751")
+                .ExecuteUpdateAsync(
+                    s => s.SetProperty(i => i.FetchedAt, DateTimeOffset.UtcNow.AddDays(-300)),
+                    _ct
+                );
+        }
+        api.Tmdb.Requests.Clear();
+
+        await RefreshAsync();
+
+        var order = api
+            .Tmdb.Requests.Select(r => r.AbsolutePath[(r.AbsolutePath.LastIndexOf('/') + 1)..])
+            .Where(id => id is "751" or "752")
+            .ToList();
+        Assert.Equal(["752", "751"], order);
+    }
+
     [Fact]
     public async Task OtherCatalogsAreNotRefreshed()
     {

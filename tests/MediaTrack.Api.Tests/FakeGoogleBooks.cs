@@ -7,6 +7,7 @@ public sealed class FakeGoogleBooks : HttpMessageHandler
 {
     public bool IsDown { get; set; }
     public List<Uri> Requests { get; } = [];
+    public List<string?> ApiKeys { get; } = [];
 
     protected override Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
@@ -15,6 +16,9 @@ public sealed class FakeGoogleBooks : HttpMessageHandler
     {
         var uri = request.RequestUri!;
         Requests.Add(uri);
+        ApiKeys.Add(
+            request.Headers.TryGetValues("X-Goog-Api-Key", out var keys) ? keys.Single() : null
+        );
         if (IsDown)
         {
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));

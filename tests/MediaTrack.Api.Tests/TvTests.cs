@@ -36,7 +36,7 @@ public sealed class TvTests(ApiFactory api)
         string? note = null
     ) =>
         client.PutAsJsonAsync(
-            $"/api/library/{entryId}/episodes/{season}/{episode}",
+            FormattableString.Invariant($"/api/library/{entryId}/episodes/{season}/{episode}"),
             new MarkEpisodeRequest(Today, note),
             _ct
         );
@@ -203,6 +203,69 @@ public sealed class TvTests(ApiFactory api)
     }
 
     [Fact]
+    public async Task NegativeSeasonsAreRejected()
+    {
+        const int season = -5;
+        var (client, entryId) = await ShowInLibraryAsync("3008");
+
+        var response = await MarkAsync(client, entryId, season, 1);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task MarkingWithoutADateIsRejected()
+    {
+        var (client, entryId) = await ShowInLibraryAsync("3009");
+
+        var response = await client.PutAsJsonAsync(
+            $"/api/library/{entryId}/episodes/1/1",
+            new MarkEpisodeRequest(null, null),
+            _ct
+        );
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadAsStringAsync(_ct);
+        Assert.Contains("watchedOn", problem);
+    }
+
+    [Fact]
+    public async Task UnknownSeasonIsNotFound()
+    {
+        var (client, entryId) = await ShowInLibraryAsync("3010");
+        api.Tmdb.MissingMovies.Add("77");
+
+        try
+        {
+            var response = await client.GetAsync($"/api/library/{entryId}/seasons/77", _ct);
+
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+        finally
+        {
+            api.Tmdb.MissingMovies.Remove("77");
+        }
+    }
+
+    [Fact]
+    public async Task UnknownShowAtTmdbIsNotFound()
+    {
+        var (client, entryId) = await ShowInLibraryAsync("3011");
+        api.Tmdb.MissingMovies.Add("3011");
+
+        try
+        {
+            var response = await client.GetAsync($"/api/library/{entryId}/seasons", _ct);
+
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+        finally
+        {
+            api.Tmdb.MissingMovies.Remove("3011");
+        }
+    }
+
+    [Fact]
     public async Task UnknownLibraryEntryIsNotFound()
     {
         using var client = await api.CreateOwnerClientAsync();
@@ -210,5 +273,21 @@ public sealed class TvTests(ApiFactory api)
         var response = await client.GetAsync($"/api/library/{Guid.CreateVersion7()}/seasons", _ct);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ConcurrentIdenticalEpisodeMarksSucceedWithoutErrors()
+    {
+        var (client, entryId) = await ShowInLibraryAsync("3012");
+
+        var responses = await Task.WhenAll(
+            Enumerable.Range(0, 8).Select(_ => MarkAsync(client, entryId, 1, 1))
+        );
+
+        Assert.All(responses, r =>
+            Assert.True(r.StatusCode == HttpStatusCode.NoContent, $"Unexpected {r.StatusCode}")
+        );
+        var seasons = await SeasonsAsync(client, entryId);
+        Assert.Equal(1, seasons.Single(s => s.SeasonNumber == 1).WatchedCount);
     }
 }

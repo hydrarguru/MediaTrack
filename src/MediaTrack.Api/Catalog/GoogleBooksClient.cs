@@ -35,13 +35,11 @@ public sealed partial class GoogleBooksClient(HttpClient http, IConfiguration co
             ?? throw new InvalidOperationException(
                 "GoogleBooks:ApiKey is not configured. See docs/setup.md."
             );
-        var separator = path.Contains('?', StringComparison.Ordinal) ? '&' : '?';
-        return (
-            await http.GetFromJsonAsync<T>(
-                $"{path}{separator}key={Uri.EscapeDataString(key)}",
-                cancellationToken
-            )
-        )!;
+        using var request = new HttpRequestMessage(HttpMethod.Get, path);
+        request.Headers.Add("X-Goog-Api-Key", key);
+        using var response = await http.SendAsync(request, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<T>(cancellationToken))!;
     }
 
     private static CatalogItem ToCatalogItem(Volume volume)
