@@ -12,6 +12,9 @@ public sealed class ApiClient(HttpClient http)
 
     public Uri? BaseUrl => _baseUrl;
     private string? _accessToken;
+    private string? _refreshToken;
+    private const string SessionExpiredMessage =
+        "Wrong email or password, or your session has expired.";
 
     public async Task RegisterAsync(
         Uri baseUrl,
@@ -20,6 +23,7 @@ public sealed class ApiClient(HttpClient http)
         CancellationToken cancellationToken = default
     )
     {
+        ApiUrlPolicy.EnsureAllowed(baseUrl);
         using var _ = await SendAsync(
             HttpMethod.Post,
             "api/auth/register",
@@ -33,6 +37,7 @@ public sealed class ApiClient(HttpClient http)
     {
         _baseUrl = null;
         _accessToken = null;
+        _refreshToken = null;
     }
 
     // A hung health check must read as unavailable, not hang the caller's poll loop.
@@ -64,6 +69,7 @@ public sealed class ApiClient(HttpClient http)
         CancellationToken cancellationToken = default
     )
     {
+        ApiUrlPolicy.EnsureAllowed(baseUrl);
         using var response = await SendAsync(
             HttpMethod.Post,
             "api/auth/login",
@@ -71,9 +77,9 @@ public sealed class ApiClient(HttpClient http)
             baseUrl,
             cancellationToken
         );
-        var token = await response.Content.ReadFromJsonAsync<TokenResponse>(cancellationToken);
+        var tokens = await ReadJsonAsync<TokenResponse>(response, cancellationToken);
         _baseUrl = baseUrl;
-        _accessToken = token!.AccessToken;
+        StoreTokens(tokens);
     }
 
     public Task<CatalogItem[]> SearchAsync(
@@ -151,7 +157,7 @@ public sealed class ApiClient(HttpClient http)
             null,
             cancellationToken
         );
-        return (await response.Content.ReadFromJsonAsync<LibraryEntryResponse>(cancellationToken))!;
+        return await ReadJsonAsync<LibraryEntryResponse>(response, cancellationToken);
     }
 
     public Task<HomeResponse> GetHomeAsync(CancellationToken cancellationToken = default) =>
@@ -196,7 +202,7 @@ public sealed class ApiClient(HttpClient http)
     private async Task<T> GetAsync<T>(string path, CancellationToken cancellationToken)
     {
         using var response = await SendAsync(HttpMethod.Get, path, null, null, cancellationToken);
-        return (await response.Content.ReadFromJsonAsync<T>(cancellationToken))!;
+        return await ReadJsonAsync<T>(response, cancellationToken);
     }
 
     private async Task<HttpResponseMessage> SendAsync(
@@ -208,23 +214,18 @@ public sealed class ApiClient(HttpClient http)
     )
     {
         var root = baseUrl ?? _baseUrl ?? throw new ApiException("Log in first.");
-        using var request = new HttpRequestMessage(method, new Uri(root, path))
-        {
-            Content = body is null ? null : JsonContent.Create(body),
-        };
-        if (_accessToken is not null)
-        {
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _accessToken);
-        }
+        var response = await SendOnceAsync(method, path, body, root, cancellationToken);
 
-        HttpResponseMessage response;
-        try
+        if (response.StatusCode == HttpStatusCode.Unauthorized && CanRefresh(path))
         {
-            response = await http.SendAsync(request, cancellationToken);
-        }
-        catch (HttpRequestException)
-        {
-            throw new ApiException($"Can't reach the API at {root}.");
+            response.Dispose();
+            if (!await RefreshTokensAsync(root, cancellationToken))
+            {
+                _accessToken = null;
+                _refreshToken = null;
+                throw new ApiException(SessionExpiredMessage);
+            }
+            response = await SendOnceAsync(method, path, body, root, cancellationToken);
         }
 
         if (response.IsSuccessStatusCode)
@@ -238,6 +239,80 @@ public sealed class ApiClient(HttpClient http)
         }
     }
 
+    private bool CanRefresh(string path) =>
+        _refreshToken is not null && !path.StartsWith("api/auth/", StringComparison.Ordinal);
+
+    private async Task<bool> RefreshTokensAsync(Uri root, CancellationToken cancellationToken)
+    {
+        using var response = await SendOnceAsync(
+            HttpMethod.Post,
+            "api/auth/refresh",
+            new { refreshToken = _refreshToken },
+            root,
+            cancellationToken
+        );
+        if (!response.IsSuccessStatusCode)
+        {
+            return false;
+        }
+
+        var tokens = await ReadJsonAsync<TokenResponse>(response, cancellationToken);
+        StoreTokens(tokens);
+        return true;
+    }
+
+    private void StoreTokens(TokenResponse tokens)
+    {
+        _accessToken = tokens.AccessToken;
+        _refreshToken = tokens.RefreshToken;
+    }
+
+    private async Task<HttpResponseMessage> SendOnceAsync(
+        HttpMethod method,
+        string path,
+        object? body,
+        Uri root,
+        CancellationToken cancellationToken
+    )
+    {
+        using var request = new HttpRequestMessage(method, new Uri(root, path))
+        {
+            Content = body is null ? null : JsonContent.Create(body),
+        };
+        if (_accessToken is not null)
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _accessToken);
+        }
+
+        try
+        {
+            return await http.SendAsync(request, cancellationToken);
+        }
+        catch (HttpRequestException)
+        {
+            throw new ApiException($"Can't reach the API at {root}.");
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new ApiException($"The API at {root} timed out.");
+        }
+    }
+
+    private static async Task<T> ReadJsonAsync<T>(
+        HttpResponseMessage response,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            return (await response.Content.ReadFromJsonAsync<T>(cancellationToken))!;
+        }
+        catch (JsonException)
+        {
+            throw new ApiException("The API sent a response the app couldn't read.");
+        }
+    }
+
     private static async Task<string> ErrorMessageAsync(
         HttpResponseMessage response,
         CancellationToken cancellationToken
@@ -245,7 +320,7 @@ public sealed class ApiClient(HttpClient http)
     {
         if (response.StatusCode == HttpStatusCode.Unauthorized)
         {
-            return "Wrong email or password, or your session has expired.";
+            return SessionExpiredMessage;
         }
 
         try
@@ -273,7 +348,7 @@ public sealed class ApiClient(HttpClient http)
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, "No catalog yet."),
         };
 
-    private sealed record TokenResponse(string AccessToken);
+    private sealed record TokenResponse(string AccessToken, string RefreshToken);
 
     private sealed record Problem(string? Title, Dictionary<string, string[]>? Errors);
 }

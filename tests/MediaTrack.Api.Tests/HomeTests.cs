@@ -100,6 +100,70 @@ public sealed class HomeTests(ApiFactory api)
     }
 
     [Fact]
+    public async Task MarkingAnEpisodeMovesItsShowToTheFrontOfInProgress()
+    {
+        using var client = await api.CreateOwnerClientAsync();
+        var older = await AddAsync(
+            client,
+            CatalogSource.Tmdb,
+            "651",
+            MediaType.TvShow,
+            LibraryStatus.InProgress
+        );
+        var newer = await AddAsync(
+            client,
+            CatalogSource.Tmdb,
+            "652",
+            MediaType.TvShow,
+            LibraryStatus.InProgress
+        );
+
+        await client.PutAsJsonAsync(
+            $"/api/library/{older.Id}/episodes/1/1",
+            new MarkEpisodeRequest(new DateOnly(2026, 11, 30), null),
+            _ct
+        );
+        var home = await HomeAsync(client);
+
+        Assert.Equal(
+            [older.Id, newer.Id],
+            home.InProgress.Select(e => e.Id).Where(id => id == older.Id || id == newer.Id)
+        );
+    }
+
+    [Fact]
+    public async Task SavingALogMovesItsEntryToTheFrontOfInProgress()
+    {
+        using var client = await api.CreateOwnerClientAsync();
+        var older = await AddAsync(
+            client,
+            CatalogSource.Tmdb,
+            "661",
+            MediaType.Movie,
+            LibraryStatus.InProgress
+        );
+        var newer = await AddAsync(
+            client,
+            CatalogSource.Tmdb,
+            "662",
+            MediaType.Movie,
+            LibraryStatus.InProgress
+        );
+
+        await client.PutAsJsonAsync(
+            $"/api/library/{older.Id}/logs/{Guid.CreateVersion7()}",
+            Viewing,
+            _ct
+        );
+        var home = await HomeAsync(client);
+
+        Assert.Equal(
+            [older.Id, newer.Id],
+            home.InProgress.Select(e => e.Id).Where(id => id == older.Id || id == newer.Id)
+        );
+    }
+
+    [Fact]
     public async Task RecentLogsShowTheNewestFirstWithTheirEntry()
     {
         using var client = await api.CreateOwnerClientAsync();

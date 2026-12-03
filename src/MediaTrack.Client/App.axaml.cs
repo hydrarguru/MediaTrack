@@ -19,7 +19,7 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        var api = new ApiClient(new HttpClient());
+        var api = new ApiClient(new HttpClient { Timeout = TimeSpan.FromSeconds(30) });
         var settings = SettingsStore.ForCurrentUser();
         MainViewModel CreateMainViewModel() => new(api, settings);
 

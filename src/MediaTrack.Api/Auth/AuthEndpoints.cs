@@ -6,6 +6,9 @@ namespace MediaTrack.Api.Auth;
 
 public static class AuthEndpoints
 {
+    // shortcut: per-process lock, so it only holds with a single API instance; add a DB constraint before scaling out.
+    private static readonly SemaphoreSlim RegistrationLock = new(1, 1);
+
     public static void MapAuthEndpoints(this IEndpointRouteBuilder app)
     {
         var auth = app.MapGroup("/api/auth");
@@ -33,12 +36,20 @@ public static class AuthEndpoints
             return await next(context);
         }
 
-        var db = http.RequestServices.GetRequiredService<AppDbContext>();
-        return await db.Users.AnyAsync(http.RequestAborted)
-            ? Results.Problem(
-                statusCode: StatusCodes.Status403Forbidden,
-                title: "Registration is closed."
-            )
-            : await next(context);
+        await RegistrationLock.WaitAsync(http.RequestAborted);
+        try
+        {
+            var db = http.RequestServices.GetRequiredService<AppDbContext>();
+            return await db.Users.AnyAsync(http.RequestAborted)
+                ? Results.Problem(
+                    statusCode: StatusCodes.Status403Forbidden,
+                    title: "Registration is closed."
+                )
+                : await next(context);
+        }
+        finally
+        {
+            RegistrationLock.Release();
+        }
     }
 }

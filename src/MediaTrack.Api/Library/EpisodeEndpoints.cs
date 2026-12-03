@@ -1,3 +1,4 @@
+using System.Net;
 using System.Security.Claims;
 using MediaTrack.Api.Auth;
 using MediaTrack.Api.Catalog;
@@ -36,6 +37,10 @@ public static class EpisodeEndpoints
         try
         {
             seasons = await tmdb.GetSeasonsAsync(show.MediaItem.ExternalId, cancellationToken);
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+        {
+            return Results.NotFound();
         }
         catch (HttpRequestException)
         {
@@ -84,6 +89,10 @@ public static class EpisodeEndpoints
                 cancellationToken
             );
         }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+        {
+            return Results.NotFound();
+        }
         catch (HttpRequestException)
         {
             return CatalogEndpoints.CatalogUnavailable();
@@ -125,13 +134,21 @@ public static class EpisodeEndpoints
         {
             return problem!;
         }
+        if (season < 0)
+        {
+            return Problems.Invalid("season", "Seasons start at 0.");
+        }
         if (episode < 1)
         {
-            return Invalid("episode", "Episodes start at 1.");
+            return Problems.Invalid("episode", "Episodes start at 1.");
+        }
+        if (request.WatchedOn is not { } watchedOn)
+        {
+            return Problems.Invalid("watchedOn", "A watched date is required.");
         }
         if (request.Note?.Length > EpisodeWatch.MaxNoteLength)
         {
-            return Invalid(
+            return Problems.Invalid(
                 "note",
                 $"Notes can be at most {EpisodeWatch.MaxNoteLength} characters."
             );
@@ -157,10 +174,19 @@ public static class EpisodeEndpoints
                 }
             )
             .Entity;
-        watch.WatchedOn = request.WatchedOn;
+        watch.WatchedOn = watchedOn;
         watch.Note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note;
         watch.DeletedAt = null;
-        await db.SaveChangesAsync(cancellationToken);
+        show.UpdatedAt = DateTimeOffset.UtcNow;
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException e) when (LibraryEndpoints.IsUniqueViolation(e))
+        {
+            db.ChangeTracker.Clear();
+            return await MarkAsync(entryId, season, episode, request, user, db, cancellationToken);
+        }
         return Results.NoContent();
     }
 
@@ -192,6 +218,7 @@ public static class EpisodeEndpoints
         }
 
         watch.DeletedAt = DateTimeOffset.UtcNow;
+        show.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         return Results.NoContent();
     }
@@ -203,21 +230,15 @@ public static class EpisodeEndpoints
         CancellationToken cancellationToken
     )
     {
-        var userId = user.GetUserId();
-        var entry = await db
-            .LibraryEntries.Include(e => e.MediaItem)
-            .FirstOrDefaultAsync(e => e.Id == entryId && e.UserId == userId, cancellationToken);
+        var entry = await db.FindOwnEntryAsync(user.GetUserId(), entryId, cancellationToken);
         return entry switch
         {
             null => (null, Results.NotFound()),
             { MediaItem.Type: not MediaType.TvShow } => (
                 null,
-                Invalid("entryId", "Seasons and episodes exist only for TV shows.")
+                Problems.Invalid("entryId", "Seasons and episodes exist only for TV shows.")
             ),
             _ => (entry, null),
         };
     }
-
-    private static IResult Invalid(string field, string message) =>
-        Results.ValidationProblem(new Dictionary<string, string[]> { [field] = [message] });
 }

@@ -11,6 +11,8 @@ public sealed partial class FakeTmdb : HttpMessageHandler
     public List<string?> AuthorizationHeaders { get; } = [];
     public Dictionary<string, string> MovieTitles { get; } = [];
     public HashSet<string> MissingMovies { get; } = [];
+    public HashSet<string> TimingOutMovies { get; } = [];
+    public HashSet<string> MalformedMovies { get; } = [];
 
     protected override Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
@@ -29,6 +31,21 @@ public sealed partial class FakeTmdb : HttpMessageHandler
         if (MissingMovies.Contains(path[(path.LastIndexOf('/') + 1)..]))
         {
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+        }
+
+        var movieId = path[(path.LastIndexOf('/') + 1)..];
+        if (TimingOutMovies.Contains(movieId))
+        {
+            throw new TaskCanceledException("The request timed out.");
+        }
+        if (MalformedMovies.Contains(movieId))
+        {
+            return Task.FromResult(
+                new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent("not json", Encoding.UTF8, "application/json"),
+                }
+            );
         }
 
         var json = Respond(path);

@@ -1,5 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
+using MediaTrack.Api.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace MediaTrack.Api.Tests;
 
@@ -31,6 +34,32 @@ public sealed class AuthTests(ApiFactory api)
         );
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ConcurrentFirstRegistrationsCreateOnlyOneAccount()
+    {
+        await using var fresh = new ApiFactory();
+        await fresh.InitializeAsync();
+        using var client = fresh.CreateClient();
+
+        var responses = await Task.WhenAll(
+            Enumerable
+                .Range(0, 8)
+                .Select(i =>
+                    client.PostAsJsonAsync(
+                        "/api/auth/register",
+                        new { Email = $"racer{i}@example.com", Password = "Racer-password-1" },
+                        _ct
+                    )
+                )
+        );
+
+        using var scope = fresh.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        Assert.Equal(1, responses.Count(r => r.IsSuccessStatusCode));
+        Assert.Equal(7, responses.Count(r => r.StatusCode == HttpStatusCode.Forbidden));
+        Assert.Equal(1, await db.Users.CountAsync(_ct));
     }
 
     [Theory]

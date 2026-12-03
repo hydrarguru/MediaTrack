@@ -4,6 +4,26 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-03
+
+### Fixed
+
+- Desktop sessions refresh their token and retry once after a 401 instead of failing after an hour.
+- Timeouts and malformed API replies show an error instead of crashing the desktop app.
+- Covers are cached, decoded at a smaller size, limited to six downloads at once, and a failed cover no longer crashes the app.
+- The dev Postgres port is bound to localhost only.
+- Home and library order follow the latest episode mark or log save.
+- Repeated or racing add, log save and episode mark requests no longer return 500; reusing a removed entry's id for another item returns 409.
+- The TMDB refresh keeps successful refreshes when one item fails and moves failing items to the back of the queue.
+- Episode marks reject negative seasons and a missing date; an unknown season returns 404.
+- Two simultaneous first registrations can no longer create two accounts.
+
+### Changed
+
+- Desktop login and register refuse plain `http://` unless the host is loopback, `.local` or a private LAN address.
+- The Google Books key is sent in the `X-Goog-Api-Key` header instead of the URL.
+- One shared lookup and validation helper for library entries.
+
 ## [0.5.0] - 2026-12-02
 
 ### Changed

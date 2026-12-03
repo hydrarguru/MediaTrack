@@ -40,7 +40,7 @@ public sealed class StubApi : HttpMessageHandler
     public async Task<ApiClient> LoggedInClientAsync()
     {
         var client = new ApiClient(new HttpClient(WithLogin()));
-        await client.LoginAsync(new Uri("http://api.test/"), "me@example.com", "pw");
+        await client.LoginAsync(new Uri("http://localhost/"), "me@example.com", "pw");
         return client;
     }
 

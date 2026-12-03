@@ -5,7 +5,7 @@ namespace MediaTrack.Client.Tests;
 
 public sealed class MainViewModelTests : IDisposable
 {
-    private const string ApiUrl = "http://192.168.1.20:5180";
+    private const string ApiUrl = "http://localhost:5180";
 
     private readonly string _settingsDir = Path.Combine(
         Path.GetTempPath(),
@@ -35,7 +35,7 @@ public sealed class MainViewModelTests : IDisposable
         var login = Assert.IsType<LoginViewModel>(vm.CurrentPage);
         Assert.Equal("", login.Email);
         Assert.Equal("", login.Password);
-        Assert.Equal("http://192.168.1.20:5180/", login.ApiUrl);
+        Assert.Equal("http://localhost:5180/", login.ApiUrl);
     }
 
     [Fact]

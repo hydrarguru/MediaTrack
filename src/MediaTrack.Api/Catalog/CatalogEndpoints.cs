@@ -1,3 +1,4 @@
+using MediaTrack.Api.Library;
 using MediaTrack.Contracts;
 
 namespace MediaTrack.Api.Catalog;
@@ -34,9 +35,7 @@ public static class CatalogEndpoints
     {
         if (string.IsNullOrWhiteSpace(query))
         {
-            return Results.ValidationProblem(
-                new Dictionary<string, string[]> { ["query"] = ["Enter a search term."] }
-            );
+            return Problems.Invalid("query", "Enter a search term.");
         }
 
         try

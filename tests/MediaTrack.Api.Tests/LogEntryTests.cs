@@ -207,4 +207,27 @@ public sealed class LogEntryTests(ApiFactory api)
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
+
+    [Fact]
+    public async Task ConcurrentIdenticalLogSavesCreateOneLogWithoutErrors()
+    {
+        var (client, entryId) = await MovieInLibraryAsync("210");
+        var logId = Guid.CreateVersion7();
+
+        var responses = await Task.WhenAll(
+            Enumerable
+                .Range(0, 3)
+                .Select(_ =>
+                    client.PutAsJsonAsync($"/api/library/{entryId}/logs/{logId}", FirstViewing, _ct)
+                )
+        );
+
+        Assert.All(responses, r =>
+            Assert.True(
+                r.StatusCode is HttpStatusCode.Created or HttpStatusCode.OK,
+                $"Unexpected {r.StatusCode}"
+            )
+        );
+        Assert.Single(await LogsAsync(client, entryId));
+    }
 }
