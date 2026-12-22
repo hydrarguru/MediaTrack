@@ -1,8 +1,9 @@
+import type { IconName } from './components/Icon.svelte';
 import type { LibraryStatus, MediaType } from './types.ts';
 
 export type MediaSlug = 'movies' | 'tv' | 'books' | 'games';
 
-export const mediaTypes: { slug: MediaSlug; type: MediaType; name: string; icon: string }[] = [
+export const mediaTypes: { slug: MediaSlug; type: MediaType; name: string; icon: IconName }[] = [
   { slug: 'movies', type: 'Movie', name: 'Movies', icon: 'movie' },
   { slug: 'tv', type: 'TvShow', name: 'TV', icon: 'tv' },
   { slug: 'books', type: 'Book', name: 'Books', icon: 'book' },
