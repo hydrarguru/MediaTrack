@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - The API can use a hosted Supabase database: set `MEDIATRACK_DB` for Docker or the `ConnectionStrings:Default` user secret for `dotnet run`. See `docs/supabase.md` for setup, copying a library and backups.
 - `POST /api/auth/logout` ends a cookie login.
+- Website (`web/`) with everything the desktop app does, built with Svelte.
 
 ### Security
 
