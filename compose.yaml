@@ -21,7 +21,7 @@ services:
         condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__Default: Host=db;Database=mediatrack;Username=mediatrack;Password=${POSTGRES_PASSWORD:-mediatrack}
+      ConnectionStrings__Default: ${MEDIATRACK_DB:-Host=db;Database=mediatrack;Username=mediatrack;Password=${POSTGRES_PASSWORD:-mediatrack}}
     ports:
       - "5180:8080"
     volumes:

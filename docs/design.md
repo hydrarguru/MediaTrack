@@ -45,7 +45,7 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
 - **IDs from clients**: create requests carry a client-generated `Guid` v7; repeating a request with the same ID returns the existing record (idempotent), so the contracts are sync-ready now.
 - **Re-adding a removed item** restores the soft-deleted `LibraryEntry` with its history (one entry per user + item, ever). `POST` for an item already active in the library updates its status.
 - **Phones on Wi-Fi in v1**: in Development the API listens on all interfaces (plain HTTP); the client's API base URL is editable on the login screen and remembered; iOS gets a local-networking ATS exception for debug builds. Exact platform settings: verify against current Apple docs when building.
-- **DB**: Postgres in OrbStack via `compose.yaml`. EF Core migrations; applied at API startup (single instance only; noted as a shortcut).
+- **DB**: Postgres in OrbStack via `compose.yaml`. EF Core migrations; applied at API startup (single instance only; noted as a shortcut). Supabase can host the database instead, through the connection string alone; see [supabase.md](supabase.md).
 - **Container**: API image from a `Dockerfile`, so `docker compose up` builds and runs the API next to Postgres.
 - **Secrets**: `dotnet user-secrets` locally (`Tmdb:ApiKey`), env vars (`Tmdb__ApiKey`) in compose/CI. Repo is public, so no keys in git.
 - **Testing**: xUnit; API integration tests via `WebApplicationFactory` + Testcontainers Postgres; catalog HTTP faked with a stub handler; ViewModel unit tests; Avalonia.Headless smoke test. TDD per the user's global rules. The native iOS client has Swift Testing unit tests, run from Xcode; they are not in CI.

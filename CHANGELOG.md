@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- The API can use a hosted Supabase database: set `MEDIATRACK_DB` for Docker or the `ConnectionStrings:Default` user secret for `dotnet run`. See `docs/supabase.md` for setup, copying a library and backups.
+
+### Security
+
+- ASP.NET Core and EF Core packages updated to 10.0.16, which fixes [GHSA-47j5-f64q-w7xc](https://github.com/advisories/GHSA-47j5-f64q-w7xc) and unblocks builds.
+
 ## [0.5.1] - 2026-12-03
 
 ### Fixed
