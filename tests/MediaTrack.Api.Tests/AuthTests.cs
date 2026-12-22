@@ -73,4 +73,45 @@ public sealed class AuthTests(ApiFactory api)
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task LogOutEndsACookieSession()
+    {
+        using var client = await CreateCookieClientAsync();
+        var before = await client.GetAsync("/api/home", _ct);
+
+        var logout = await client.PostAsJsonAsync("/api/auth/logout", new { }, _ct);
+        var after = await client.GetAsync("/api/home", _ct);
+        var again = await client.PostAsJsonAsync("/api/auth/logout", new { }, _ct);
+
+        Assert.Equal(HttpStatusCode.OK, before.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, logout.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, after.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, again.StatusCode);
+    }
+
+    [Fact]
+    public async Task LogOutRefusesFormPosts()
+    {
+        using var client = await CreateCookieClientAsync();
+
+        var logout = await client.PostAsync("/api/auth/logout", new FormUrlEncodedContent([]), _ct);
+        var after = await client.GetAsync("/api/home", _ct);
+
+        Assert.Equal(HttpStatusCode.UnsupportedMediaType, logout.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, after.StatusCode);
+    }
+
+    private async Task<HttpClient> CreateCookieClientAsync()
+    {
+        using var owner = await api.CreateOwnerClientAsync();
+        var client = api.CreateClient();
+        var login = await client.PostAsJsonAsync(
+            "/api/auth/login?useCookies=true",
+            new { ApiFactory.Email, ApiFactory.Password },
+            _ct
+        );
+        login.EnsureSuccessStatusCode();
+        return client;
+    }
 }

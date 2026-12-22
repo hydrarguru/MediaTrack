@@ -78,7 +78,7 @@ MediaTrack tracks and reviews movies, TV, books and games in one cross-platform 
 - Catalog items carry an optional `Creator` (book authors; game developers later).
 - Login text fields use the `TextBox.field` style (fill background, 1 px `FieldBorderColor` border, `RadiusCell`, 14/10 padding, accent border at 2 px on focus) with a `caption` label above each box. The style is scoped to `field` so the search box keeps its Fluent look; `FieldBorderColor` meets 3:1 against `GroupedBackgroundColor` in both themes.
 - The wide-window sidebar footer shows API connectivity: an 8 px dot (`StatusOnlineColor`, `DestructiveColor`, or `SecondaryLabelBrush` while checking) plus a `caption` label reading "Checking…", "Connected", or "API unavailable". `ConnectionStatusViewModel` polls `GET /health` every 30 s while the shell is attached; a 503 counts as unavailable. Status never relies on colour alone, and the label is an ARIA live region.
-- Log out is client-side: it clears the access token in `ApiClient` and returns to the login screen. There is no server-side revoke; that needs an API endpoint (`TODO.md`).
+- Log out in the current apps is client-side: it clears the access token in `ApiClient` and returns to the login screen. Cookie logins end through `POST /api/auth/logout`. Bearer tokens still cannot be revoked on the server (`TODO.md`).
 - Google Books branding: on iOS the "Powered by Google" notice sits next to book results; on desktop it moved into the About window (the user accepted the deviation from Google's next-to-results guidance). Each result still links to its Google Books page. The official logo is a TODO.
 
 ## Archive
