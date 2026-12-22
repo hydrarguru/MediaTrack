@@ -94,9 +94,9 @@ The type is in the item address because the API has no "get one entry" call. Aft
 
 ### Desktop app
 
-- A small local page fills the window with the website, using Electrobun's [hosted-app pattern](https://docs.electrobun.dev/electrobun/guides/remote-web-apps/): a named persistent session to keep the login, navigation limited to the MediaTrack address, and a sandbox with no access to native features.
-- If the site can't be reached, the local page shows a message and a "Try again" button.
-- Links to other sites, such as Google Books, open in the system browser.
+- The window loads the website directly, limited to the MediaTrack address and sandboxed with no access to native features.
+- If the site can't be reached, the app shows a small local page with a message and a "Try again" button.
+- Any blocked link to another `http` or `https` site, such as Google Books, opens in the system browser. Other link types are refused.
 - The site address is a build setting. Development builds use the local site.
 - The app uses the system webview. The larger bundled Chromium option stays off **(call)**.
 
@@ -180,3 +180,24 @@ If the Electrobun test fails, stop and revisit the desktop choice with the user.
 - Markdown library, icon packaging and test tools.
 - Component structure and the exact order of screens.
 - Fly.io machine size and region, chosen near the database.
+
+## Proof results
+
+Tested 2026-12-22 with Electrobun 2.0.8 on macOS 27 (Apple Silicon) against a local API.
+
+| Test | Result |
+|---|---|
+| Login and logout cookies, local | Pass |
+| Desktop login after a full restart | Pass |
+| Outside links open in the system browser | Pass |
+| `file:` link is refused | Pass |
+| Cookies through Netlify | Not tested yet |
+| Encrypted Postgres connection from Fly.io | Not tested yet |
+| Login after an API redeploy | Not tested yet |
+| Windows and Linux | Not tested |
+
+What changed because of this:
+
+- **Direct window instead of an embedded page.** Electrobun's hosted-app template puts the site in a web view inside a local page. Its content did not appear in the window's accessibility tree on macOS. Loading the site directly in the window exposed every control. VoiceOver itself still needs a check.
+- **One rule for outside links.** On macOS, links with and without `target="_blank"` both arrive as a blocked `will-navigate` event, and no popup event fires. Windows and Linux may differ, so check them in part 4.
+- **Login session.** A direct window has no option for a named session. The default one kept the login after a restart on macOS. Check this on Windows and Linux too.
