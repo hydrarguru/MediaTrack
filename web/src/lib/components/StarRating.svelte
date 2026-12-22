@@ -13,7 +13,7 @@
   <legend>{label}</legend>
   <div class="row">
     {#each halfStars as half (half)}
-      <label class={{ filled: value !== null && value >= half }}>
+      <label class={{ lit: value !== null && value >= half }}>
         <input class="visually-hidden" type="radio" {name} value={half} bind:group={value} />
         <span class="visually-hidden">{half / 2} {half === 2 ? 'star' : 'stars'}</span>
         <svg viewBox="{half % 2 ? 0 : 12} 0 12 24" width="24" height="48" aria-hidden="true">
@@ -35,6 +35,7 @@
 <style>
   .row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
   }
 
@@ -60,7 +61,7 @@
     stroke-linejoin: round;
   }
 
-  .filled path {
+  .lit path {
     fill: var(--accent-text);
     stroke: var(--accent-text);
   }

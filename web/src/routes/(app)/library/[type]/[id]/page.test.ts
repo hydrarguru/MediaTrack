@@ -17,7 +17,7 @@ const statusRoute = 'POST /api/library';
 
 const base = (logs: LogEntry[] = []) => ({ [libraryRoute]: [movie], [logsRoute]: logs });
 
-/** Accepts every save, so tests don't need to know the new id in advance. */
+// Accepts every save, so tests don't need to know the new id in advance.
 function fakeApiWithSaves(save: () => unknown, logs: LogEntry[] = []) {
   const { calls } = fakeApi(base(logs));
   const saves: { id: string; log: SaveLog }[] = [];

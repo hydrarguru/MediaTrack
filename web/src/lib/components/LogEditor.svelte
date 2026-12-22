@@ -16,7 +16,7 @@
     onclose,
   }: {
     entry: LibraryEntry;
-    /** An existing log or unsaved text to continue with. */
+    // An existing log or unsaved text to continue with.
     draft?: LogDraft;
     onsaved: () => void;
     onclose: () => void;

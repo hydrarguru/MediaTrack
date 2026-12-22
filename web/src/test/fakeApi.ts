@@ -42,7 +42,7 @@ export function fakeApi(routes: Record<string, Reply>): {
   return { calls };
 }
 
-/** A reply the test releases by hand, for answers that arrive late. */
+// A reply the test releases by hand, for answers that arrive late.
 export function deferred<T>() {
   return Promise.withResolvers<T>();
 }

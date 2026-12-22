@@ -1,6 +1,6 @@
 import type { page as realPage } from '$app/state';
 
-/** Stands in for `page` from $app/state: tests change the address through it. */
+// Stands in for `page` from $app/state: tests change the address through it.
 export const page = $state({
   url: new URL('http://localhost/'),
   params: {} as Record<string, string>,

@@ -21,7 +21,7 @@ const healthTimeout = 5_000;
 export class ApiError extends Error {
   constructor(
     message: string,
-    /** Absent when no answer arrived. */
+    // Absent when no answer arrived.
     readonly status?: number,
   ) {
     super(message);

@@ -13,7 +13,6 @@
     open: boolean;
     title: string;
     closeLabel?: string;
-    /** Keeps the sheet open while its content is being saved. */
     busy?: boolean;
     onclose: () => void;
     children: Snippet;
@@ -78,6 +77,17 @@
 
   dialog::backdrop {
     background: #00000066;
+  }
+
+  @media (width < 700px) {
+    dialog {
+      width: 100%;
+      max-width: none;
+      margin-bottom: 0;
+      padding: 16px;
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
   }
 
   :global(body:has(dialog[open])) {

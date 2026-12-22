@@ -32,10 +32,11 @@
     scale: 1.3;
   }
 
-  /* Solid before the text starts, so no cover can lower its contrast. */
+  /* Solid before the text starts, so no cover can lower its contrast.
+     The extra pixel stops a line of cover showing at fractional sizes. */
   .backdrop::after {
     position: absolute;
-    inset: 0;
+    inset: -1px;
     background: linear-gradient(transparent 20%, var(--background));
     content: '';
   }

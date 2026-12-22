@@ -20,7 +20,8 @@ h2,
 h3,
 p,
 ul,
-fieldset {
+fieldset,
+legend {
   margin: 0;
   padding: 0;
   border: 0;
