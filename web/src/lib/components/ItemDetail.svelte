@@ -13,6 +13,7 @@
   import Icon from './Icon.svelte';
   import LogEditor from './LogEditor.svelte';
   import LogRow from './LogRow.svelte';
+  import Seasons from './Seasons.svelte';
   import Sheet from './Sheet.svelte';
 
   let { entry }: { entry: LibraryEntry } = $props();
@@ -112,6 +113,7 @@
 
   <div class="page">
     <ErrorBanner message={error} />
+    {#if item.type === 'TvShow'}<Seasons entryId={entry.id} />{/if}
     <h2 class="title3" tabindex="-1" bind:this={logsHeading}>Logs</h2>
     {#if logs?.length === 0}
       <p class="empty-state">No logs yet. Add one when you start or finish.</p>

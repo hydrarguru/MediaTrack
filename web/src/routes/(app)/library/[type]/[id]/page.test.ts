@@ -335,3 +335,20 @@ test('other failures leave no draft behind', async () => {
   await screen.findByText('Heat');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
+
+test('shows seasons for a TV show', async () => {
+  fakeApi({
+    'GET /api/library?type=TvShow': [entry()],
+    [logsRoute]: [],
+    'GET /api/library/entry-1/seasons': [],
+  });
+  showItem('entry-1', 'tv');
+  expect(await screen.findByRole('heading', { name: 'Seasons' })).toBeInTheDocument();
+});
+
+test("seasons aren't shown for a movie", async () => {
+  fakeApi(base());
+  showItem();
+  await screen.findByText('Heat');
+  expect(screen.queryByRole('heading', { name: 'Seasons' })).not.toBeInTheDocument();
+});
