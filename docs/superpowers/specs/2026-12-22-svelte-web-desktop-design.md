@@ -35,7 +35,7 @@ MediaTrack has an Avalonia app, two native Apple apps and several design documen
 - The API runs as a single instance. Migrations at startup (`MigrationExtensions.cs`) and the registration lock (`AuthEndpoints.cs`) depend on that.
 - Electrobun officially supports [macOS 14+, Windows 11+ and Ubuntu 24.04+](https://github.com/blackboardsh/electrobun), and [each system needs its own build machine](https://docs.electrobun.dev/electrobun/guides/compatability/).
 - Netlify ends proxied requests [after 26 seconds](https://docs.netlify.com/manage/routing/redirects/rewrites-proxies/).
-- The Postgres provider must accept encrypted connections from Fly.io. This is unconfirmed until the user picks a plan.
+- The Postgres provider must accept encrypted connections from Fly.io (confirmed, see Proof results).
 - TMDB, IGDB and Google Books attribution stays visible (`docs/design.md`).
 
 ## Approaches
@@ -103,7 +103,7 @@ The type is in the item address because the API has no "get one entry" call. Aft
 ### Hosting
 
 - **Fly.io:** the existing `Dockerfile` and one machine that is always on **(call)**, because the daily TMDB refresh runs inside the API. Health check on `/health`.
-- **Login keys:** a small Fly volume at `/home/app/.aspnet`, so a redeploy doesn't log everyone out. The container runs as a non-root user, so check that it can write to the volume.
+- **Login keys:** a small Fly volume at `/home/app/.aspnet`, so a redeploy doesn't log everyone out. The non-root container user can write to it (see Proof results).
 - **HTTPS:** set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` so the API knows the original request was secure and marks its cookie accordingly.
 - **Secrets:** the connection string and catalog keys are set as Fly secrets.
 - **Netlify:** builds `web/`, forwards `/api/*` and `/health` to Fly.io, then serves the single-page fallback. The forwarding rules come before the fallback.
@@ -147,11 +147,11 @@ WCAG 2.2 AA in both color modes: keyboard access to every action, visible focus,
 
 Each part gets its own plan and can be merged on its own.
 
-1. **Prove the risky parts.** Throwaway tests:
+1. **Prove the risky parts.** The logout endpoint, which the cookie test needs, and throwaway tests:
    - An Electrobun window on the user's Mac that keeps a cookie after a restart and opens outside links in the system browser.
    - Login and logout cookies passing through Netlify to the API.
    - A connection from Fly.io to the provider's Postgres.
-2. **Website:** the logout endpoint, then the screens, run locally.
+2. **Website:** the screens, run locally.
 3. **Hosting:** Fly.io, Netlify, subdomain and library copy.
 4. **Desktop app:** the window and builds for the three systems.
 5. **Cleanup:** remove Avalonia and update the documentation.
@@ -183,7 +183,7 @@ If the Electrobun test fails, stop and revisit the desktop choice with the user.
 
 ## Proof results
 
-Tested 2026-12-22 with Electrobun 2.0.8 on macOS 27 (Apple Silicon) against a local API.
+Tested 2026-12-22 with Electrobun 2.0.8 on macOS 27 (Apple Silicon) against a local API, and with a temporary Netlify site, Fly.io app and hosted Postgres database.
 
 | Test | Result |
 |---|---|
@@ -191,9 +191,10 @@ Tested 2026-12-22 with Electrobun 2.0.8 on macOS 27 (Apple Silicon) against a lo
 | Desktop login after a full restart | Pass |
 | Outside links open in the system browser | Pass |
 | `file:` link is refused | Pass |
-| Cookies through Netlify | Not tested yet |
-| Encrypted Postgres connection from Fly.io | Not tested yet |
-| Login after an API redeploy | Not tested yet |
+| Login and logout cookies through Netlify | Pass |
+| Postgres connection from Fly.io with a verified certificate | Pass |
+| Login after an API redeploy, on the hosted site | Pass |
+| Desktop window against the hosted site | Not tested yet |
 | Windows and Linux | Not tested |
 
 What changed because of this:
@@ -201,3 +202,9 @@ What changed because of this:
 - **Direct window instead of an embedded page.** Electrobun's hosted-app template puts the site in a web view inside a local page. Its content did not appear in the window's accessibility tree on macOS. Loading the site directly in the window exposed every control. VoiceOver itself still needs a check.
 - **One rule for outside links.** On macOS, links with and without `target="_blank"` both arrive as a blocked `will-navigate` event, and no popup event fires. Windows and Linux may differ, so check them in part 4.
 - **Login session.** A direct window has no option for a named session. The default one kept the login after a restart on macOS. Check this on Windows and Linux too.
+- **Fly.io volume.** The login key volume is mounted with the container's own user as owner, so the non-root container can write to it without changes.
+- **Database certificate.** The provider's certificate is publicly trusted, so `SSL Mode=VerifyFull` works without a certificate file.
+
+To do in part 3:
+
+- Exclude `.build/`, `.superpowers/` and `.env` in `.dockerignore`.
