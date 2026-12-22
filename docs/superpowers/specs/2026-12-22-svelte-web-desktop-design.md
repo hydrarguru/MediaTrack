@@ -194,7 +194,7 @@ Tested 2026-12-22 with Electrobun 2.0.8 on macOS 27 (Apple Silicon) against a lo
 | Login and logout cookies through Netlify | Pass |
 | Postgres connection from Fly.io with a verified certificate | Pass |
 | Login after an API redeploy, on the hosted site | Pass |
-| Desktop window against the hosted site | Not tested yet |
+| Desktop window against the hosted site: login after a restart, outside links | Pass |
 | Windows and Linux | Not tested |
 
 What changed because of this:
@@ -207,4 +207,5 @@ What changed because of this:
 
 To do in part 3:
 
+- Netlify's free tier adds a "Powered by Netlify" badge to the page. Find out whether it can be turned off.
 - Exclude `.build/`, `.superpowers/` and `.env` in `.dockerignore`.
