@@ -12,7 +12,8 @@ export function safeNext(next: string | null): string {
   if (!next || !URL.canParse(next, location.origin)) return '/';
   const url = new URL(next, location.origin);
   if (url.origin !== location.origin || url.pathname === '/login') return '/';
-  return url.pathname + url.search;
+  // A path such as "/.//host" stays on this origin until its result is read as an address again.
+  return url.pathname.startsWith('//') ? '/' : url.pathname + url.search;
 }
 
 export function saveDraft(draft: LogDraft): void {
