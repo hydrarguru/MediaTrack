@@ -19,3 +19,6 @@ dotnet_style_qualification_for_field = false:warning
 
 [**/Migrations/*.cs]
 generated_code = true
+
+[web/**]
+indent_size = 2
