@@ -64,6 +64,26 @@ Daily builds use the desktop-only solution filter, so mobile tooling is optional
 dotnet build MediaTrack.Desktop.slnf
 ```
 
+## Website
+
+The website in `web/` runs against the local API above. It needs [Bun](https://bun.sh) 1.2 or newer.
+
+1. Install the packages, in `web/`:
+
+   ```bash
+   bun install
+   ```
+
+2. Start it on <http://localhost:5173>. It forwards `/api` and `/health` to `http://localhost:5180`:
+
+   ```bash
+   bun run dev
+   ```
+
+To open it on a phone on the same Wi-Fi, start it with `bun run dev --host` and use the network address it prints.
+
+Checks, also run by CI: `bun run check`, `bunx oxlint --deny-warnings`, `bunx oxfmt --check`, `bun run test` and `bun run build`.
+
 ## Optional: mobile
 
 ### Native SwiftUI apps

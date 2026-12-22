@@ -17,3 +17,20 @@ jobs:
       - run: dotnet csharpier check .
       - run: dotnet build MediaTrack.Desktop.slnf
       - run: dotnet test MediaTrack.Desktop.slnf --no-build
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.2.23
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bunx oxlint --deny-warnings
+      - run: bunx oxfmt --check
+      - run: bun run test
+      - run: bun run build

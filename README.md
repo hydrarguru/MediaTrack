@@ -16,6 +16,7 @@ See [docs/setup.md](docs/setup.md).
 - `src/MediaTrack.Contracts`: request/response types shared by API and client
 - `src/MediaTrack.Client`: shared Avalonia UI (MVVM with CommunityToolkit.Mvvm)
 - `src/MediaTrack.Client.Desktop`: platform head
+- `web/`: website (SvelteKit, TypeScript, Bun)
 - `apple/`: native SwiftUI iOS and macOS apps (scaffold; see [docs/apple.md](docs/apple.md))
 - `tests/`: xUnit tests
 
